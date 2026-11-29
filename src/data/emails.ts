@@ -41,7 +41,7 @@ const hh: Brand = {
       trigger: 'Campaign to the newsletter list', goal: 'Thanksgiving early access, then a public launch: 30% off orders of $120+, applied automatically, no code.',
       emails: [
         { subject: 'Happy Thanksgiving. You get first pick.', preview: 'Your Black Friday head start: 30% off orders $120+. No code needed.', wait: '0', offer: 30,
-          job: 'Early access for customers on Thanksgiving', label: 'Thanksgiving', img: 'bf-1', d: [900, 2697], m: [780, 2466] },
+          job: 'Early access for customers on Thanksgiving', label: 'Thanksgiving', img: 'bf-1', d: [900, 2684], m: [780, 2326] },
         { subject: 'It’s Black Friday. Your 30% off starts now.', preview: 'Three easy ways to reach $120. Automatic savings through Monday.', wait: '0', offer: 30,
           job: 'Three one-click carts that each clear the $120 threshold', label: 'Launch', img: 'bf-2', d: [900, 4197], m: [780, 3766] },
       ],

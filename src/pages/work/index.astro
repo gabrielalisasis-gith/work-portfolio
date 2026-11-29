@@ -6,7 +6,7 @@ import { brands } from '../../data/emails';
 const emailFlows = brands.reduce((n, b) => n + b.flows.filter((f) => f.kind !== 'campaign').length, 0);
 const emailTotal = brands.reduce((n, b) => n + b.flows.reduce((m, f) => m + f.emails.length, 0), 0);
 const emailCampaigns = brands.reduce((n, b) => n + b.flows.reduce((m, f) => m + (f.kind === 'campaign' ? f.emails.length : 0), 0), 0);
-const emailThumbs = ['kitted/launch', 'kemp/welcome-1', 'hh/bf-2'];
+const emailThumbs = ['kitted/doors', 'kemp/bf-5', 'hh/bf-1'];
 
 const alts: Record<string, string> = {
     "workflow-edc-ghl": "GoHighLevel workflow builder showing the EDC time-slot form submission trigger branching into contact-tag actions",

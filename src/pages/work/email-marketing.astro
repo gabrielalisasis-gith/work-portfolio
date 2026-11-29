@@ -45,8 +45,8 @@ const campaignCount = model.reduce((n, b) => n + b.flows.reduce((m, f) => m + (f
 const first = model[0], firstFlow = first.flows[0], firstMail = firstFlow.emails[0];
 const shown = (f: (typeof model)[number]['flows'][number]) => f.emails.filter((e) => e.img);
 
-// the hero fan: Kemp's Black Friday email in the middle, the KITTED launch and THH Black Friday either side
-const fanPick = [['kitted', 'launch', 1], ['kemp', 'bfcm', 1], ['hh', 'bfcm', 2]] as const;
+// the hero fan: Kemp's Black Friday "It's open" in the middle, KITTED's doors-open email and THH's early access either side
+const fanPick = [['kitted', 'launch', 4], ['kemp', 'bfcm', 5], ['hh', 'bfcm', 1]] as const;
 const fan = fanPick.map(([b, f, n]) => {
   const brand = model.find((x) => x.slug === b)!, mail = brand.flows.find((x) => x.slug === f)!.emails[n - 1];
   return { brand, mail };
