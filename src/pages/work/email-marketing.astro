@@ -49,7 +49,7 @@ const shown = (f: (typeof model)[number]['flows'][number]) => f.emails.filter((e
 const fanPick = [['kitted', 'launch', 4], ['kemp', 'bfcm', 5], ['hh', 'bfcm', 1]] as const;
 const fan = fanPick.map(([b, f, n]) => {
   const brand = model.find((x) => x.slug === b)!, mail = brand.flows.find((x) => x.slug === f)!.emails[n - 1];
-  return { brand, mail };
+  return { brand, mail, flow: f };
 });
 
 // offer ladders: flows where every step was rendered, so each offer level is read from the email itself
@@ -98,13 +98,16 @@ const build = [
                     <div class="proof-stat"><strong>10→20%</strong><span>offer ladder, for non-buyers only</span></div>
         </div>
       </div>
-      <div class="mx-fan reveal" aria-hidden="true">
-        {fan.map(({ brand, mail }, i) => (
-          <figure class="mx-fan-phone" style={`--i:${i - 1}`}>
-            <div class="mx-fan-notif"><span class="mx-av" style={`--tint:${brand.tint}`}>{brand.initials}</span><span><b>{brand.sender}</b>{mail.subject}</span><time>{mail.at === 'Instantly' ? 'now' : mail.at}</time></div>
+      <div class="mx-fan reveal">
+        {fan.map(({ brand, mail, flow }, i) => (
+          <button type="button" class="mx-fan-phone" style={`--i:${i - 1}`} aria-label={`Open the ${brand.name} email “${mail.subject}”`}
+            data-src={`${mail.img}-m.webp`} data-w={mail.m![0]} data-h={mail.m![1]} data-subject={mail.subject} data-sender={brand.sender}
+            data-initials={brand.initials} data-tint={brand.tint} data-at={mail.at} data-href={`#${brand.slug}/${flow}/${mail.n}`}>
+            <span class="mx-fan-notif" aria-hidden="true"><span class="mx-av" style={`--tint:${brand.tint}`}>{brand.initials}</span><span><b>{brand.sender}</b>{mail.subject}</span><time>{mail.at === 'Instantly' ? 'now' : mail.at}</time></span>
             <img src={`${mail.img}-m.webp`} width={mail.m![0]} height={mail.m![1]} alt="" loading="eager" decoding="async" />
-          </figure>
+          </button>
         ))}
+        <span class="mx-fan-hint" aria-hidden="true">Tap a phone to read the email</span>
       </div>
     </div>
   </section>
@@ -322,4 +325,57 @@ const build = [
       </ol>
     </div>
   </section>
+  <div class="mx-view" id="mxView" role="dialog" aria-modal="true" aria-labelledby="mxViewSubj" hidden>
+    <div class="mx-view-stage">
+      <div class="mx-view-top">
+        <span class="mx-av" id="mxViewAv"></span>
+        <span class="mx-view-txt"><b id="mxViewSender"></b><span id="mxViewSubj"></span></span>
+        <button type="button" class="mx-view-close" id="mxViewClose" aria-label="Close email">✕</button>
+      </div>
+      <div class="mx-view-phone">
+        <div class="mx-view-screen" id="mxViewScreen" data-lenis-prevent tabindex="0" aria-label="Email, scroll to read">
+          <img id="mxViewImg" alt="" decoding="async" />
+        </div>
+      </div>
+      <a class="mx-view-link" id="mxViewLink" href="#inbox">Open in the inbox explorer →</a>
+    </div>
+  </div>
+  <script>
+    const view = document.getElementById('mxView');
+    if (view) {
+      const img = document.getElementById('mxViewImg') as HTMLImageElement;
+      const screen = document.getElementById('mxViewScreen')!;
+      const closeBtn = document.getElementById('mxViewClose')!;
+      const link = document.getElementById('mxViewLink') as HTMLAnchorElement;
+      let opener: HTMLElement | null = null, y = 0;
+      const open = (b: HTMLElement) => {
+        const d = b.dataset;
+        opener = b;
+        img.src = d.src!; img.width = +d.w!; img.height = +d.h!; img.alt = `The email “${d.subject}”`;
+        document.getElementById('mxViewSender')!.textContent = d.sender!;
+        document.getElementById('mxViewSubj')!.textContent = d.subject!;
+        const av = document.getElementById('mxViewAv')!; av.textContent = d.initials!; av.style.setProperty('--tint', d.tint!);
+        link.href = d.href!;
+        screen.scrollTop = 0;
+        y = window.scrollY;
+        document.body.style.position = 'fixed'; document.body.style.top = -y + 'px'; document.body.style.width = '100%';
+        view.hidden = false;
+        requestAnimationFrame(() => view.classList.add('show'));
+        screen.focus({ preventScroll: true });
+      };
+      const close = (jump?: string) => {
+        if (view.hidden) return;
+        view.classList.remove('show'); view.hidden = true;
+        document.body.style.position = ''; document.body.style.top = ''; document.body.style.width = '';
+        window.scrollTo(0, y);
+        if (jump) { location.hash = jump; document.getElementById('inbox')?.scrollIntoView(); }
+        else opener?.focus({ preventScroll: true });
+      };
+      document.querySelectorAll<HTMLElement>('.mx-fan-phone').forEach((b) => b.addEventListener('click', () => open(b)));
+      closeBtn.addEventListener('click', () => close());
+      view.addEventListener('click', (e) => { if (e.target === view || (e.target as HTMLElement).classList.contains('mx-view-stage')) close(); });
+      link.addEventListener('click', (e) => { e.preventDefault(); close(link.getAttribute('href')!); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    }
+  </script>
 </BaseLayout>
