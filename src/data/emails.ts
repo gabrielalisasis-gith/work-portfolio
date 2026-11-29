@@ -37,6 +37,16 @@ const hh: Brand = {
   scope: 'Best of each flow',
   flows: [
     {
+      slug: 'bfcm', name: 'Black Friday 2026', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Campaign to the newsletter list', goal: 'Thanksgiving early access, then a public launch: 30% off orders of $120+, applied automatically, no code.',
+      emails: [
+        { subject: 'Happy Thanksgiving. You get first pick.', preview: 'Your Black Friday head start: 30% off orders $120+. No code needed.', wait: '0', offer: 30,
+          job: 'Early access for customers on Thanksgiving', label: 'Thanksgiving', img: 'bf-1', d: [900, 2697], m: [780, 2466] },
+        { subject: 'It’s Black Friday. Your 30% off starts now.', preview: 'Three easy ways to reach $120. Automatic savings through Monday.', wait: '0', offer: 30,
+          job: 'Three one-click carts that each clear the $120 threshold', label: 'Launch', img: 'bf-2', d: [900, 4197], m: [780, 3766] },
+      ],
+    },
+    {
       slug: 'welcome', name: 'Welcome series', icon: 'welcome', startLabel: 'Signs up',
       trigger: 'Joins the email list', goal: 'Turn a new subscriber into a first order inside 48 hours.',
       emails: [
@@ -127,17 +137,7 @@ const hh: Brand = {
         { subject: 'Code reactivated for the next 24h 🔔', preview: 'The founder of the The Healthy Hand here ❤️. I noticed you did not use your special 20% off coupon code below till it expires, But I have good news for you.', wait: '8d', offer: 20,
           job: 'Founder’s note reactivating 20% for 24 hours', img: 'winback-9', d: [900, 2363], m: [780, 2728] },
       ],
-    },
-    {
-      slug: 'bfcm', name: 'Black Friday 2026', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
-      trigger: 'Campaign to the newsletter list', goal: 'Thanksgiving early access, then a public launch: 30% off orders of $120+, applied automatically, no code.',
-      emails: [
-        { subject: 'Happy Thanksgiving. You get first pick.', preview: 'Your Black Friday head start: 30% off orders $120+. No code needed.', wait: '0', offer: 30,
-          job: 'Early access for customers on Thanksgiving', label: 'Thanksgiving', img: 'bf-1', d: [900, 2697], m: [780, 2466] },
-        { subject: 'It’s Black Friday. Your 30% off starts now.', preview: 'Three easy ways to reach $120. Automatic savings through Monday.', wait: '0', offer: 30,
-          job: 'Three one-click carts that each clear the $120 threshold', label: 'Launch', img: 'bf-2', d: [900, 4197], m: [780, 3766] },
-      ],
-    },
+    }
   ],
 };
 
@@ -146,6 +146,28 @@ const kemp: Brand = {
   sender: 'Kemp Beauty', sectorLine: 'Lashes & beauty · Shopify',
   scope: 'Every live flow',
   flows: [
+    {
+      slug: 'bfcm', name: 'Black Friday week', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Daily campaign, Nov 23–29', goal: 'Seven daily emails selling the $89 Ultimate Pink Power Lash Kit: early access, a countdown to the midnight opening, gifting angles, then The Lash Edit to keep the weekend going.',
+      emails: [
+        { subject: 'Your four. Your Pink Power.', preview: 'Pick any four lash boxes. Mix your favorites.', wait: '0', job: 'Early access: build-your-own $89 kit, $178.97 value', label: 'Nov 23', img: 'bf-1', d: [677, 2845], m: [677, 2845] },
+        { subject: 'A little something extra.', preview: 'Earn $15 in store credit on orders of $60–$89, or $30 when you spend $90+.', wait: '0', job: 'Store-credit tiers stacked on the kit', label: 'Nov 24', img: 'bf-2', d: [677, 1802], m: [677, 1802] },
+        { subject: 'Keep that alarm set.', preview: 'Black Friday opens Nov 27 at midnight CT.', wait: '0', job: 'Countdown to the midnight opening', label: 'Nov 25', img: 'bf-3', d: [677, 2808], m: [677, 2808] },
+        { subject: 'One for her.', preview: 'Black Friday opens tonight at midnight CT.', wait: '0', job: 'Gifting angle, opening tonight', label: 'Nov 26', img: 'bf-4', d: [677, 2783], m: [677, 2783] },
+        { subject: 'It’s open.', preview: 'First 10 orders from midnight CT: refunded up to $150.', wait: '0', job: 'Doors open, with a first-10-orders hook', label: 'Nov 27', img: 'bf-5', d: [677, 2081], m: [677, 2081] },
+        { subject: 'This one’s for me.', preview: 'Black Friday keeps going.', wait: '0', job: 'The Lash Edit: buy 2, get 1 free + a lash tool', label: 'Nov 28', img: 'bf-6', d: [677, 3004], m: [677, 3004] },
+        { subject: 'One for her. One for you.', preview: 'Her lash favorites. Yours, too. Each kit is $89.', wait: '0', job: 'Buy one to gift, one to keep', label: 'Nov 29', img: 'bf-7', d: [677, 1965], m: [677, 1965] },
+      ],
+    },
+    {
+      slug: 'halloween', name: 'Halloween sale', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Campaign to the list', goal: 'A three-email Halloween sale: 20% off sitewide, closing at midnight.',
+      emails: [
+        { subject: 'All treats. 20% off.', preview: 'Your Halloween look deserves a little extra glam. Get 20% off everything you need to make it happen.', wait: '0', offer: 20, job: 'Launch: 20% off sitewide', label: 'Launch', img: 'halloween-1', d: [900, 2921], m: [780, 4616] },
+        { subject: 'Scary good glam. 20% less.', preview: 'Go sweet, spooky or full drama. Pick your lashes, add your color and save 20% on every finishing touch.', wait: '0', offer: 20, job: 'Product picks, each marked 20% off', label: 'Mid-sale', img: 'halloween-2', d: [900, 3446], m: [780, 3852] },
+        { subject: '20% off disappears at midnight', preview: 'One last treat before the sale vanishes. Get 20% off sitewide before midnight.', wait: '0', offer: 20, job: 'Final hours, before midnight', label: 'Last day', img: 'halloween-3', d: [900, 3398], m: [780, 3514] },
+      ],
+    },
     {
       slug: 'welcome', name: 'Welcome series', icon: 'welcome', startLabel: 'Signs up',
       trigger: 'Joins the email list', goal: 'Introduce the brand, teach the product and convert with a unique 10% code.',
@@ -243,29 +265,7 @@ const kemp: Brand = {
         { subject: 'Here\'s 10% Off to Welcome You Back', preview: 'Here\'s 10% off your next order, on us.', wait: '2d', offer: 10, job: '10% off to come back', img: 'winback-2', d: [900, 2963], m: [780, 3330] },
         { subject: 'Last Chance: Your 10% Off Expires Soon', preview: 'Your 10% off is still waiting.', wait: '3d', offer: 10, job: 'Last chance, plus a request for feedback', img: 'winback-3', d: [900, 1938], m: [780, 2472] },
       ],
-    },
-    {
-      slug: 'halloween', name: 'Halloween sale', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
-      trigger: 'Campaign to the list', goal: 'A three-email Halloween sale: 20% off sitewide, closing at midnight.',
-      emails: [
-        { subject: 'All treats. 20% off.', preview: 'Your Halloween look deserves a little extra glam. Get 20% off everything you need to make it happen.', wait: '0', offer: 20, job: 'Launch: 20% off sitewide', label: 'Launch', img: 'halloween-1', d: [900, 2921], m: [780, 4616] },
-        { subject: 'Scary good glam. 20% less.', preview: 'Go sweet, spooky or full drama. Pick your lashes, add your color and save 20% on every finishing touch.', wait: '0', offer: 20, job: 'Product picks, each marked 20% off', label: 'Mid-sale', img: 'halloween-2', d: [900, 3446], m: [780, 3852] },
-        { subject: '20% off disappears at midnight', preview: 'One last treat before the sale vanishes. Get 20% off sitewide before midnight.', wait: '0', offer: 20, job: 'Final hours, before midnight', label: 'Last day', img: 'halloween-3', d: [900, 3398], m: [780, 3514] },
-      ],
-    },
-    {
-      slug: 'bfcm', name: 'Black Friday week', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
-      trigger: 'Daily campaign, Nov 23–29', goal: 'Seven daily emails selling the $89 Ultimate Pink Power Lash Kit: early access, a countdown to the midnight opening, gifting angles, then The Lash Edit to keep the weekend going.',
-      emails: [
-        { subject: 'Your four. Your Pink Power.', preview: 'Pick any four lash boxes. Mix your favorites.', wait: '0', job: 'Early access: build-your-own $89 kit, $178.97 value', label: 'Nov 23', img: 'bf-1', d: [677, 2845], m: [677, 2845] },
-        { subject: 'A little something extra.', preview: 'Earn $15 in store credit on orders of $60–$89, or $30 when you spend $90+.', wait: '0', job: 'Store-credit tiers stacked on the kit', label: 'Nov 24', img: 'bf-2', d: [677, 1802], m: [677, 1802] },
-        { subject: 'Keep that alarm set.', preview: 'Black Friday opens Nov 27 at midnight CT.', wait: '0', job: 'Countdown to the midnight opening', label: 'Nov 25', img: 'bf-3', d: [677, 2808], m: [677, 2808] },
-        { subject: 'One for her.', preview: 'Black Friday opens tonight at midnight CT.', wait: '0', job: 'Gifting angle, opening tonight', label: 'Nov 26', img: 'bf-4', d: [677, 2783], m: [677, 2783] },
-        { subject: 'It’s open.', preview: 'First 10 orders from midnight CT: refunded up to $150.', wait: '0', job: 'Doors open, with a first-10-orders hook', label: 'Nov 27', img: 'bf-5', d: [677, 2081], m: [677, 2081] },
-        { subject: 'This one’s for me.', preview: 'Black Friday keeps going.', wait: '0', job: 'The Lash Edit: buy 2, get 1 free + a lash tool', label: 'Nov 28', img: 'bf-6', d: [677, 3004], m: [677, 3004] },
-        { subject: 'One for her. One for you.', preview: 'Her lash favorites. Yours, too. Each kit is $89.', wait: '0', job: 'Buy one to gift, one to keep', label: 'Nov 29', img: 'bf-7', d: [677, 1965], m: [677, 1965] },
-      ],
-    },
+    }
   ],
 };
 

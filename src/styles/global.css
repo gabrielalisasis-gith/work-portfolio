@@ -1639,7 +1639,7 @@
   .mx-folders ul[hidden], .mx-flow[hidden]{ display:none; }
   .mx-folder-sep, .mx-folder-gap::before{ display:block; padding:4px 10px 6px; font:600 .62rem var(--font-mono); text-transform:uppercase; letter-spacing:.12em; color:var(--muted); opacity:.8; }
   .mx-folder-gap{ margin-top:12px; }
-  .mx-folder-gap::before{ content:'Campaigns'; }
+  .mx-folder-gap::before{ content:attr(data-sep); }
   .mx-folder{ display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border-radius:10px; font:600 .85rem var(--font-display); color:var(--muted); text-align:left; transition:background .15s, color .15s; }
   .mx-folder:hover{ background:rgba(255,255,255,.04); color:var(--text); }
   .mx-folder[aria-current="true"]{ background:var(--accent-soft); color:var(--text); }

@@ -45,8 +45,8 @@ const campaignCount = model.reduce((n, b) => n + b.flows.reduce((m, f) => m + (f
 const first = model[0], firstFlow = first.flows[0], firstMail = firstFlow.emails[0];
 const shown = (f: (typeof model)[number]['flows'][number]) => f.emails.filter((e) => e.img);
 
-// the hero fan: the strongest-looking welcome email in the middle, a launch campaign and a Black Friday email either side
-const fanPick = [['kitted', 'launch', 1], ['kemp', 'welcome', 2], ['hh', 'bfcm', 2]] as const;
+// the hero fan: Kemp's Black Friday email in the middle, the KITTED launch and THH Black Friday either side
+const fanPick = [['kitted', 'launch', 1], ['kemp', 'bfcm', 1], ['hh', 'bfcm', 2]] as const;
 const fan = fanPick.map(([b, f, n]) => {
   const brand = model.find((x) => x.slug === b)!, mail = brand.flows.find((x) => x.slug === f)!.emails[n - 1];
   return { brand, mail };
@@ -141,7 +141,7 @@ const build = [
               <ul data-brand={b.slug} hidden={bi !== 0}>
                 <li class="mx-folder-sep">{b.flows[0].campaign ? 'Campaigns' : 'Flows'}</li>
                 {b.flows.map((f, fi) => (
-                  <li class={fi > 0 && f.campaign && !b.flows[fi - 1].campaign ? 'mx-folder-gap' : undefined}>
+                  <li class={fi > 0 && f.campaign !== b.flows[fi - 1].campaign ? 'mx-folder-gap' : undefined} data-sep={f.campaign ? 'Campaigns' : 'Flows'}>
                     <button class="mx-folder" type="button" data-flow={f.slug} aria-current={bi === 0 && fi === 0 ? 'true' : 'false'}>
                       <span class="mx-folder-ico" set:html={icon(brands[bi].flows[fi].icon)} />
                       <span class="mx-folder-name">{f.name}</span>
