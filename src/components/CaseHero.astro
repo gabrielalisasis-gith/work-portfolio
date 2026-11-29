@@ -13,7 +13,7 @@ const c = cases[i];
       {c.metrics.map(([v, l]) => <li><strong>{v}</strong><span>{l}</span></li>)}
     </ul>
     <div class="cs-actions">
-      <a class="btn btn-primary" href={`https://${c.url}`} target="_blank" rel="noopener">Visit the live site ↗</a>
+      {c.visit !== false && <a class="btn btn-primary" href={`https://${c.url}`} target="_blank" rel="noopener">Visit the live site ↗</a>}
       <a class="btn btn-ghost" href="#contact">Get something similar built</a>
     </div>
   </div>

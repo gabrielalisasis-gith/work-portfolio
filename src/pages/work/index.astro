@@ -5,7 +5,8 @@ import { brands } from '../../data/emails';
 
 const emailFlows = brands.reduce((n, b) => n + b.flows.filter((f) => f.kind !== 'campaign').length, 0);
 const emailTotal = brands.reduce((n, b) => n + b.flows.reduce((m, f) => m + f.emails.length, 0), 0);
-const emailThumbs = ['kemp/welcome-1', 'kemp/halloween-1', 'hh/checkout-1'];
+const emailCampaigns = brands.reduce((n, b) => n + b.flows.reduce((m, f) => m + (f.kind === 'campaign' ? f.emails.length : 0), 0), 0);
+const emailThumbs = ['kitted/launch', 'kemp/welcome-1', 'hh/bf-2'];
 
 const alts: Record<string, string> = {
     "workflow-edc-ghl": "GoHighLevel workflow builder showing the EDC time-slot form submission trigger branching into contact-tag actions",
@@ -32,18 +33,18 @@ const workflows = [
 ---
 <BaseLayout
   title="Work – Gabriel Alisasis"
-  description="Client results across GoHighLevel, Klaviyo, Shopify and custom software: four production builds, real workflow samples, work history and selected projects."
+  description="Client results across GoHighLevel, Klaviyo, Shopify and custom software: six client builds, email campaigns, real workflow samples, work history and selected projects."
 >
   <section class="work-hero">
     <div class="wrap">
       <span class="sec-kicker reveal">Selected work</span>
-      <h1 class="reveal">Systems that are live, <span class="accent">and doing the work.</span></h1>
+      <h1 class="reveal">Systems I shipped, <span class="accent">and what they did.</span></h1>
       <div class="proof-stats work-stats reveal">
-        <div class="proof-stat"><strong>4</strong><span>client systems live in production</span></div>
-        <div class="proof-stat"><strong>11</strong><span>Klaviyo flows built and delivering</span></div>
+        <div class="proof-stat"><strong>{cases.length}</strong><span>client builds shipped</span></div>
+        <div class="proof-stat"><strong>{emailFlows}</strong><span>Klaviyo flows built</span></div>
+        <div class="proof-stat"><strong>{emailCampaigns}</strong><span>campaign emails sent</span></div>
         <div class="proof-stat"><strong>23</strong><span>landing pages shipped on Shopify</span></div>
-        <div class="proof-stat"><strong>24</strong><span>products selling on GoHighLevel</span></div>
-      </div>
+              </div>
     </div>
   </section>
 
@@ -64,7 +65,7 @@ const workflows = [
               </div>
             </div>
             <div class="case-body">
-              <div class="case-meta"><span class="case-client">{c.client}</span>{c.ongoing && <span class="ongoing-badge"><b></b>Ongoing</span>}</div>
+              <div class="case-meta"><span class="case-client">{c.client}</span></div>
               <h2 class="case-title"><a class="case-link" href={`/work/${c.slug}`}>{c.headline}</a></h2>
               <ul class="case-metrics">
                 {c.metrics.slice(0, 2).map(([v, l]) => <li><strong>{v}</strong><span>{l}</span></li>)}
@@ -72,7 +73,7 @@ const workflows = [
               <div class="case-foot">
                 <div class="case-actions-row">
                   <span class="case-cta">Case study →</span>
-                  <a class="case-visit" href={`https://${c.url}`} target="_blank" rel="noopener">Visit site ↗</a>
+                  {c.visit !== false && <a class="case-visit" href={`https://${c.url}`} target="_blank" rel="noopener">Visit site ↗</a>}
                 </div>
               </div>
             </div>
@@ -108,7 +109,7 @@ const workflows = [
         <span class="mx-band-copy">
           <span class="sec-kicker">Email marketing · Klaviyo</span>
           <strong>Open the inbox: every flow email, as customers see it</strong>
-          <span class="mx-band-meta">{emailFlows} flows · {emailTotal} emails · Kemp Beauty and The Healthy Hand</span>
+          <span class="mx-band-meta">{emailFlows} flows · {emailTotal} emails · Kemp Beauty, KITTED and The Healthy Hand</span>
         </span>
         <span class="mx-band-go" aria-hidden="true">→</span>
       </a>

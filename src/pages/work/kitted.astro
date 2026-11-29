@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CaseHero from '../../components/CaseHero.astro';
+import CaseNext from '../../components/CaseNext.astro';
+---
+<BaseLayout title="KITTED – Gabriel Alisasis" description="A sport-by-sport Shopify redesign, a members-first early-access list, and the Kommand Cuff launch: drop page, 3-pack builder and five launch emails.">
+  <div class="page-top-spacer" aria-hidden="true"></div>
+  <section id="case">
+    <div class="wrap">
+      <div class="breadcrumb-head">
+        <a href="/work">← All work</a>
+        <button id="fanTrigger" class="tag" style="cursor:pointer; margin-left:auto;">⛶ Preview screenshots</button>
+      </div>
+      <CaseHero slug="kitted" />
+
+      <div class="case-list">
+        <article class="case reveal">
+          <div class="case-body">
+              <div class="pao">
+                <div class="pao-col pao-problem">
+                  <h4>Problem</h4>
+                  <p>KITTED sold one hero product, SpinGrip, to baseball, softball and football athletes from one generic storefront. They were about to launch a second product, the Kommand Cuff, for the glove arm, a category nobody had trained before. It needed a store that spoke to each sport, and a launch that built demand before the product could be bought.</p>
+                </div>
+                <div class="pao-col pao-approach">
+                  <h4>Approach</h4>
+                  <ul>
+                    <li>Set up the redesigned theme's structure: <strong>Baseball, Softball and Football</strong> pages and collections, product templates and redirects from the old sport URLs.</li>
+                    <li>Built <strong>the Kollective</strong>, an early-access roster: its own page, a sign-up popup with name, jersey number, email and SMS consent, a welcome snippet and a team-orders page.</li>
+                    <li>Built the <strong>Kommand Cuff drop page</strong> on a draft theme: countdown, a single-cuff buy box, a pick-3 bundle builder that unlocks a free weight pack, inventory-based scarcity and a color switcher on the athlete photo.</li>
+                    <li>Wrote and designed a <strong>five-email launch</strong>: teaser, founder story, color reveal, members-only doors open, last call.</li>
+                  </ul>
+                </div>
+                <div class="pao-col pao-outcome">
+                  <h4>Outcome</h4>
+                  <ul>
+                    <li>A storefront where every sport has its own front door, from the header down.</li>
+                    <li>The Kommand Cuff opened to the Kollective <strong>48 hours before the public</strong>, as planned.</li>
+                    <li>SpinGrip multi-pack tiers (10%, 15% and 20% off 2, 5 and 10 gloves) set up as scheduled automatic discounts, so they could launch together.</li>
+                    <li>Fixed a blurry header logo on retina screens with a responsive <code>srcset</code>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="diagram-wrap">
+                <div class="cap">Fig. 05 – the launch, members first</div>
+                <svg class="diagram" viewBox="0 0 900 200" role="img"
+                     aria-label="Diagram of the Kommand Cuff launch. A teaser email, founder story and color reveal sign people up to the Kollective. The Kollective gets a 48-hour members-only window on the drop page, a last-call email goes out, then the product opens to the public.">
+                  <text class="dg-head" x="8" y="16">BUILD DEMAND</text>
+                  <rect class="dg-box" x="8" y="26" width="200" height="58"/>
+                  <text class="dg-label" x="22" y="50">3 pre-launch emails</text>
+                  <text class="dg-sub" x="22" y="66">teaser · founder · colors</text>
+
+                  <text class="dg-head" x="262" y="16">SIGN UP</text>
+                  <rect class="dg-box dg-box-accent" x="262" y="26" width="180" height="58"/>
+                  <text class="dg-label" x="276" y="50">The Kollective</text>
+                  <text class="dg-sub" x="276" y="66">page · popup · SMS</text>
+
+                  <text class="dg-head" x="496" y="16">MEMBERS FIRST</text>
+                  <rect class="dg-box" x="496" y="26" width="190" height="58"/>
+                  <text class="dg-label" x="510" y="50">Doors open, 48 h</text>
+                  <text class="dg-sub" x="510" y="66">drop page · pick 3</text>
+
+                  <rect class="dg-box dg-box-pos" x="496" y="120" width="190" height="58"/>
+                  <text class="dg-label" x="510" y="144">Last call email</text>
+                  <text class="dg-sub" x="510" y="160">head start ends tomorrow</text>
+
+                  <rect class="dg-box dg-box-accent" x="730" y="120" width="160" height="58"/>
+                  <text class="dg-label" x="744" y="144">Public launch</text>
+                  <text class="dg-sub" x="744" y="160">open to everyone</text>
+
+                  <path class="dg-flow" style="--len:54" d="M208 55 L262 55"/>
+                  <path class="dg-flow" style="--len:54" d="M442 55 L496 55"/>
+                  <path class="dg-flow" style="--len:36" d="M591 84 L591 120"/>
+                  <path class="dg-flow" style="--len:44" d="M686 149 L730 149"/>
+                </svg>
+              </div>
+
+              <a class="btn btn-ghost mx-case-link" href="/work/email-marketing#kitted/launch/1">See the five launch emails →</a>
+
+              <div class="stack-row">
+                <span class="pill">Shopify Liquid</span><span class="pill">JavaScript</span><span class="pill">CSS</span>
+                <span class="pill">Shopify discounts</span><span class="pill">Email design</span><span class="pill">SMS consent</span>
+              </div>
+
+              <figure class="case-gallery">
+                <img class="zoomable" src="/images/work/kitted-kommand-cuff.webp" width="1200" height="750" loading="lazy" decoding="async"
+                     alt="Kommand Cuff product page with the headline Train Your Glove-Side, a $34.95 price, a buy-3-cuffs progress bar unlocking a free dual weight pack and five color tiles">
+                <figcaption>The Kommand Cuff page: one cuff at full price, or pick three in any colors and the weight pack is free.</figcaption>
+              </figure>
+              <figure class="case-gallery">
+                <img class="zoomable" src="/images/work/kitted-kollective.webp" width="1200" height="750" loading="lazy" decoding="async"
+                     alt="The Kollective sign-up page with jersey illustrations and fields for name, jersey number, email and mobile number">
+                <figcaption>The Kollective roster page. Members pick a jersey number when they sign up.</figcaption>
+              </figure>
+            </div>
+
+        </article>
+
+      </div>
+      <CaseNext slug="kitted" />
+    </div>
+  </section>
+</BaseLayout>

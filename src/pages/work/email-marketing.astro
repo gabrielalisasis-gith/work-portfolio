@@ -41,11 +41,12 @@ const model = brands.map((b) => ({
 
 const flowCount = model.reduce((n, b) => n + b.flows.filter((f) => !f.campaign).length, 0);
 const emailCount = model.reduce((n, b) => n + b.flows.reduce((m, f) => m + (f.campaign ? 0 : f.emails.length), 0), 0);
+const campaignCount = model.reduce((n, b) => n + b.flows.reduce((m, f) => m + (f.campaign ? f.emails.length : 0), 0), 0);
 const first = model[0], firstFlow = first.flows[0], firstMail = firstFlow.emails[0];
 const shown = (f: (typeof model)[number]['flows'][number]) => f.emails.filter((e) => e.img);
 
-// the hero fan: the strongest-looking welcome email in the middle, a campaign and the other brand either side
-const fanPick = [['kemp', 'halloween', 1], ['kemp', 'welcome', 2], ['hh', 'checkout', 1]] as const;
+// the hero fan: the strongest-looking welcome email in the middle, a launch campaign and a Black Friday email either side
+const fanPick = [['kitted', 'launch', 1], ['kemp', 'welcome', 2], ['hh', 'bfcm', 2]] as const;
 const fan = fanPick.map(([b, f, n]) => {
   const brand = model.find((x) => x.slug === b)!, mail = brand.flows.find((x) => x.slug === f)!.emails[n - 1];
   return { brand, mail };
@@ -77,7 +78,7 @@ const build = [
 ---
 <BaseLayout
   title="Email marketing – Gabriel Alisasis"
-  description="Klaviyo welcome, browse, checkout, post-purchase and win-back flows, shown as the real emails customers receive, plus the deliverability work that gets them into the inbox."
+  description="Klaviyo flows and campaigns for Kemp Beauty, KITTED and The Healthy Hand, shown as the real emails customers received, plus the deliverability work that got them into the inbox."
 >
   <section class="mx-hero">
     <div class="wrap mx-hero-grid">
@@ -85,16 +86,16 @@ const build = [
         <div class="breadcrumb-head mx-crumb"><a href="/work">← All work</a></div>
         <span class="sec-kicker reveal">Email marketing · Klaviyo</span>
         <h1 class="reveal">Emails that follow up for you, <span class="accent">and actually reach the inbox.</span></h1>
-        <p class="work-lede reveal">Welcome, browse, cart, post-purchase, replenishment and win-back flows I built in Klaviyo for Kemp Beauty and The Healthy Hand. Every email on this page is the real one, rendered from the live account.</p>
+        <p class="work-lede reveal">Welcome, browse, cart, post-purchase, replenishment and win-back flows I built in Klaviyo for Kemp Beauty and The Healthy Hand, plus the Black Friday 2026 campaigns for both and the Kommand Cuff launch for KITTED. Every email on this page is the real one.</p>
         <div class="mx-hero-ctas reveal">
           <a class="btn btn-primary" href="#inbox">Open the inbox ↓</a>
           <a class="btn btn-ghost" href="#deliver">Why they arrive</a>
         </div>
         <div class="proof-stats mx-stats reveal">
-          <div class="proof-stat"><strong>{flowCount}</strong><span>live flows</span></div>
-          <div class="proof-stat"><strong>{emailCount}</strong><span>automated emails</span></div>
-          <div class="proof-stat"><strong>5 min</strong><span>to the first cart reminder</span></div>
-          <div class="proof-stat"><strong>10→20%</strong><span>offer ladder, for non-buyers only</span></div>
+          <div class="proof-stat"><strong>{flowCount}</strong><span>automated flows</span></div>
+          <div class="proof-stat"><strong>{emailCount}</strong><span>flow emails</span></div>
+          <div class="proof-stat"><strong>{campaignCount}</strong><span>campaign emails</span></div>
+                    <div class="proof-stat"><strong>10→20%</strong><span>offer ladder, for non-buyers only</span></div>
         </div>
       </div>
       <div class="mx-fan reveal" aria-hidden="true">
@@ -131,16 +132,16 @@ const build = [
               </button>
             ))}
           </div>
-          <span class="mx-chrome-meta">Klaviyo · live flows</span>
+          <span class="mx-chrome-meta">Klaviyo · flows &amp; campaigns</span>
         </div>
 
         <div class="mx-body">
           <nav class="mx-folders" aria-label="Flows">
             {model.map((b, bi) => (
               <ul data-brand={b.slug} hidden={bi !== 0}>
-                <li class="mx-folder-sep">Flows</li>
+                <li class="mx-folder-sep">{b.flows[0].campaign ? 'Campaigns' : 'Flows'}</li>
                 {b.flows.map((f, fi) => (
-                  <li class={f.campaign && !b.flows[fi - 1]?.campaign ? 'mx-folder-gap' : undefined}>
+                  <li class={fi > 0 && f.campaign && !b.flows[fi - 1].campaign ? 'mx-folder-gap' : undefined}>
                     <button class="mx-folder" type="button" data-flow={f.slug} aria-current={bi === 0 && fi === 0 ? 'true' : 'false'}>
                       <span class="mx-folder-ico" set:html={icon(brands[bi].flows[fi].icon)} />
                       <span class="mx-folder-name">{f.name}</span>
@@ -220,7 +221,7 @@ const build = [
           </article>
         </div>
       </div>
-      <p class="mx-note">Rendered from Klaviyo with a placeholder first name and one sample cart item. Discount codes are masked.</p>
+      <p class="mx-note">Flow emails rendered from Klaviyo with a placeholder first name and one sample cart item; discount codes are masked. Campaigns are shown as designed.</p>
     </div>
     <script type="application/json" id="mxData" set:html={JSON.stringify(model)} />
   </section>

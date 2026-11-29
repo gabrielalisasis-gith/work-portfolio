@@ -2,6 +2,8 @@
 // accounts: subjects, preview text, waits and offers are as set in Klaviyo. Previews were
 // rendered with a placeholder first name ("Alex") and every discount code masked; Kemp's
 // cart emails show one real product as the sample cart.
+// Campaigns: The Healthy Hand's Black Friday subjects come from Klaviyo. For the Kemp Beauty
+// Black Friday week and the KITTED launch, the subject shown is the email's headline.
 // Steps with an `img` have a preview; the rest only appear on the flow timeline.
 
 export interface FlowEmail {
@@ -126,6 +128,16 @@ const hh: Brand = {
           job: 'Founder’s note reactivating 20% for 24 hours', img: 'winback-9', d: [900, 2363], m: [780, 2728] },
       ],
     },
+    {
+      slug: 'bfcm', name: 'Black Friday 2026', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Campaign to the newsletter list', goal: 'Thanksgiving early access, then a public launch: 30% off orders of $120+, applied automatically, no code.',
+      emails: [
+        { subject: 'Happy Thanksgiving. You get first pick.', preview: 'Your Black Friday head start: 30% off orders $120+. No code needed.', wait: '0', offer: 30,
+          job: 'Early access for customers on Thanksgiving', label: 'Thanksgiving', img: 'bf-1', d: [900, 2697], m: [780, 2466] },
+        { subject: 'It’s Black Friday. Your 30% off starts now.', preview: 'Three easy ways to reach $120. Automatic savings through Monday.', wait: '0', offer: 30,
+          job: 'Three one-click carts that each clear the $120 threshold', label: 'Launch', img: 'bf-2', d: [900, 4197], m: [780, 3766] },
+      ],
+    },
   ],
 };
 
@@ -241,11 +253,43 @@ const kemp: Brand = {
         { subject: '20% off disappears at midnight', preview: 'One last treat before the sale vanishes. Get 20% off sitewide before midnight.', wait: '0', offer: 20, job: 'Final hours, before midnight', label: 'Last day', img: 'halloween-3', d: [900, 3398], m: [780, 3514] },
       ],
     },
+    {
+      slug: 'bfcm', name: 'Black Friday week', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Daily campaign, Nov 23–29', goal: 'Seven daily emails selling the $89 Ultimate Pink Power Lash Kit: early access, a countdown to the midnight opening, gifting angles, then The Lash Edit to keep the weekend going.',
+      emails: [
+        { subject: 'Your four. Your Pink Power.', preview: 'Pick any four lash boxes. Mix your favorites.', wait: '0', job: 'Early access: build-your-own $89 kit, $178.97 value', label: 'Nov 23', img: 'bf-1', d: [677, 2845], m: [677, 2845] },
+        { subject: 'A little something extra.', preview: 'Earn $15 in store credit on orders of $60–$89, or $30 when you spend $90+.', wait: '0', job: 'Store-credit tiers stacked on the kit', label: 'Nov 24', img: 'bf-2', d: [677, 1802], m: [677, 1802] },
+        { subject: 'Keep that alarm set.', preview: 'Black Friday opens Nov 27 at midnight CT.', wait: '0', job: 'Countdown to the midnight opening', label: 'Nov 25', img: 'bf-3', d: [677, 2808], m: [677, 2808] },
+        { subject: 'One for her.', preview: 'Black Friday opens tonight at midnight CT.', wait: '0', job: 'Gifting angle, opening tonight', label: 'Nov 26', img: 'bf-4', d: [677, 2783], m: [677, 2783] },
+        { subject: 'It’s open.', preview: 'First 10 orders from midnight CT: refunded up to $150.', wait: '0', job: 'Doors open, with a first-10-orders hook', label: 'Nov 27', img: 'bf-5', d: [677, 2081], m: [677, 2081] },
+        { subject: 'This one’s for me.', preview: 'Black Friday keeps going.', wait: '0', job: 'The Lash Edit: buy 2, get 1 free + a lash tool', label: 'Nov 28', img: 'bf-6', d: [677, 3004], m: [677, 3004] },
+        { subject: 'One for her. One for you.', preview: 'Her lash favorites. Yours, too. Each kit is $89.', wait: '0', job: 'Buy one to gift, one to keep', label: 'Nov 29', img: 'bf-7', d: [677, 1965], m: [677, 1965] },
+      ],
+    },
+  ],
+};
+
+const kitted: Brand = {
+  slug: 'kitted', name: 'KITTED', initials: 'K', tint: '#B3262F',
+  sender: 'KITTED', sectorLine: 'Baseball & softball training gear · Shopify',
+  scope: 'Kommand Cuff launch',
+  flows: [
+    {
+      slug: 'launch', name: 'Kommand Cuff launch', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Campaign to the email list', goal: 'Launch a new product to a members-first list: tease it, tell the founder story, sign people up to the Kollective, open the doors to members for 48 hours, then the last call before the public launch.',
+      emails: [
+        { subject: 'Something’s coming for the other arm', preview: 'SpinGrip built the throwing arm. Now we’re coming for the other one.', wait: '0', job: 'Teaser: limited first drop, Kollective gets first dibs', label: 'Teaser', img: 'launch', d: [900, 2208], m: [780, 1914] },
+        { subject: 'Built by players.', preview: 'Every training tool I ever used was built for the throwing arm. Nobody built anything for the glove arm. So we did.', wait: '0', job: 'Founder story from an ex-MLB player', label: 'Founder', img: 'players', d: [900, 2452], m: [780, 2126] },
+        { subject: 'Pick your colors.', preview: 'White, black, red, blue, green. Monday, 10 AM. Kollective first.', wait: '0', job: 'Five colors, three benefits, join before Monday', label: 'Countdown', img: 'colors', d: [900, 2834], m: [780, 2456] },
+        { subject: 'Doors are open, and only the Kollective is inside.', preview: 'You have 48 hours before everyone else.', wait: '0', job: 'Members-only opening: grab 3, the weight pack is free', label: 'Doors open', img: 'doors', d: [900, 3512], m: [780, 3043] },
+        { subject: 'Your head start ends tomorrow.', preview: 'Tomorrow at 10 AM Central, the Kommand Cuff opens to everyone.', wait: '0', job: 'Last call before the public launch', label: 'Last call', img: 'lastcall', d: [900, 1764], m: [780, 1529] },
+      ],
+    },
   ],
 };
 
 
-export const brands: Brand[] = [kemp, hh];
+export const brands: Brand[] = [kemp, kitted, hh];
 
 /** Hours a wait string adds: '30m' → 0.5, '3h' → 3, '2d' → 48, '0' → 0. */
 export const waitHours = (w: string) => {
