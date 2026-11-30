@@ -188,7 +188,7 @@
   /* ============ SECTION SCAFFOLD ============ */
   section{ padding:0 0 84px; }
   .sec-head{
-    display:grid; grid-template-columns:64px 1fr; gap:0 22px;
+    display:grid; grid-template-columns:1fr; gap:0 22px;
     border-top:1px solid var(--line-strong); padding-top:14px;
     margin-bottom:38px; align-items:start;
   }
