@@ -1251,7 +1251,7 @@ gsap.registerPlugin(ScrollTrigger);
   /* ---------- global keys ---------- */
   document.addEventListener('keydown', function (e) {
     var t = e.target, typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
-    if (((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) {
+    if (((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K'))) {
       e.preventDefault(); focusSearch(); return;
     }
     if (e.key === 'Escape') {
