@@ -56,6 +56,12 @@ gsap.registerPlugin(ScrollTrigger);
     if (mnavScrim) mnavScrim.addEventListener('click', function () { setMnav(false, true); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mnav.classList.contains('open')) setMnav(false, true); });
     $$('a', mnav).forEach(function (a) { a.addEventListener('click', function () { setMnav(false, false); }); });
+    $$('.mnav-dd', mnav).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var g = btn.parentNode, open = g.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
     window.addEventListener('resize', function () { if (window.innerWidth > 760 && mnav.classList.contains('open')) setMnav(false, false); });
   }
 

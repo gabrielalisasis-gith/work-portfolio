@@ -13,18 +13,15 @@ const activeHref = navItems
   .filter((h) => pathname === h || pathname.startsWith(h + '/'))
   .sort((a, b) => b.length - a.length)[0];
 const isActive = (path: string) => path === activeHref;
-// short tags for the case-study list in the mobile drawer
-const caseTag: Record<string, string> = {
-  'cordelia-arc': 'Platform', 'kemp-beauty': 'Shopify · email', kitted: 'Launch',
-  'the-healthy-hand': 'Redesign', 'sell-ready-ai': 'Website', 'orange-ashes': 'GHL store',
-};
 const ico = {
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/>',
 };
 const drawerItems = [
+  { href: '/', label: 'Home', icon: ico.home },
   { href: '/work', label: 'Work', icon: ico.work },
   { href: '/work/email-marketing', label: 'Emails', icon: ico.mail },
   { href: '/about', label: 'About', icon: ico.user },
@@ -95,21 +92,26 @@ const drawerItems = [
     </button>
   </div>
   <nav class="mnav-list" aria-label="Mobile">
-    {drawerItems.map((item) => (
-      <>
-        <a href={item.href} class={`mnav-link${isActive(item.href) ? ' on' : ''}`} aria-current={isActive(item.href) ? 'page' : undefined}>
+    {drawerItems.map((item) => item.href === '/work' ? (
+      <div class={`mnav-group${activeHref === '/work' ? ' is-open' : ''}`}>
+        <button type="button" class={`mnav-link mnav-dd${isActive('/work') ? ' on' : ''}`} aria-expanded={activeHref === '/work' ? 'true' : 'false'} aria-controls="mnavWork">
           <svg class="mnav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={item.icon} />
           {item.label}
-          <svg class="mnav-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </a>
-        {item.href === '/work' && (
-          <ul class="mnav-sub">
-            {cases.map((c) => (
-              <li><a href={`/work/${c.slug}`} class={pathname.replace(/\/$/, '') === `/work/${c.slug}` ? 'on' : undefined}><b>{c.client}</b><span>{caseTag[c.slug] ?? ''}</span></a></li>
-            ))}
-          </ul>
-        )}
-      </>
+          <svg class="mnav-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="mnav-sub" id="mnavWork">
+          <li><a href="/work" class={pathname.replace(/\/$/, '') === '/work' ? 'on' : undefined}>All work</a></li>
+          {cases.map((c) => (
+            <li><a href={`/work/${c.slug}`} class={pathname.replace(/\/$/, '') === `/work/${c.slug}` ? 'on' : undefined}>{c.client}</a></li>
+          ))}
+        </ul>
+      </div>
+    ) : (
+      <a href={item.href} class={`mnav-link${(item.href === '/' ? pathname === '/' : isActive(item.href)) ? ' on' : ''}`} aria-current={(item.href === '/' ? pathname === '/' : isActive(item.href)) ? 'page' : undefined}>
+        <svg class="mnav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={item.icon} />
+        {item.label}
+        <svg class="mnav-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
     ))}
     <a href="#contact" class="mnav-link">
       <svg class="mnav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ico.chat} />

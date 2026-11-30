@@ -170,10 +170,13 @@
     .mnav-link.on{ background:var(--panel); box-shadow:inset 3px 0 0 var(--accent); }
     .mnav-link.on .mnav-ic, .mnav-link.on .mnav-ch{ color:var(--accent-ink); }
     .mnav-link:active{ background:var(--panel); }
-    .mnav-sub{ list-style:none; display:grid; gap:2px; margin:4px 0 10px 44px; padding-left:12px; border-left:1px solid var(--line); }
-    .mnav-sub a{ display:flex; justify-content:space-between; gap:10px; padding:8px 4px; font-size:.88rem; color:var(--muted); }
-    .mnav-sub a b{ font-weight:500; color:var(--text); }
-    .mnav-sub a.on b{ color:var(--accent-ink); }
+    .mnav-dd{ width:100%; border:0; background:none; text-align:left; cursor:pointer; }
+    .mnav-dd .mnav-ch{ transition:transform .25s ease; }
+    .mnav-group.is-open .mnav-dd .mnav-ch{ transform:rotate(180deg); }
+    .mnav-sub{ list-style:none; overflow:hidden; max-height:0; visibility:hidden; margin:0 0 0 44px; padding-left:12px; border-left:1px solid var(--line); transition:max-height .28s ease, margin .25s ease, visibility .28s; }
+    .mnav-group.is-open .mnav-sub{ max-height:420px; visibility:visible; margin:4px 0 10px 44px; }
+    .mnav-sub a{ display:block; padding:9px 4px; font-size:.92rem; font-weight:500; color:var(--text); }
+    .mnav-sub a.on{ color:var(--accent-ink); }
     .mnav-ft{ margin-top:auto; padding-top:16px; border-top:1px solid var(--line); display:grid; gap:12px; }
     .mnav-cta{ display:flex; justify-content:center; align-items:center; gap:8px; height:50px; border-radius:12px; background:var(--accent); color:var(--on-accent); font:700 .98rem var(--font-display); }
     .mnav-cta svg{ width:18px; height:18px; }
