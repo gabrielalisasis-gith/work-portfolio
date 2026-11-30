@@ -160,7 +160,7 @@
     }
     .mnav[hidden], .mnav-scrim[hidden]{ display:none; }
     .mnav.open{ transform:none; }
-    .mnav-hd{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .mnav-hd{ display:flex; justify-content:flex-end; align-items:center; margin-bottom:18px; }
     .mnav-eyebrow{ font:600 .66rem var(--font-mono); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-ink); }
     .mnav-x{ width:40px; height:40px; border-radius:10px; display:grid; place-items:center; border:0; background:var(--panel); color:var(--text); cursor:pointer; }
     .mnav-x svg{ width:18px; height:18px; }
