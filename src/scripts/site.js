@@ -21,7 +21,7 @@ gsap.registerPlugin(ScrollTrigger);
     var onScroll = function () { topbar.classList.toggle('is-scrolled', window.scrollY > 8); };
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
   }
-  var navToggle = $('#navToggle'), navLinks = $('#navLinks');
+  var navToggle = $('#navToggle'), navLinks = $('#mobileNav');
   (function () {
     var headerEl = $('header');
     if (!headerEl) return;
@@ -32,23 +32,31 @@ gsap.registerPlugin(ScrollTrigger);
     window.addEventListener('resize', syncHeaderHeight);
     window.addEventListener('load', syncHeaderHeight);
   })();
-  if (navToggle && navLinks) {
-    navToggle.addEventListener('click', function () {
-      var open = navLinks.classList.toggle('open');
+  var mnav = $('#mobileNav'), mnavScrim = $('#mobileNavScrim'), mnavClose = $('#mobileNavClose');
+  if (navToggle && mnav) {
+    var mnavTimer = null;
+    var setMnav = function (open, restoreFocus) {
+      clearTimeout(mnavTimer);
       navToggle.classList.toggle('is-open', open);
       navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       document.body.style.overflow = open ? 'hidden' : '';
-    });
-    $$('a', navLinks).forEach(function (a) {
-      a.addEventListener('click', function () {
-        navLinks.classList.remove('open');
-        navToggle.classList.remove('is-open');
-        navToggle.setAttribute('aria-expanded', 'false');
-        navToggle.setAttribute('aria-label', 'Open menu');
-        document.body.style.overflow = '';
-      });
-    });
+      if (open) {
+        mnav.hidden = false; mnavScrim.hidden = false;
+        requestAnimationFrame(function () { mnav.classList.add('open'); mnavScrim.classList.add('open'); });
+        if (mnavClose) mnavClose.focus({ preventScroll: true });
+      } else {
+        mnav.classList.remove('open'); mnavScrim.classList.remove('open');
+        mnavTimer = setTimeout(function () { mnav.hidden = true; mnavScrim.hidden = true; }, reduce ? 0 : 280);
+        if (restoreFocus) navToggle.focus({ preventScroll: true });
+      }
+    };
+    navToggle.addEventListener('click', function () { setMnav(!mnav.classList.contains('open'), false); });
+    if (mnavClose) mnavClose.addEventListener('click', function () { setMnav(false, true); });
+    if (mnavScrim) mnavScrim.addEventListener('click', function () { setMnav(false, true); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mnav.classList.contains('open')) setMnav(false, true); });
+    $$('a', mnav).forEach(function (a) { a.addEventListener('click', function () { setMnav(false, false); }); });
+    window.addEventListener('resize', function () { if (window.innerWidth > 760 && mnav.classList.contains('open')) setMnav(false, false); });
   }
 
   /* ---------- smooth scroll (Lenis, synced to GSAP's ticker + ScrollTrigger) ---------- */
@@ -1242,7 +1250,6 @@ gsap.registerPlugin(ScrollTrigger);
     }
     if (e.key === 'Escape') {
       if (lb && lb.classList.contains('open')) { closeLightbox(); return; }
-      if (navLinks && navLinks.classList.contains('open')) { navToggle.click(); return; }
     }
     if (e.key === 'Tab' && lb && lb.classList.contains('open')) trap(lb, e);
   });
