@@ -78,9 +78,9 @@ export const PAGES: { key: string; match: RegExp; spots: Spot[] }[] = [
   },
   {
     key: 'emails', match: /^\/work\/email-marketing$/, spots: [
-      { id: 'hero', sel: '.mx-hero h1', mode: 'word', word: 'follow' },
-      { id: 'inbox', sel: '#mxApp', mode: 'sit', fx: 0.6 },
-      { id: 'inboxlow', sel: '#mxApp', mode: 'hang', fx: 0.06 },
+      { id: 'hero', sel: '.mx-hero h1', mode: 'word', word: 'Klaviyo' },
+      { id: 'inbox', sel: '.email-grid', mode: 'sit', fx: 0.6 },
+      { id: 'inboxlow', sel: '.email-grid', mode: 'hang', fx: 0.06 },
       { id: 'ladder', sel: '.mx-ladders', mode: 'hang', fx: 0.94 },
       { id: 'deliver', sel: '.mx-lanes', mode: 'peek-side', side: 'l', fy: 0.08, phone: { mode: 'peek-top', fx: 0.84 } },
       { id: 'build', sel: '.mx-steps', mode: 'sit', fx: 0.93 },

@@ -1,0 +1,200 @@
+---
+import { brands, timeline, atLabel, waitLabel } from '../data/emails';
+import '../styles/email-showcase.css';
+
+const collections = brands.flatMap((brand) => brand.flows.map((flow) => {
+  const timing = timeline(flow);
+  return {
+    key: `${brand.slug}/${flow.slug}`,
+    brand: brand.slug,
+    brandName: brand.name,
+    name: flow.name,
+    campaign: flow.kind === 'campaign',
+    goal: flow.goal,
+    trigger: flow.trigger,
+    emails: flow.emails.map((email, index) => ({
+      subject: email.subject,
+      preview: email.preview,
+      job: email.job,
+      label: email.label ?? atLabel(timing[index]),
+      delay: flow.kind === 'campaign' ? undefined : waitLabel(email.wait),
+      image: email.img && `/images/email/${brand.slug}/${email.img}`,
+      desktop: email.d,
+      mobile: email.m,
+    })),
+  };
+}));
+
+// Each featured cover starts at the email shown in front. The reader has the full sequence.
+const coverPicks: Record<string, number[]> = {
+  'kemp/bfcm': [5, 4, 2],
+  'kitted/launch': [4, 2, 3],
+  'hh/black-friday-editorial': [2, 1],
+  'kitted/cyber-monday': [1, 2, 3],
+  'hh/bfcm': [1, 2],
+};
+
+function covers(collection: typeof collections[number]) {
+  const available = collection.emails.filter((email) => email.image).slice(0, 3);
+  return coverPicks[collection.key]?.map((number) => collection.emails[number - 1])
+    .filter((email) => email?.image) ?? available;
+}
+
+function firstLink(collection: typeof collections[number]) {
+  const email = covers(collection)[0];
+  return `#${collection.key}/${collection.emails.indexOf(email) + 1}`;
+}
+
+const feature = collections.find(({ key }) => key === 'kemp/bfcm')!;
+const featureCovers = covers(feature);
+const featuredKeys = Object.keys(coverPicks).slice(0, 3);
+const gallery = [
+  ...featuredKeys.flatMap((key) => collections.filter((collection) => collection.key === key)),
+  ...collections.filter(({ key }) => !featuredKeys.includes(key)),
+].filter((collection) => collection.emails.some((email) => email.image));
+const campaignEmails = collections.filter(({ campaign }) => campaign).reduce((sum, entry) => sum + entry.emails.length, 0);
+const automatedFlows = collections.filter(({ campaign }) => !campaign).length;
+---
+
+<div class="email-showcase">
+  <section class="mx-hero email-hero" aria-labelledby="email-hero-title">
+    <div class="email-wrap">
+      <a class="email-breadcrumb" href="/work">← All work</a>
+      <div class="email-hero-grid">
+        <div class="email-intro">
+          <p class="email-kicker">Email marketing · Klaviyo</p>
+          <h1 id="email-hero-title">Email campaigns <span>&amp; Klaviyo flows.</span></h1>
+          <p class="email-intro-copy">Launches, seasonal campaigns, and lifecycle emails for Kemp Beauty, KITTED, and The Healthy Hand.</p>
+          <div class="email-hero-actions">
+            <a class="email-primary" href="#inbox">Browse email work <span aria-hidden="true">↓</span></a>
+            <a class="email-text-link" href="#deliver">Deliverability case study</a>
+          </div>
+          <dl class="email-stats">
+            <div><dt>{campaignEmails}</dt><dd>Campaign emails</dd></div>
+            <div><dt>{automatedFlows}</dt><dd>Automated flows</dd></div>
+            <div><dt>{brands.length}</dt><dd>Brands</dd></div>
+          </dl>
+        </div>
+        <a class="email-cover email-feature" href={firstLink(feature)} data-email-link data-brand={feature.brand}>
+          <div class="email-cover-art">
+            {featureCovers.map((email, index) => (
+              <div class="email-sheet" aria-hidden="true">
+                <img src={`${email.image}-m.webp`} alt="" width={email.mobile?.[0]} height={email.mobile?.[1]} decoding="async" fetchpriority={index === 0 ? 'high' : undefined} />
+              </div>
+            ))}
+          </div>
+          <div class="email-cover-caption">
+            <div>
+              <p class="email-cover-meta">{feature.brandName} <span>·</span> {feature.emails.length} emails</p>
+              <p class="email-cover-title">{feature.name}</p>
+            </div>
+            <span class="email-cover-arrow" aria-hidden="true">↗</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="inbox" class="email-gallery">
+    <div class="email-wrap">
+      <div class="email-gallery-head">
+        <div>
+          <p class="email-kicker">Selected work</p>
+          <h2 id="email-gallery-title" tabindex="-1">The email archive</h2>
+        </div>
+        <div class="email-filters">
+          <div class="email-switch" role="group" aria-label="Email type">
+            <button type="button" data-email-mode="campaign" aria-pressed="true">Campaigns</button>
+            <button type="button" data-email-mode="flow" aria-pressed="false">Automated flows</button>
+          </div>
+          <label class="email-brand-filter">
+            <span class="sr-only">Filter by brand</span>
+            <select id="email-brand">
+              <option value="">All brands</option>
+              {brands.map((brand) => <option value={brand.slug}>{brand.name}</option>)}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="email-grid">
+        {gallery.map((collection) => {
+          const sheets = covers(collection);
+          return (
+            <a class="email-cover email-card" href={firstLink(collection)} data-email-link data-brand={collection.brand}
+              data-mode={collection.campaign ? 'campaign' : 'flow'} hidden={!collection.campaign}>
+              <div class="email-cover-art">
+                {sheets.map((email) => (
+                  <div class="email-sheet" aria-hidden="true">
+                    <img src={`${email.image}-m.webp`} alt="" width={email.mobile?.[0]} height={email.mobile?.[1]} loading="lazy" decoding="async" />
+                  </div>
+                ))}
+              </div>
+              <div class="email-cover-caption">
+                <div>
+                  <p class="email-cover-meta">{collection.brandName} <span>·</span> {collection.emails.length} {collection.emails.length === 1 ? 'email' : 'emails'}</p>
+                  <h3 class="email-cover-title">{collection.name}</h3>
+                </div>
+                <span class="email-cover-arrow" aria-hidden="true">↗</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+
+      <div id="email-empty" class="email-empty" hidden>
+        <p>This brand has no <span id="email-empty-type">automated flows</span> in the archive.</p>
+        <button type="button" class="email-text-link" id="email-clear-brand">Browse all brands</button>
+      </div>
+      <p class="email-gallery-note">Flow previews use sample customer details and masked discount codes. Campaigns include alternate designs.</p>
+      <p class="sr-only" id="email-filter-status" role="status"></p>
+    </div>
+  </section>
+
+  <dialog id="email-reader" class="email-reader" aria-labelledby="email-reader-title">
+    <div class="email-reader-header">
+      <form method="dialog"><button class="email-reader-close" type="submit" autofocus><span aria-hidden="true">←</span> Back</button></form>
+      <div class="email-reader-name">
+        <p id="email-reader-brand"></p>
+        <h2 id="email-reader-title"></h2>
+      </div>
+      <div class="email-switch email-device" role="group" aria-label="Preview size">
+        <button type="button" data-email-device="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-email-device="mobile" aria-pressed="false">Phone</button>
+      </div>
+    </div>
+
+    <div class="email-reader-body">
+      <aside class="email-reader-sequence" aria-label="Email sequence" data-lenis-prevent>
+        <p class="email-reader-trigger" id="email-reader-trigger"></p>
+        <p class="email-reader-goal" id="email-reader-goal"></p>
+        <ol id="email-reader-list"></ol>
+      </aside>
+      <div class="email-reader-main">
+        <div class="email-reader-summary">
+          <div>
+            <h3 id="email-reader-subject"></h3>
+            <p id="email-reader-description"></p>
+            <p id="email-reader-timing"></p>
+          </div>
+          <label class="email-reader-index">
+            <span class="sr-only">Jump to an email in the sequence</span>
+            <select id="email-reader-jump"></select>
+          </label>
+        </div>
+        <div class="email-reader-art" id="email-reader-art" tabindex="0" aria-label="Email artwork" data-lenis-prevent>
+          <img alt="" id="email-reader-image" decoding="async" />
+        </div>
+      </div>
+    </div>
+    <div class="email-reader-controls">
+      <button type="button" id="email-reader-prev"><span aria-hidden="true">←</span> Previous</button>
+      <p id="email-reader-position" role="status"></p>
+      <button type="button" id="email-reader-next">Next <span aria-hidden="true">→</span></button>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="email-collection-data" set:html={JSON.stringify(collections).replace(/</g, '\\u003c')} />
+</div>
+
+<script src="../scripts/email-showcase.ts"></script>
