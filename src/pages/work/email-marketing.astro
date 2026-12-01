@@ -1,36 +1,61 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import EmailShowcase from '../../components/EmailShowcase.astro';
-import { brands, timeline, atLabel } from '../../data/emails';
+import { brands, timeline, atLabel, waitLabel, type Flow } from '../../data/emails';
 
-const flows = brands.flatMap((brand) => brand.flows);
-const flowCount = flows.filter((flow) => flow.kind !== 'campaign').length;
-const emailCount = flows.filter((flow) => flow.kind !== 'campaign').reduce((sum, flow) => sum + flow.emails.length, 0);
-const campaignCount = flows.filter((flow) => flow.kind === 'campaign').reduce((sum, flow) => sum + flow.emails.length, 0);
+const ICON: Record<Flow['icon'], string> = {
+  welcome: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
+  browse: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  site: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/>',
+  bag: '<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+};
+const icon = (k: Flow['icon']) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 
+// "5 minutes after the trigger", "1 day after email 2"
+const whenLine = (n: number, wait: string) => {
+  const w = waitLabel(wait);
+  if (w === 'Sent instantly') return n === 1 ? 'Sends instantly' : `Sends with email ${n - 1}`;
+  return w.replace(' later', n === 1 ? ' after the trigger' : ` after email ${n - 1}`);
+};
+
+// one view model for the markup and the explorer script
+const model = brands.map((b) => ({
+  slug: b.slug, name: b.name, initials: b.initials, tint: b.tint, sender: b.sender,
+  flows: b.flows.map((f) => {
+    const at = timeline(f);
+    const campaign = f.kind === 'campaign';
+    return {
+      slug: f.slug, name: f.name, trigger: f.trigger, goal: f.goal, startLabel: f.startLabel, campaign,
+      days: campaign ? 0 : Math.round(at[at.length - 1] / 24),
+      emails: f.emails.map((e, i) => ({
+        n: i + 1, subject: e.subject, preview: e.preview ?? '', offer: e.offer ?? 0, job: e.job ?? '',
+        img: e.img ? `/images/email/${b.slug}/${e.img}` : '', d: e.d, m: e.m,
+        at: e.label ?? atLabel(at[i]), h: at[i],
+        when: campaign ? `Campaign email ${i + 1}` : whenLine(i + 1, e.wait),
+      })),
+    };
+  }),
+}));
+
+const flowCount = model.reduce((n, b) => n + b.flows.filter((f) => !f.campaign).length, 0);
+const emailCount = model.reduce((n, b) => n + b.flows.reduce((m, f) => m + (f.campaign ? 0 : f.emails.length), 0), 0);
+const campaignCount = model.reduce((n, b) => n + b.flows.reduce((m, f) => m + (f.campaign ? f.emails.length : 0), 0), 0);
+const first = model[0], firstFlow = first.flows[0], firstMail = firstFlow.emails[0];
+const shown = (f: (typeof model)[number]['flows'][number]) => f.emails.filter((e) => e.img);
+
+// the hero fan: Kemp's Black Friday "It's open" in the middle, KITTED's doors-open email and THH's early access either side
 const fanPick = [['kitted', 'launch', 4], ['kemp', 'bfcm', 5], ['hh', 'bfcm', 1]] as const;
-const fan = fanPick.map(([brandSlug, flowSlug, n]) => {
-  const brand = brands.find(({ slug }) => slug === brandSlug)!;
-  const flow = brand.flows.find(({ slug }) => slug === flowSlug)!;
-  const email = flow.emails[n - 1];
-  const mail = {
-    n, subject: email.subject, img: `/images/email/${brand.slug}/${email.img}`,
-    m: email.m, at: email.label ?? atLabel(timeline(flow)[n - 1]),
-  };
-  return { brand, mail, flow: flowSlug };
+const fan = fanPick.map(([b, f, n]) => {
+  const brand = model.find((x) => x.slug === b)!, mail = brand.flows.find((x) => x.slug === f)!.emails[n - 1];
+  return { brand, mail, flow: f };
 });
 
+// offer ladders: flows where every step was rendered, so each offer level is read from the email itself
 const ladders = ([['kemp', 'cart'], ['hh', 'checkout'], ['hh', 'browse']] as const).map(([b, slug]) => {
-  const brand = brands.find((entry) => entry.slug === b)!;
-  const flow = brand.flows.find((entry) => entry.slug === slug)!;
-  const times = timeline(flow);
-  return {
-    brand: brand.name, name: flow.name, startLabel: flow.startLabel,
-    steps: flow.emails.map((email, index) => ({
-      n: index + 1, h: times[index], offer: email.offer ?? 0,
-      subject: email.subject, at: email.label ?? atLabel(times[index]),
-    })),
-  };
+  const brand = model.find((x) => x.slug === b)!, f = brand.flows.find((x) => x.slug === slug)!;
+  return { brand: brand.name, name: f.name, startLabel: f.startLabel, steps: f.emails.map((e) => ({ n: e.n, h: e.h, offer: e.offer, subject: e.subject, at: e.at })) };
 });
 const LW = 520, LH = 190, PAD = { l: 40, r: 12, t: 12, b: 4 };
 const xMax = 20 * 24;
@@ -87,7 +112,121 @@ const build = [
     </div>
   </section>
 
-  <EmailShowcase />
+  <section id="inbox" class="mx-sec">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="sec-kicker">Inbox explorer</span>
+          <h2>Every email, as the customer gets it</h2>
+          <p>Pick a brand and a flow or campaign, then open a design. Switch between desktop and phone preview sizes; the flow timeline shows when each email sends.</p>
+        </div>
+      </div>
+    </div>
+    <div class="wrap mx-wrap-wide">
+      <div class="mx-app reveal" id="mxApp" data-brand={first.slug} data-flow={firstFlow.slug} data-n={firstMail.n}>
+        <div class="mx-chrome">
+          <span class="mx-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="mx-accounts" role="group" aria-label="Brand">
+            {model.map((b, i) => (
+              <button class="mx-acct" type="button" data-brand={b.slug} aria-pressed={i === 0 ? 'true' : 'false'} style={`--tint:${b.tint}`}>
+                <span class="mx-av">{b.initials}</span>{b.name}
+                <small>{b.flows.reduce((n, f) => n + f.emails.length, 0)}</small>
+              </button>
+            ))}
+          </div>
+          <span class="mx-chrome-meta">Klaviyo · flows &amp; campaigns</span>
+        </div>
+
+        <div class="mx-body">
+          <nav class="mx-folders" aria-label="Flows">
+            {model.map((b, bi) => (
+              <ul data-brand={b.slug} hidden={bi !== 0}>
+                <li class="mx-folder-sep">{b.flows[0].campaign ? 'Campaigns' : 'Flows'}</li>
+                {b.flows.map((f, fi) => (
+                  <li class={fi > 0 && f.campaign !== b.flows[fi - 1].campaign ? 'mx-folder-gap' : undefined} data-sep={f.campaign ? 'Campaigns' : 'Flows'}>
+                    <button class="mx-folder" type="button" data-flow={f.slug} aria-current={bi === 0 && fi === 0 ? 'true' : 'false'}>
+                      <span class="mx-folder-ico" set:html={icon(brands[bi].flows[fi].icon)} />
+                      <span class="mx-folder-name">{f.name}</span>
+                      <span class="mx-count">{f.emails.length}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </nav>
+
+          <div class="mx-list" data-lenis-prevent>
+            {model.map((b, bi) => b.flows.map((f, fi) => (
+              <div class="mx-flow" data-brand={b.slug} data-flow={f.slug} hidden={!(bi === 0 && fi === 0)}>
+                <header class="mx-flow-head">
+                  <h3>{f.name}</h3>
+                  <p>{f.goal}</p>
+                  <div class="mx-flow-meta">
+                    <span class="mx-trigger"><b>{f.campaign ? 'Send' : 'Trigger'}</b>{f.trigger}</span>
+                    <span>{f.emails.length} {f.emails.length === 1 ? 'email' : 'emails'}{f.days > 0 && ` · over ${f.days} days`}</span>
+                    {shown(f).length < f.emails.length && <span>{shown(f).length} previewed</span>}
+                  </div>
+                </header>
+                <ol class="mx-rail">
+                  <li class="mx-start"><span class="mx-dot" aria-hidden="true"></span>{f.startLabel}</li>
+                  {f.emails.map((e) => e.img ? (
+                    <li>
+                      <button class="mx-row" type="button" data-n={e.n} aria-current={bi === 0 && fi === 0 && e.n === 1 ? 'true' : 'false'}>
+                        <span class="mx-dot" aria-hidden="true"></span>
+                        <span class="mx-row-top"><span class="mx-from-name">{b.sender}</span><time>{e.at}</time></span>
+                        <span class="mx-row-subj">{e.subject}</span>
+                        <span class="mx-row-prev">{e.preview}</span>
+                        <span class="mx-row-tags">
+                          <span class="mx-job">{e.job}</span>
+                          {e.offer > 0 && <span class="mx-offer">{e.offer}% off</span>}
+                        </span>
+                      </button>
+                    </li>
+                  ) : (
+                    <li class="mx-quiet" title="In the flow, preview not included">
+                      <span class="mx-dot" aria-hidden="true"></span>
+                      <time>{e.at}</time><span class="mx-quiet-subj">{e.subject}</span>
+                      {e.offer > 0 && <span class="mx-offer">{e.offer}%</span>}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )))}
+          </div>
+
+          <article class="mx-read" id="mxRead" aria-label="Email preview">
+            <header class="mx-read-head">
+              <div class="mx-read-bar">
+                <button class="mx-back" type="button" id="mxBack">← Inbox</button>
+                <span class="mx-step" id="mxStep">Email {firstMail.n} of {firstFlow.emails.length} · {firstMail.when}</span>
+                <span class="mx-nav">
+                  <button type="button" id="mxPrev" aria-label="Previous email" disabled>↑</button>
+                  <button type="button" id="mxNext" aria-label="Next email">↓</button>
+                </span>
+              </div>
+              <h3 class="mx-subj" id="mxSubj">{firstMail.subject}</h3>
+              <div class="mx-from">
+                <span class="mx-av" id="mxAv" style={`--tint:${first.tint}`}>{first.initials}</span>
+                <span class="mx-from-txt"><b id="mxSender">{first.sender}</b><span>to Alex</span></span>
+                <div class="mx-device" role="group" aria-label="Preview size">
+                  <button type="button" data-dev="d" aria-pressed="true">Desktop</button>
+                  <button type="button" data-dev="m" aria-pressed="false">Phone</button>
+                </div>
+              </div>
+              <p class="mx-read-job" id="mxJob"><span class="mx-job">{firstMail.job}</span>{firstMail.offer > 0 && <span class="mx-offer">{firstMail.offer}% off</span>}</p>
+            </header>
+            <div class="mx-stage" id="mxStage" data-dev="d">
+              <div class="mx-screen" id="mxScreen" data-lenis-prevent tabindex="0" aria-label="Email, scroll to read">
+                <img id="mxImg" src={`${firstMail.img}-d.webp`} width={firstMail.d![0]} height={firstMail.d![1]} alt={`The email “${firstMail.subject}”`} decoding="async" />
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <p class="mx-note">Flow emails rendered from Klaviyo with a placeholder first name and one sample cart item; discount codes are masked. Campaigns include alternate designs. Supplied campaign previews use the same artwork in both preview sizes.</p>
+    </div>
+    <script type="application/json" id="mxData" set:html={JSON.stringify(model)} />
+  </section>
 
   <section id="ladder" class="mx-sec">
     <div class="wrap">
