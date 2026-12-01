@@ -1,5 +1,3 @@
-import { mountCampaignArchive } from './campaign-archive.js';
-
 type PreviewSize = 'desktop' | 'mobile';
 
 interface Email {
@@ -31,6 +29,35 @@ function element<T extends HTMLElement = HTMLElement>(id: string) {
 const collections = JSON.parse(element('email-collection-data').textContent!) as Collection[];
 const byKey = new Map(collections.map((collection) => [collection.key, collection]));
 const archive = element('inbox');
+const brandFilter = element<HTMLSelectElement>('email-brand');
+const modeButtons = archive.querySelectorAll<HTMLButtonElement>('[data-email-mode]');
+const cards = archive.querySelectorAll<HTMLElement>('[data-email-link]');
+let mode = 'campaign';
+
+function updateArchive() {
+  let count = 0;
+  cards.forEach((card) => {
+    card.hidden = card.dataset.mode !== mode || Boolean(brandFilter.value && card.dataset.brand !== brandFilter.value);
+    if (!card.hidden) count++;
+  });
+  modeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.emailMode === mode)));
+  element('email-empty').hidden = count !== 0;
+  const category = mode === 'campaign' ? 'campaigns' : 'automated flows';
+  element('email-empty-type').textContent = category;
+  element('email-filter-status').textContent = count === 1 ? '1 collection' : `${count} ${category}`;
+}
+
+modeButtons.forEach((button) => button.addEventListener('click', () => {
+  mode = button.dataset.emailMode!;
+  updateArchive();
+}));
+brandFilter.addEventListener('change', updateArchive);
+element('email-clear-brand').addEventListener('click', () => {
+  brandFilter.value = '';
+  updateArchive();
+  brandFilter.focus();
+});
+
 const reader = element<HTMLDialogElement>('email-reader');
 const sequence = element('email-reader-list');
 const jump = element<HTMLSelectElement>('email-reader-jump');
@@ -200,6 +227,5 @@ deviceButtons.forEach((button) => button.addEventListener('click', () => {
   renderImage();
 }));
 narrow.addEventListener('change', () => { if (reader.open) renderImage(); });
-mountCampaignArchive(archive, collections, fromFragment);
 window.addEventListener('hashchange', syncFragment);
 syncFragment();

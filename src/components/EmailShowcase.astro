@@ -1,6 +1,5 @@
 ---
 import { brands, timeline, atLabel, waitLabel } from '../data/emails';
-import { campaignNotes, stageName } from '../scripts/campaign-archive.js';
 import '../styles/email-showcase.css';
 
 const collections = brands.flatMap((brand) => brand.flows.map((flow) => {
@@ -26,98 +25,88 @@ const collections = brands.flatMap((brand) => brand.flows.map((flow) => {
   };
 }));
 
-const available = collections.filter((collection) => collection.emails.some((email) => email.image));
-const initial = available.find((collection) => collection.key === 'kitted/launch')!;
-const initialIndex = 3;
-const initialEmail = initial.emails[initialIndex];
-const initialPath = '#' + initial.key + '/' + (initialIndex + 1);
-const annotations = campaignNotes['kitted/launch'][3];
+// Each featured cover starts at the email shown in front. The reader has the full sequence.
+const coverPicks: Record<string, number[]> = {
+  'kemp/bfcm': [5, 4, 2],
+  'kitted/launch': [4, 2, 3],
+  'hh/black-friday-editorial': [2, 1],
+  'kitted/cyber-monday': [1, 2, 3],
+  'hh/bfcm': [1, 2],
+};
+
+function covers(collection: typeof collections[number]) {
+  const available = collection.emails.filter((email) => email.image).slice(0, 3);
+  return coverPicks[collection.key]?.map((number) => collection.emails[number - 1])
+    .filter((email) => email?.image) ?? available;
+}
+
+function firstLink(collection: typeof collections[number]) {
+  const email = covers(collection)[0];
+  return `#${collection.key}/${collection.emails.indexOf(email) + 1}`;
+}
+
+const featuredKeys = Object.keys(coverPicks).slice(0, 3);
+const gallery = [
+  ...featuredKeys.flatMap((key) => collections.filter((collection) => collection.key === key)),
+  ...collections.filter(({ key }) => !featuredKeys.includes(key)),
+].filter((collection) => collection.emails.some((email) => email.image));
 ---
 
 <div class="email-showcase">
-  <section id="inbox" class="email-wrap campaign-archive" aria-labelledby="email-gallery-title" data-default={initial.key} data-index={initialIndex}>
-    <div class="archive-bar">
-      <h2 id="email-gallery-title" tabindex="-1">Email archive</h2>
-      <div class="archive-switch" role="group" aria-label="Work type">
-        <button type="button" data-archive-mode="campaign" aria-pressed="true">Campaigns</button>
-        <button type="button" data-archive-mode="flow" aria-pressed="false">Automated flows</button>
+  <section id="inbox" class="email-gallery">
+    <div class="email-wrap">
+      <div class="email-gallery-head">
+        <div>
+          <p class="email-kicker">Selected work</p>
+          <h2 id="email-gallery-title" tabindex="-1">The email archive</h2>
+        </div>
+        <div class="email-filters">
+          <div class="email-switch" role="group" aria-label="Email type">
+            <button type="button" data-email-mode="campaign" aria-pressed="true">Campaigns</button>
+            <button type="button" data-email-mode="flow" aria-pressed="false">Automated flows</button>
+          </div>
+          <label class="email-brand-filter">
+            <span class="sr-only">Filter by brand</span>
+            <select id="email-brand">
+              <option value="">All brands</option>
+              {brands.map((brand) => <option value={brand.slug}>{brand.name}</option>)}
+            </select>
+          </label>
+        </div>
       </div>
-      <label class="archive-brand">
-        <span class="sr-only">Brand</span>
-        <select id="archive-brand">
-          <option value="">All brands</option>
-          {brands.map((brand) => <option value={brand.slug} selected={brand.slug === initial.brand}>{brand.name}</option>)}
-        </select>
-      </label>
-    </div>
 
-    <div class="archive-heading">
-      <label class="archive-collection">
-        <span class="sr-only">Campaign or automated flow</span>
-        <select id="archive-collection">
-          {available.filter((collection) => collection.campaign && collection.brand === initial.brand).map((collection) => (
-            <option value={collection.key} selected={collection.key === initial.key}>{collection.name}</option>
-          ))}
-        </select>
-      </label>
-      <p id="archive-intro">Early access for Kollective members</p>
-    </div>
-
-    <div class="archive-toolbar">
-      <div class="archive-switch" role="group" aria-label="Campaign view">
-        <button type="button" data-archive-view="artwork" aria-pressed="true">Email artwork</button>
-        <button type="button" data-archive-view="strategy" aria-pressed="false">Send strategy</button>
-      </div>
-      <a id="archive-full-link" href={initialPath} data-email-link>Read full email</a>
-    </div>
-
-    <div class="email-grid archive-workspace">
-      <aside class="archive-send-plan" aria-label="Send plan" data-lenis-prevent>
-        <h3>Send plan</h3>
-        <ol id="archive-steps">
-          {initial.emails.map((email, index) => (
-            <li>
-              <button type="button" data-archive-step={index} aria-current={index === initialIndex ? 'step' : undefined} disabled={!email.image}>
-                <span>{stageName(initial, email)}</span>
-                <small>{email.subject}</small>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </aside>
-
-      <div class="archive-stage">
-        <div class="archive-artwork" id="archive-artwork" tabindex="0" aria-label="Email artwork and annotations" data-lenis-prevent>
-          <div class="archive-canvas">
-            <img id="archive-art" src={initialEmail.image + '-m.webp'} width={initialEmail.mobile?.[0]} height={initialEmail.mobile?.[1]}
-              alt={'Email design for “' + initialEmail.subject + '”'} decoding="async" loading="lazy" />
-            <aside id="archive-insights" class="archive-insights has-annotations" aria-label="Creative notes">
-              <dl id="archive-annotations">
-                {annotations.map((note) => (
-                  <div class="archive-note" style={'--note-position:' + note.at}>
-                    <dt>{note.title}</dt>
-                    <dd>{note.copy}</dd>
+      <div class="email-grid">
+        {gallery.map((collection) => {
+          const sheets = covers(collection);
+          return (
+            <a class="email-cover email-card" href={firstLink(collection)} data-email-link data-brand={collection.brand}
+              data-mode={collection.campaign ? 'campaign' : 'flow'} hidden={!collection.campaign}>
+              <div class="email-cover-art">
+                {sheets.map((email) => (
+                  <div class="email-sheet" aria-hidden="true">
+                    <img src={`${email.image}-m.webp`} alt="" width={email.mobile?.[0]} height={email.mobile?.[1]} loading="lazy" decoding="async" />
                   </div>
                 ))}
-              </dl>
-            </aside>
-          </div>
-        </div>
-
-        <section class="archive-strategy" id="archive-strategy" aria-labelledby="archive-strategy-heading" hidden>
-          <h3 id="archive-strategy-heading">Send strategy</h3>
-          <dl id="archive-strategy-notes"></dl>
-        </section>
-
-        <div class="archive-controls">
-          <button type="button" id="archive-previous">Previous</button>
-          <p id="archive-position" role="status"><strong>Early access</strong><span>4 of 5 emails</span></p>
-          <button type="button" id="archive-next">Next</button>
-        </div>
+              </div>
+              <div class="email-cover-caption">
+                <div>
+                  <p class="email-cover-meta">{collection.brandName} <span>·</span> {collection.emails.length} {collection.emails.length === 1 ? 'email' : 'emails'}</p>
+                  <h3 class="email-cover-title">{collection.name}</h3>
+                </div>
+                <span class="email-cover-arrow" aria-hidden="true">↗</span>
+              </div>
+            </a>
+          );
+        })}
       </div>
-    </div>
 
-    <p class="archive-footnote">Flow previews use sample customer details and masked discount codes. Campaigns may include alternate designs.</p>
+      <div id="email-empty" class="email-empty" hidden>
+        <p>This brand has no <span id="email-empty-type">automated flows</span> in the archive.</p>
+        <button type="button" class="email-text-link" id="email-clear-brand">Browse all brands</button>
+      </div>
+      <p class="email-gallery-note">Flow previews use sample customer details and masked discount codes. Campaigns include alternate designs.</p>
+      <p class="sr-only" id="email-filter-status" role="status"></p>
+    </div>
   </section>
 
   <dialog id="email-reader" class="email-reader" aria-labelledby="email-reader-title">
