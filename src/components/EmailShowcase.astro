@@ -45,56 +45,14 @@ function firstLink(collection: typeof collections[number]) {
   return `#${collection.key}/${collection.emails.indexOf(email) + 1}`;
 }
 
-const feature = collections.find(({ key }) => key === 'kemp/bfcm')!;
-const featureCovers = covers(feature);
 const featuredKeys = Object.keys(coverPicks).slice(0, 3);
 const gallery = [
   ...featuredKeys.flatMap((key) => collections.filter((collection) => collection.key === key)),
   ...collections.filter(({ key }) => !featuredKeys.includes(key)),
 ].filter((collection) => collection.emails.some((email) => email.image));
-const campaignEmails = collections.filter(({ campaign }) => campaign).reduce((sum, entry) => sum + entry.emails.length, 0);
-const automatedFlows = collections.filter(({ campaign }) => !campaign).length;
 ---
 
 <div class="email-showcase">
-  <section class="mx-hero email-hero" aria-labelledby="email-hero-title">
-    <div class="email-wrap">
-      <a class="email-breadcrumb" href="/work">← All work</a>
-      <div class="email-hero-grid">
-        <div class="email-intro">
-          <p class="email-kicker">Email marketing · Klaviyo</p>
-          <h1 id="email-hero-title">Email campaigns <span>&amp; Klaviyo flows.</span></h1>
-          <p class="email-intro-copy">Launches, seasonal campaigns, and lifecycle emails for Kemp Beauty, KITTED, and The Healthy Hand.</p>
-          <div class="email-hero-actions">
-            <a class="email-primary" href="#inbox">Browse email work <span aria-hidden="true">↓</span></a>
-            <a class="email-text-link" href="#deliver">Deliverability case study</a>
-          </div>
-          <dl class="email-stats">
-            <div><dt>{campaignEmails}</dt><dd>Campaign emails</dd></div>
-            <div><dt>{automatedFlows}</dt><dd>Automated flows</dd></div>
-            <div><dt>{brands.length}</dt><dd>Brands</dd></div>
-          </dl>
-        </div>
-        <a class="email-cover email-feature" href={firstLink(feature)} data-email-link data-brand={feature.brand}>
-          <div class="email-cover-art">
-            {featureCovers.map((email, index) => (
-              <div class="email-sheet" aria-hidden="true">
-                <img src={`${email.image}-m.webp`} alt="" width={email.mobile?.[0]} height={email.mobile?.[1]} decoding="async" fetchpriority={index === 0 ? 'high' : undefined} />
-              </div>
-            ))}
-          </div>
-          <div class="email-cover-caption">
-            <div>
-              <p class="email-cover-meta">{feature.brandName} <span>·</span> {feature.emails.length} emails</p>
-              <p class="email-cover-title">{feature.name}</p>
-            </div>
-            <span class="email-cover-arrow" aria-hidden="true">↗</span>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-
   <section id="inbox" class="email-gallery">
     <div class="email-wrap">
       <div class="email-gallery-head">

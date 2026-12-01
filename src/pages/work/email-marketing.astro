@@ -3,6 +3,23 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EmailShowcase from '../../components/EmailShowcase.astro';
 import { brands, timeline, atLabel } from '../../data/emails';
 
+const flows = brands.flatMap((brand) => brand.flows);
+const flowCount = flows.filter((flow) => flow.kind !== 'campaign').length;
+const emailCount = flows.filter((flow) => flow.kind !== 'campaign').reduce((sum, flow) => sum + flow.emails.length, 0);
+const campaignCount = flows.filter((flow) => flow.kind === 'campaign').reduce((sum, flow) => sum + flow.emails.length, 0);
+
+const fanPick = [['kitted', 'launch', 4], ['kemp', 'bfcm', 5], ['hh', 'bfcm', 1]] as const;
+const fan = fanPick.map(([brandSlug, flowSlug, n]) => {
+  const brand = brands.find(({ slug }) => slug === brandSlug)!;
+  const flow = brand.flows.find(({ slug }) => slug === flowSlug)!;
+  const email = flow.emails[n - 1];
+  const mail = {
+    n, subject: email.subject, img: `/images/email/${brand.slug}/${email.img}`,
+    m: email.m, at: email.label ?? atLabel(timeline(flow)[n - 1]),
+  };
+  return { brand, mail, flow: flowSlug };
+});
+
 const ladders = ([['kemp', 'cart'], ['hh', 'checkout'], ['hh', 'browse']] as const).map(([b, slug]) => {
   const brand = brands.find((entry) => entry.slug === b)!;
   const flow = brand.flows.find((entry) => entry.slug === slug)!;
@@ -38,6 +55,38 @@ const build = [
   title="Email marketing – Gabriel Alisasis"
   description="Klaviyo flows and campaigns for Kemp Beauty, KITTED and The Healthy Hand, shown through flow emails and campaign designs, plus the deliverability work that got them into the inbox."
 >
+  <section class="mx-hero">
+    <div class="wrap mx-hero-grid">
+      <div class="mx-hero-copy">
+        <div class="breadcrumb-head mx-crumb"><a href="/work">← All work</a></div>
+        <span class="sec-kicker reveal">Email marketing · Klaviyo</span>
+        <h1 class="reveal">Emails that follow up for you, <span class="accent">and actually reach the inbox.</span></h1>
+        <p class="work-lede reveal">Welcome, browse, cart, post-purchase, replenishment and win-back flows I built in Klaviyo for Kemp Beauty and The Healthy Hand, plus Black Friday and Cyber Monday designs for all three brands and the Kommand Cuff launch for KITTED. Browse the flow emails and campaign designs below.</p>
+        <div class="mx-hero-ctas reveal">
+          <a class="btn btn-primary" href="#inbox">Open the inbox ↓</a>
+          <a class="btn btn-ghost" href="#deliver">Why they arrive</a>
+        </div>
+        <div class="proof-stats mx-stats reveal">
+          <div class="proof-stat"><strong>{flowCount}</strong><span>automated flows</span></div>
+          <div class="proof-stat"><strong>{emailCount}</strong><span>flow emails</span></div>
+          <div class="proof-stat"><strong>{campaignCount}</strong><span>campaign emails</span></div>
+                    <div class="proof-stat"><strong>10→20%</strong><span>offer ladder, for non-buyers only</span></div>
+        </div>
+      </div>
+      <div class="mx-fan reveal">
+        {fan.map(({ brand, mail, flow }, i) => (
+          <button type="button" class="mx-fan-phone" style={`--i:${i - 1}`} aria-label={`Open the ${brand.name} email “${mail.subject}”`}
+            data-src={`${mail.img}-m.webp`} data-w={mail.m![0]} data-h={mail.m![1]} data-subject={mail.subject} data-sender={brand.sender}
+            data-initials={brand.initials} data-tint={brand.tint} data-at={mail.at} data-href={`#${brand.slug}/${flow}/${mail.n}`}>
+            <span class="mx-fan-notif" aria-hidden="true"><span class="mx-av" style={`--tint:${brand.tint}`}>{brand.initials}</span><span><b>{brand.sender}</b>{mail.subject}</span><time>{mail.at === 'Instantly' ? 'now' : mail.at}</time></span>
+            <img src={`${mail.img}-m.webp`} width={mail.m![0]} height={mail.m![1]} alt="" loading="eager" decoding="async" />
+          </button>
+        ))}
+        <span class="mx-fan-hint" aria-hidden="true">Tap a phone to read the email</span>
+      </div>
+    </div>
+  </section>
+
   <EmailShowcase />
 
   <section id="ladder" class="mx-sec">
@@ -133,4 +182,57 @@ const build = [
       </ol>
     </div>
   </section>
+  <div class="mx-view" id="mxView" role="dialog" aria-modal="true" aria-labelledby="mxViewSubj" hidden>
+    <div class="mx-view-stage">
+      <div class="mx-view-top">
+        <span class="mx-av" id="mxViewAv"></span>
+        <span class="mx-view-txt"><b id="mxViewSender"></b><span id="mxViewSubj"></span></span>
+        <button type="button" class="mx-view-close" id="mxViewClose" aria-label="Close email">✕</button>
+      </div>
+      <div class="mx-view-phone">
+        <div class="mx-view-screen" id="mxViewScreen" data-lenis-prevent tabindex="0" aria-label="Email, scroll to read">
+          <img id="mxViewImg" alt="" decoding="async" />
+        </div>
+      </div>
+      <a class="mx-view-link" id="mxViewLink" href="#inbox">Open in the inbox explorer →</a>
+    </div>
+  </div>
+  <script>
+    const view = document.getElementById('mxView');
+    if (view) {
+      const img = document.getElementById('mxViewImg') as HTMLImageElement;
+      const screen = document.getElementById('mxViewScreen')!;
+      const closeBtn = document.getElementById('mxViewClose')!;
+      const link = document.getElementById('mxViewLink') as HTMLAnchorElement;
+      let opener: HTMLElement | null = null, y = 0;
+      const open = (b: HTMLElement) => {
+        const d = b.dataset;
+        opener = b;
+        img.src = d.src!; img.width = +d.w!; img.height = +d.h!; img.alt = `The email “${d.subject}”`;
+        document.getElementById('mxViewSender')!.textContent = d.sender!;
+        document.getElementById('mxViewSubj')!.textContent = d.subject!;
+        const av = document.getElementById('mxViewAv')!; av.textContent = d.initials!; av.style.setProperty('--tint', d.tint!);
+        link.href = d.href!;
+        screen.scrollTop = 0;
+        y = window.scrollY;
+        document.body.style.position = 'fixed'; document.body.style.top = -y + 'px'; document.body.style.width = '100%';
+        view.hidden = false;
+        requestAnimationFrame(() => view.classList.add('show'));
+        screen.focus({ preventScroll: true });
+      };
+      const close = (jump?: string) => {
+        if (view.hidden) return;
+        view.classList.remove('show'); view.hidden = true;
+        document.body.style.position = ''; document.body.style.top = ''; document.body.style.width = '';
+        window.scrollTo(0, y);
+        if (jump) { location.hash = jump; document.getElementById('inbox')?.scrollIntoView(); }
+        else opener?.focus({ preventScroll: true });
+      };
+      document.querySelectorAll<HTMLElement>('.mx-fan-phone').forEach((b) => b.addEventListener('click', () => open(b)));
+      closeBtn.addEventListener('click', () => close());
+      view.addEventListener('click', (e) => { if (e.target === view || (e.target as HTMLElement).classList.contains('mx-view-stage')) close(); });
+      link.addEventListener('click', (e) => { e.preventDefault(); close(link.getAttribute('href')!); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    }
+  </script>
 </BaseLayout>
