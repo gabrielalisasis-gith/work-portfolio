@@ -3,7 +3,7 @@
 // rendered with a placeholder first name ("Alex") and every discount code masked; Kemp's
 // cart emails show one real product as the sample cart.
 // Campaigns: The Healthy Hand's Black Friday subjects come from Klaviyo. For the Kemp Beauty
-// Black Friday week and the KITTED launch, the subject shown is the email's headline.
+// Black Friday week, Cyber Monday designs and KITTED campaigns, the subject shown is the email's headline.
 // Steps with an `img` have a preview; the rest only appear on the flow timeline.
 
 export interface FlowEmail {
@@ -36,6 +36,25 @@ const hh: Brand = {
   sender: 'THE HEALTHY HAND', sectorLine: 'Wellness products · Shopify',
   scope: 'Best of each flow',
   flows: [
+    {
+      slug: 'cyber-monday', name: 'Cyber Monday & last call', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Campaign designs', goal: "Five Cyber Monday and last-call designs featuring up to 40% off, product collections and the new copper bottle.",
+      emails: [
+        { subject: "Up to 40% off.", preview: "Cyber Monday. Shop before midnight.", wait: "0", job: "Full-length founder hero and a four-product collection", label: "Collection", offer: 40, img: 'cm-collection', d: [900, 1914], m: [900, 1914] },
+        { subject: "Up to 40% off.", preview: "Cyber Monday. Tonight only.", wait: "0", job: "Founder and product hero with a green sale section", label: "Founder", offer: 40, img: 'cm-founder', d: [900, 1974], m: [900, 1974] },
+        { subject: "11:59 PM. Up to 40% off ends tonight.", preview: "Teas, cleanses, capsules and the new copper bottle.", wait: "0", job: "Deadline-led last call with a product group", label: "Last call", offer: 40, img: 'cm-last-call', d: [750, 1800], m: [750, 1800] },
+        { subject: "Up to 40% off.", preview: "Last call. Ends 11:59 PM CT.", wait: "0", job: "Founder portrait and a nine-product grid", label: "Product grid", offer: 40, img: 'cm-last-call-catalog', d: [565, 2048], m: [565, 2048] },
+        { subject: "Up to 40% off.", preview: "Last call. Tonight.", wait: "0", job: "Orange sale design with a founder hero and product shelves", label: "Orange design", offer: 40, img: 'cm-last-call-orange', d: [527, 2048], m: [527, 2048] },
+      ],
+    },
+    {
+      slug: 'black-friday-editorial', name: 'Black Friday designs', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Campaign designs', goal: "Two additional Black Friday designs: customer early access and the public launch, featuring 30% off orders of $120 or more.",
+      emails: [
+        { subject: "You get first pick.", preview: "Your Black Friday head start: 30% off orders $120+.", wait: "0", job: "Tea-led early access design for returning customers", label: "Early access", offer: 30, img: 'bf-early-access', d: [785, 2048], m: [785, 2048] },
+        { subject: "It’s open.", preview: "Our Black Friday sale is live. Your Black Friday restock.", wait: "0", job: "Founder-led public launch with a product restock panel", label: "Public launch", offer: 30, img: 'bf-public-launch', d: [593, 2048], m: [593, 2048] },
+      ],
+    },
     {
       slug: 'bfcm', name: 'Black Friday 2026', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
       trigger: 'Campaign to the newsletter list', goal: 'Thanksgiving early access, then a public launch: 30% off orders of $120+, applied automatically, no code.',
@@ -147,15 +166,23 @@ const kemp: Brand = {
   scope: 'Every live flow',
   flows: [
     {
+      slug: 'cyber-monday', name: 'Cyber Monday', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Campaign designs', goal: "Two Lash Edit designs pairing buy 2, get 1 free and a free lash tool with the Ultimate Pink Power Lash Kit.",
+      emails: [
+        { subject: "Buy 2 lashes, get 1 free.", preview: "Plus a free lash tool. Every style is in.", wait: "0", job: "Lash detail hero, style picks and the Pink Power kit", label: "Lash detail", img: 'cm-lash-tool', d: [337, 2048], m: [337, 2048] },
+        { subject: "Buy 2 lashes, get 1 free.", preview: "The Non-Stick Lash Tool, as a gift to you.", wait: "0", job: "Stacked lash boxes, a four-style edit and the Pink Power kit", label: "Lash edit", img: 'cm-lash-edit', d: [301, 2048], m: [301, 2048] },
+      ],
+    },
+    {
       slug: 'bfcm', name: 'Black Friday week', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
       trigger: 'Daily campaign, Nov 23–29', goal: 'Seven daily emails selling the $89 Ultimate Pink Power Lash Kit: early access, a countdown to the midnight opening, gifting angles, then The Lash Edit to keep the weekend going.',
       emails: [
         { subject: 'Your four. Your Pink Power.', preview: 'Pick any four lash boxes. Mix your favorites.', wait: '0', job: 'Early access: build-your-own $89 kit, $178.97 value', label: 'Nov 23', img: 'bf-1', d: [677, 2845], m: [677, 2845] },
         { subject: 'A little something extra.', preview: 'Earn $15 in store credit on orders of $60–$89, or $30 when you spend $90+.', wait: '0', job: 'Store-credit tiers stacked on the kit', label: 'Nov 24', img: 'bf-2', d: [677, 1802], m: [677, 1802] },
-        { subject: 'Keep that alarm set.', preview: 'Black Friday opens Nov 27 at midnight CT.', wait: '0', job: 'Countdown to the midnight opening', label: 'Nov 25', img: 'bf-3', d: [677, 2808], m: [677, 2808] },
+        { subject: 'Keep that alarm set.', preview: 'Black Friday opens Nov 27 at midnight CT.', wait: '0', job: 'Countdown to the midnight opening', label: 'Nov 25', img: 'bf-3', d: [493, 2048], m: [493, 2048] },
         { subject: 'One for her.', preview: 'Black Friday opens tonight at midnight CT.', wait: '0', job: 'Gifting angle, opening tonight', label: 'Nov 26', img: 'bf-4', d: [677, 2783], m: [677, 2783] },
         { subject: 'It’s open.', preview: 'First 10 orders from midnight CT: refunded up to $150.', wait: '0', job: 'Doors open, with a first-10-orders hook', label: 'Nov 27', img: 'bf-5', d: [677, 2081], m: [677, 2081] },
-        { subject: 'This one’s for me.', preview: 'Black Friday keeps going.', wait: '0', job: 'The Lash Edit: buy 2, get 1 free + a lash tool', label: 'Nov 28', img: 'bf-6', d: [677, 3004], m: [677, 3004] },
+        { subject: 'This one’s for me.', preview: 'Black Friday keeps going.', wait: '0', job: 'The Lash Edit: buy 2, get 1 free + a lash tool', label: 'Nov 28', img: 'bf-6', d: [461, 2048], m: [461, 2048] },
         { subject: 'One for her. One for you.', preview: 'Her lash favorites. Yours, too. Each kit is $89.', wait: '0', job: 'Buy one to gift, one to keep', label: 'Nov 29', img: 'bf-7', d: [677, 1965], m: [677, 1965] },
       ],
     },
@@ -272,8 +299,24 @@ const kemp: Brand = {
 const kitted: Brand = {
   slug: 'kitted', name: 'KITTED', initials: 'K', tint: '#B3262F',
   sender: 'KITTED', sectorLine: 'Baseball & softball training gear · Shopify',
-  scope: 'Kommand Cuff launch',
+  scope: 'Launch & sale campaigns',
   flows: [
+    {
+      slug: 'cyber-monday', name: 'Cyber Monday', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Campaign designs', goal: "Three SpinGrip flash-sale designs: buy one, get the second 50% off, paired with the three-cuff offer and a free Dual Weight Pack.",
+      emails: [
+        { subject: "Buy one SpinGrip, get one 50% off.", preview: "One for you, one for a teammate. Mix any sport.", wait: "0", job: "SpinGrip on the field, sport picks and a Kommand Cuff offer", label: "Flash sale", img: 'cm-flash', d: [383, 2048], m: [383, 2048] },
+        { subject: "Buy one SpinGrip, get one 50% off.", preview: "One for you, one for a teammate. Mix any sport.", wait: "0", job: "Athlete-led field design with a Kommand Cuff offer", label: "Field design", img: 'cm-field', d: [383, 2048], m: [383, 2048] },
+        { subject: "Buy one SpinGrip, get one 50% off.", preview: "Shop by sport. Your second SpinGrip is half off.", wait: "0", job: "Product-led black design with a three-cuff offer", label: "Product design", img: 'cm-product', d: [453, 2048], m: [453, 2048] },
+      ],
+    },
+    {
+      slug: 'kollective-last-call', name: 'Kollective last call', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
+      trigger: 'Campaign designs', goal: "A sunset-field design for the three-cuff offer, with a free weight pack and a clear shipping note.",
+      emails: [
+        { subject: "Buy 3 cuffs. The weight pack is on us.", preview: "Pick your colors. Cuffs ship now; weight packs ship after Christmas.", wait: "0", job: "Kommand Cuff last call with a sunset field hero", label: "Last call", img: 'kollective-last-call', d: [1030, 2048], m: [1030, 2048] },
+      ],
+    },
     {
       slug: 'launch', name: 'Kommand Cuff launch', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
       trigger: 'Campaign to the email list', goal: 'Launch a new product to a members-first list: tease it, tell the founder story, sign people up to the Kollective, open the doors to members for 48 hours, then the last call before the public launch.',
