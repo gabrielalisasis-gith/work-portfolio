@@ -169,7 +169,7 @@ const kemp: Brand = {
       slug: 'cyber-monday', name: 'Cyber Monday', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
       trigger: 'Campaign designs', goal: "Two Lash Edit designs pairing buy 2, get 1 free and a free lash tool with the Ultimate Pink Power Lash Kit.",
       emails: [
-        { subject: "Buy 2 lashes, get 1 free.", preview: "Plus a free lash tool. Every style is in.", wait: "0", job: "Lash detail hero, style picks and the Pink Power kit", label: "Lash detail", img: 'cm-lash-tool', d: [337, 2048], m: [337, 2048] },
+        { subject: "Buy 2 lashes, get 1 free.", preview: "Plus a free lash tool. Every style is in.", wait: "0", job: "Lash detail hero, style picks and the Pink Power kit", label: "Lash detail", img: 'cm-lash-tool', d: [449, 2048], m: [337, 2048] },
         { subject: "Buy 2 lashes, get 1 free.", preview: "The Non-Stick Lash Tool, as a gift to you.", wait: "0", job: "Stacked lash boxes, a four-style edit and the Pink Power kit", label: "Lash edit", img: 'cm-lash-edit', d: [301, 2048], m: [301, 2048] },
       ],
     },
@@ -305,7 +305,7 @@ const kitted: Brand = {
       slug: 'cyber-monday', name: 'Cyber Monday', icon: 'spark', kind: 'campaign', startLabel: 'Campaign',
       trigger: 'Campaign designs', goal: "Three SpinGrip flash-sale designs: buy one, get the second 50% off, paired with the three-cuff offer and a free Dual Weight Pack.",
       emails: [
-        { subject: "Buy one SpinGrip, get one 50% off.", preview: "One for you, one for a teammate. Mix any sport.", wait: "0", job: "SpinGrip on the field, sport picks and a Kommand Cuff offer", label: "Flash sale", img: 'cm-flash', d: [383, 2048], m: [383, 2048] },
+        { subject: "Buy one SpinGrip, get one 50% off.", preview: "One for you, one for a teammate. Mix any sport.", wait: "0", job: "SpinGrip on the field, sport picks and a Kommand Cuff offer", label: "Flash sale", img: 'cm-flash', d: [502, 2048], m: [383, 2048] },
         { subject: "Buy one SpinGrip, get one 50% off.", preview: "One for you, one for a teammate. Mix any sport.", wait: "0", job: "Athlete-led field design with a Kommand Cuff offer", label: "Field design", img: 'cm-field', d: [383, 2048], m: [383, 2048] },
         { subject: "Buy one SpinGrip, get one 50% off.", preview: "Shop by sport. Your second SpinGrip is half off.", wait: "0", job: "Product-led black design with a three-cuff offer", label: "Product design", img: 'cm-product', d: [453, 2048], m: [453, 2048] },
       ],

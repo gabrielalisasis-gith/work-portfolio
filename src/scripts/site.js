@@ -868,6 +868,8 @@ gsap.registerPlugin(ScrollTrigger);
 
     function setImg() {
       var e = cur(), dev = narrow.matches ? 'm' : st.dev, src = e.img + '-' + dev + '.webp';
+      // Low-resolution supplied exports must not stretch to fill the reader.
+      screen.style.setProperty('--mx-source-width', e[dev][0] + 'px');
       if (img.getAttribute('src') !== src) {
         screen.classList.add('is-loading');
         img.onload = img.onerror = function () { screen.classList.remove('is-loading'); };

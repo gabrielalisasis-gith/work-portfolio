@@ -216,14 +216,14 @@ const build = [
               <p class="mx-read-job" id="mxJob"><span class="mx-job">{firstMail.job}</span>{firstMail.offer > 0 && <span class="mx-offer">{firstMail.offer}% off</span>}</p>
             </header>
             <div class="mx-stage" id="mxStage" data-dev="d">
-              <div class="mx-screen" id="mxScreen" data-lenis-prevent tabindex="0" aria-label="Email, scroll to read">
+              <div class="mx-screen" id="mxScreen" style={`--mx-source-width:${firstMail.d![0]}px`} data-lenis-prevent tabindex="0" aria-label="Email, scroll to read">
                 <img id="mxImg" src={`${firstMail.img}-d.webp`} width={firstMail.d![0]} height={firstMail.d![1]} alt={`The email “${firstMail.subject}”`} decoding="async" />
               </div>
             </div>
           </article>
         </div>
       </div>
-      <p class="mx-note">Flow emails rendered from Klaviyo with a placeholder first name and one sample cart item; discount codes are masked. Campaigns include alternate designs. Supplied campaign previews use the same artwork in both preview sizes.</p>
+      <p class="mx-note">Flow emails rendered from Klaviyo with a placeholder first name and one sample cart item; discount codes are masked. Campaigns include alternate designs. Campaign previews use the available desktop and mobile exports and are capped at their source resolution.</p>
     </div>
     <script type="application/json" id="mxData" set:html={JSON.stringify(model)} />
   </section>
