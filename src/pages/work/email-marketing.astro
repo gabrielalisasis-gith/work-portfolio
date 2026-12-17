@@ -138,14 +138,7 @@ const build = [
             </div>
           ))}
         </div>
-        <div class="mx-browse">
-          <button type="button" aria-label="Previous email design" aria-controls="mxFanTrack">Prev</button>
-          <span class="mx-position" role="status" aria-atomic="true">
-            <span class="mx-index">01</span><span class="mx-meter" aria-hidden="true"></span>{fan.length}
-          </span>
-          <button type="button" aria-label="Next email design" aria-controls="mxFanTrack">Next</button>
-        </div>
-        <span class="mx-fan-hint">Swipe or drag to browse · Tap to read</span>
+        <span class="sr-only mx-position" role="status" aria-atomic="true"></span>
       </div>
     </div>
   </section>
@@ -363,15 +356,23 @@ const build = [
     <div class="mx-view-stage">
       <div class="mx-view-top">
         <span class="mx-av" id="mxViewAv"></span>
-        <span class="mx-view-txt"><b id="mxViewSender"></b><span id="mxViewSubj"></span></span>
+        <span class="mx-view-txt" aria-live="polite" aria-atomic="true"><b id="mxViewSender"></b><span id="mxViewSubj"></span></span>
         <button type="button" class="mx-view-close" id="mxViewClose" aria-label="Close email">✕</button>
       </div>
       <div class="mx-view-phone">
         <div class="mx-view-screen" id="mxViewScreen" data-lenis-prevent tabindex="0" aria-label="Email, scroll to read">
-          <img id="mxViewImg" alt="" decoding="async" />
+          <img id="mxViewImg" draggable="false" alt="" decoding="async" />
         </div>
       </div>
-      <a class="mx-view-link" id="mxViewLink" href="#inbox">Open in the inbox explorer →</a>
+      <div class="mx-view-controls">
+        <button type="button" class="mx-view-step" id="mxViewPrev" aria-label="Previous email" aria-controls="mxViewScreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+        </button>
+        <a class="mx-view-link" id="mxViewLink" href="#inbox">Open in inbox explorer</a>
+        <button type="button" class="mx-view-step" id="mxViewNext" aria-label="Next email" aria-controls="mxViewScreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </div>
     </div>
   </div>
   <script>
@@ -382,22 +383,34 @@ const build = [
       const screen = document.getElementById('mxViewScreen')!;
       const closeBtn = document.getElementById('mxViewClose')!;
       const link = document.getElementById('mxViewLink') as HTMLAnchorElement;
-      let opener: HTMLElement | null = null, y = 0;
-      const open = (b: HTMLElement) => {
-        const d = b.dataset;
-        opener = b;
+      const slides = Array.from(track.querySelectorAll<HTMLElement>('.mx-slide'));
+      const count = slides.length - 2;
+      const prev = document.getElementById('mxViewPrev')!;
+      const next = document.getElementById('mxViewNext')!;
+      let reading = 0, y = 0;
+      const showEmail = (index: number) => {
+        // The first and last flanking phones repeat the opposite end of the gallery.
+        reading = (index + count) % count;
+        const d = slides[reading + 1].querySelector('button')!.dataset;
         img.src = d.src!; img.width = +d.w!; img.height = +d.h!; img.alt = `The email “${d.subject}”`;
         document.getElementById('mxViewSender')!.textContent = d.href ? d.sender! : d.sender + ' · Animated concept';
         document.getElementById('mxViewSubj')!.textContent = d.subject!;
         const av = document.getElementById('mxViewAv')!; av.textContent = d.initials!; av.style.setProperty('--tint', d.tint!);
+        if (!d.href && document.activeElement === link) screen.focus({ preventScroll: true });
         link.hidden = !d.href;
         if (d.href) link.href = d.href;
         img.style.maxWidth = d.w + 'px';
         img.style.marginInline = 'auto';
+        screen.scrollTop = 0;
+        // Keep the gallery underneath on the same email when the reader closes.
+        track.scrollLeft = step() * reading;
+        render();
+      };
+      const open = (phone: HTMLElement) => {
         y = window.scrollY;
         document.body.style.position = 'fixed'; document.body.style.top = -y + 'px'; document.body.style.width = '100%';
         view.hidden = false;
-        screen.scrollTop = 0;
+        showEmail(slides.indexOf(phone.closest<HTMLElement>('.mx-slide')!) - 1);
         requestAnimationFrame(() => view.classList.add('show'));
         screen.focus({ preventScroll: true });
       };
@@ -408,14 +421,10 @@ const build = [
         window.scrollTo(0, y);
         if (jump) { location.hash = jump; document.getElementById('inbox')?.scrollIntoView(); }
         else {
-          const target = opener?.closest('[data-side]') ? opener : track.querySelector<HTMLElement>('[data-side="0"] button');
-          target?.focus({ preventScroll: true });
+          track.querySelector<HTMLElement>('[data-side="0"] button')?.focus({ preventScroll: true });
         }
       };
-      const slides = Array.from(track.querySelectorAll<HTMLElement>('.mx-slide'));
-      const count = slides.length - 2;
       const position = document.querySelector<HTMLElement>('.mx-position')!;
-      const [prev, next] = document.querySelectorAll<HTMLButtonElement>('.mx-browse button');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
       const step = () => slides[1].getBoundingClientRect().width;
       let current = -1;
@@ -439,19 +448,13 @@ const build = [
         });
         const center = slides[index + 1].querySelector('button')!;
         if (hadFocus) center.focus({ preventScroll: true });
-        position.querySelector('.mx-index')!.textContent = String(index + 1).padStart(2, '0');
-        position.style.setProperty('--progress', (index + 1) / count + '');
-        position.setAttribute('aria-label', `${index + 1} of ${count}, ${center.dataset.sender}, ${center.dataset.subject}`);
-        prev.disabled = index === 0;
-        next.disabled = index === count - 1;
+        position.textContent = `${index + 1} of ${count}, ${center.dataset.sender}, ${center.dataset.subject}`;
       };
       const move = (index: number) => track.scrollTo({
         left: Math.max(0, Math.min(count - 1, index)) * step(),
         behavior: reduced.matches || Math.abs(index - current) > 1 ? 'instant' : 'smooth',
       });
       track.addEventListener('scroll', render, { passive: true });
-      prev.addEventListener('click', () => move(current - 1));
-      next.addEventListener('click', () => move(current + 1));
       track.parentElement!.addEventListener('keydown', e => {
         if (e.key === 'ArrowLeft') move(current - 1);
         else if (e.key === 'ArrowRight') move(current + 1);
@@ -490,10 +493,33 @@ const build = [
         const phone = (e.target as Element).closest<HTMLElement>('.mx-fan-phone');
         if (phone) open(phone);
       });
+      prev.addEventListener('click', () => showEmail(reading - 1));
+      next.addEventListener('click', () => showEmail(reading + 1));
+      // Keep vertical reading and pinch zoom native. Ignore diagonal gestures.
+      let swipe: { id: number, x: number, y: number } | null = null;
+      screen.addEventListener('pointerdown', e => {
+        swipe = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+        if (swipe) screen.setPointerCapture(e.pointerId);
+      });
+      screen.addEventListener('pointercancel', () => { swipe = null; });
+      screen.addEventListener('pointerup', e => {
+        if (!swipe || e.pointerId !== swipe.id) return;
+        const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+        swipe = null;
+        if (Math.abs(dx) > Math.max(44, Math.abs(dy) * 1.5)) showEmail(reading + (dx < 0 ? 1 : -1));
+      });
       closeBtn.addEventListener('click', () => close());
       view.addEventListener('click', (e) => { if (e.target === view || (e.target as HTMLElement).classList.contains('mx-view-stage')) close(); });
       link.addEventListener('click', (e) => { e.preventDefault(); close(link.getAttribute('href')!); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+      view.addEventListener('keydown', e => {
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') showEmail(reading - 1);
+        else if (e.key === 'ArrowRight') showEmail(reading + 1);
+        else if (e.key === 'Tab' && e.shiftKey && document.activeElement === closeBtn) next.focus();
+        else if (e.key === 'Tab' && !e.shiftKey && document.activeElement === next) closeBtn.focus();
+        else return;
+        e.preventDefault();
+      });
     }
   </script>
 </BaseLayout>
