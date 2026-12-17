@@ -121,7 +121,7 @@ export const LINES: Record<string, string[]> = {
   'greet.home': ['Hi! I’m mini Gab 👋 Scroll and I’ll show you around.', 'Hey there. I’m Gab’s sidekick. Click me if you need anything.', 'Welcome! I’m the tiny guy hiding in the corners.'],
   'greet.work': ['Work page! Four case studies, all live.', 'These are real systems, running right now.', 'I’ll sit next to the good bits. Follow me.'],
   'greet.case': ['Case study time. Grab a coffee ☕', 'This one has a good twist. Keep scrolling.', 'Problem, approach, outcome. I’ll point at the juicy part.'],
-  'greet.emails': ['Every email here is the real thing, rendered from Klaviyo.', 'Welcome to the inbox. Codes are masked, sorry 😄', 'Open any flow below. I’ll wait right here.'],
+  'greet.emails': ['Swipe through the designs. Tap any phone to read the email.', 'Welcome to the inbox. Codes are masked, sorry 😄', 'Open any flow below. I’ll wait right here.'],
   'greet.about': ['This is Gab. Well, the big version of me.', 'About page! The ID card even shows if he’s online.', 'Want to know how Gab works? Right place.'],
   welcomeBack: ['You’re back! I saved your seat.', 'Welcome back 👋 Same Gab, same Grinches.', 'Oh hey, again! Missed you.'],
   idle: [

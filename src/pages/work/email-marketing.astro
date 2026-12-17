@@ -45,12 +45,38 @@ const campaignCount = model.reduce((n, b) => n + b.flows.reduce((m, f) => m + (f
 const first = model[0], firstFlow = first.flows[0], firstMail = firstFlow.emails[0];
 const shown = (f: (typeof model)[number]['flows'][number]) => f.emails.filter((e) => e.img);
 
-// the hero fan: Kemp's Black Friday "It's open" in the middle, KITTED's doors-open email and THH's early access either side
-const fanPick = [['kitted', 'launch', 4], ['kemp', 'bfcm', 5], ['hh', 'bfcm', 1]] as const;
-const fan = fanPick.map(([b, f, n]) => {
-  const brand = model.find((x) => x.slug === b)!, mail = brand.flows.find((x) => x.slug === f)!.emails[n - 1];
-  return { brand, mail, flow: f };
-});
+// Keep the independent concept out of the live Klaviyo counts and deep links.
+const concept = {
+  sender: 'TRIUNE', initials: 'TR', tint: '#c1b4ef', at: 'Concept',
+  subject: 'A little closer this Christmas.', src: '/images/email/triune/christmas-welcome.gif',
+  width: 600, height: 2112, href: '',
+};
+// Alternate brands, showing distinct campaign and flow artwork before similar variants.
+const picks = [
+  'kemp/bf-5', 'hh/bf-1', 'kitted/players', 'kemp/bf-2', 'hh/bf-early-access',
+  'kitted/kollective-last-call', 'kemp/bf-4', 'hh/cm-founder', 'kitted/colors',
+  'kemp/cm-lash-tool', 'hh/cm-last-call', 'kemp/bf-3', 'kitted/cm-field',
+  'kemp/bf-7', 'hh/cm-collection', 'kemp/checkout-2', 'kitted/launch',
+  'kemp/bf-6', 'hh/cm-last-call-orange', 'kemp/welcome-1', 'kitted/cm-product',
+  'kemp/halloween-1', 'hh/bf-public-launch', 'kemp/reorder-1', 'hh/bf-2',
+  'kemp/bf-1', 'kitted/cm-flash', 'kemp/halloween-3', 'hh/cm-last-call-catalog',
+  'kemp/post-2', 'hh/welcome-2', 'kemp/cm-lash-edit', 'kitted/lastcall',
+  'kemp/welcome-2', 'hh/checkout-1', 'kemp/halloween-2', 'hh/browse-4',
+  'kemp/review-1', 'hh/welcome-1', 'kemp/winback-1', 'kitted/doors',
+];
+const artwork = new Map(model.flatMap(b => b.flows.flatMap(f => shown(f).map(e => [
+  e.img, {
+    sender: b.sender, initials: b.initials, tint: b.tint, at: e.at, subject: e.subject,
+    src: e.img + '-m.webp', width: e.m![0], height: e.m![1], href: `#${b.slug}/${f.slug}/${e.n}`,
+  },
+] as const))));
+const fan = [concept, ...picks.map(key => {
+  const item = artwork.get('/images/email/' + key);
+  if (!item) throw new Error('Missing email preview ' + key);
+  return item;
+})];
+// The two bookends keep the first and last designs flanked by phones.
+const slides = [fan[fan.length - 1], ...fan, fan[0]];
 
 // offer ladders: flows where every step was rendered, so each offer level is read from the email itself
 const ladders = ([['kemp', 'cart'], ['hh', 'checkout'], ['hh', 'browse']] as const).map(([b, slug]) => {
@@ -98,16 +124,28 @@ const build = [
                     <div class="proof-stat"><strong>10→20%</strong><span>offer ladder, for non-buyers only</span></div>
         </div>
       </div>
-      <div class="mx-fan reveal">
-        {fan.map(({ brand, mail, flow }, i) => (
-          <button type="button" class="mx-fan-phone" style={`--i:${i - 1}`} aria-label={`Open the ${brand.name} email “${mail.subject}”`}
-            data-src={`${mail.img}-m.webp`} data-w={mail.m![0]} data-h={mail.m![1]} data-subject={mail.subject} data-sender={brand.sender}
-            data-initials={brand.initials} data-tint={brand.tint} data-at={mail.at} data-href={`#${brand.slug}/${flow}/${mail.n}`}>
-            <span class="mx-fan-notif" aria-hidden="true"><span class="mx-av" style={`--tint:${brand.tint}`}>{brand.initials}</span><span><b>{brand.sender}</b>{mail.subject}</span><time>{mail.at === 'Instantly' ? 'now' : mail.at}</time></span>
-            <img src={`${mail.img}-m.webp`} width={mail.m![0]} height={mail.m![1]} alt="" loading="eager" decoding="async" />
-          </button>
-        ))}
-        <span class="mx-fan-hint" aria-hidden="true">Tap a phone to read the email</span>
+      <div class="mx-fan reveal" role="region" aria-roledescription="carousel" aria-label="Featured email designs">
+        <div class="mx-fan-track" id="mxFanTrack" tabindex="-1" data-lenis-prevent>
+          {slides.map((mail, i) => (
+            <div class="mx-slide" data-side={i < 3 ? i - 1 : undefined}>
+              <button type="button" class="mx-fan-phone" tabindex={i === 1 ? 0 : -1} aria-haspopup="dialog"
+                aria-label={`Read ${mail.sender} — ${mail.subject}${mail.href ? '' : ' (animated concept)'}`}
+                data-src={mail.src} data-w={mail.width} data-h={mail.height} data-subject={mail.subject}
+                data-sender={mail.sender} data-initials={mail.initials} data-tint={mail.tint} data-href={mail.href}>
+                <span class="mx-fan-notif" aria-hidden="true"><span class="mx-av" style={`--tint:${mail.tint}`}>{mail.initials}</span><span><b>{mail.sender}</b>{mail.href ? mail.subject : "Welcome GIF"}</span><time>{mail.at === 'Instantly' ? 'now' : mail.at}</time></span>
+                <span class="mx-fan-art"><img src={i < 3 ? mail.src : undefined} width={mail.width} height={mail.height} alt="" draggable="false" decoding="async" /></span>
+              </button>
+            </div>
+          ))}
+        </div>
+        <div class="mx-browse">
+          <button type="button" aria-label="Previous email design" aria-controls="mxFanTrack">Prev</button>
+          <span class="mx-position" role="status" aria-atomic="true">
+            <span class="mx-index">01</span><span class="mx-meter" aria-hidden="true"></span>{fan.length}
+          </span>
+          <button type="button" aria-label="Next email design" aria-controls="mxFanTrack">Next</button>
+        </div>
+        <span class="mx-fan-hint">Swipe or drag to browse · Tap to read</span>
       </div>
     </div>
   </section>
@@ -339,6 +377,7 @@ const build = [
   <script>
     const view = document.getElementById('mxView');
     if (view) {
+      const track = document.getElementById('mxFanTrack')!;
       const img = document.getElementById('mxViewImg') as HTMLImageElement;
       const screen = document.getElementById('mxViewScreen')!;
       const closeBtn = document.getElementById('mxViewClose')!;
@@ -348,14 +387,17 @@ const build = [
         const d = b.dataset;
         opener = b;
         img.src = d.src!; img.width = +d.w!; img.height = +d.h!; img.alt = `The email “${d.subject}”`;
-        document.getElementById('mxViewSender')!.textContent = d.sender!;
+        document.getElementById('mxViewSender')!.textContent = d.href ? d.sender! : d.sender + ' · Animated concept';
         document.getElementById('mxViewSubj')!.textContent = d.subject!;
         const av = document.getElementById('mxViewAv')!; av.textContent = d.initials!; av.style.setProperty('--tint', d.tint!);
-        link.href = d.href!;
-        screen.scrollTop = 0;
+        link.hidden = !d.href;
+        if (d.href) link.href = d.href;
+        img.style.maxWidth = d.w + 'px';
+        img.style.marginInline = 'auto';
         y = window.scrollY;
         document.body.style.position = 'fixed'; document.body.style.top = -y + 'px'; document.body.style.width = '100%';
         view.hidden = false;
+        screen.scrollTop = 0;
         requestAnimationFrame(() => view.classList.add('show'));
         screen.focus({ preventScroll: true });
       };
@@ -365,9 +407,89 @@ const build = [
         document.body.style.position = ''; document.body.style.top = ''; document.body.style.width = '';
         window.scrollTo(0, y);
         if (jump) { location.hash = jump; document.getElementById('inbox')?.scrollIntoView(); }
-        else opener?.focus({ preventScroll: true });
+        else {
+          const target = opener?.closest('[data-side]') ? opener : track.querySelector<HTMLElement>('[data-side="0"] button');
+          target?.focus({ preventScroll: true });
+        }
       };
-      document.querySelectorAll<HTMLElement>('.mx-fan-phone').forEach((b) => b.addEventListener('click', () => open(b)));
+      const slides = Array.from(track.querySelectorAll<HTMLElement>('.mx-slide'));
+      const count = slides.length - 2;
+      const position = document.querySelector<HTMLElement>('.mx-position')!;
+      const [prev, next] = document.querySelectorAll<HTMLButtonElement>('.mx-browse button');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const step = () => slides[1].getBoundingClientRect().width;
+      let current = -1;
+      const render = () => {
+        const index = Math.max(0, Math.min(count - 1, Math.round(track.scrollLeft / step())));
+        if (current === index) return;
+        const hadFocus = track.contains(document.activeElement);
+        // Preserve keyboard focus when skipping over several (inert) phones.
+        if (hadFocus) track.focus({ preventScroll: true });
+        current = index;
+        slides.forEach((slide, i) => {
+          const side = i - index - 1;
+          const phone = slide.querySelector('button')!;
+          const image = slide.querySelector('img')!;
+          if (Math.abs(side) <= 1) slide.dataset.side = String(side);
+          else delete slide.dataset.side;
+          slide.inert = Math.abs(side) > 1;
+          phone.tabIndex = side === 0 ? 0 : -1;
+          // Only load the visible three plus a buffer for a fast swipe.
+          if (Math.abs(side) <= 3 && !image.hasAttribute('src')) image.src = phone.dataset.src!;
+        });
+        const center = slides[index + 1].querySelector('button')!;
+        if (hadFocus) center.focus({ preventScroll: true });
+        position.querySelector('.mx-index')!.textContent = String(index + 1).padStart(2, '0');
+        position.style.setProperty('--progress', (index + 1) / count + '');
+        position.setAttribute('aria-label', `${index + 1} of ${count}, ${center.dataset.sender}, ${center.dataset.subject}`);
+        prev.disabled = index === 0;
+        next.disabled = index === count - 1;
+      };
+      const move = (index: number) => track.scrollTo({
+        left: Math.max(0, Math.min(count - 1, index)) * step(),
+        behavior: reduced.matches || Math.abs(index - current) > 1 ? 'instant' : 'smooth',
+      });
+      track.addEventListener('scroll', render, { passive: true });
+      prev.addEventListener('click', () => move(current - 1));
+      next.addEventListener('click', () => move(current + 1));
+      track.parentElement!.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') move(current - 1);
+        else if (e.key === 'ArrowRight') move(current + 1);
+        else if (e.key === 'Home') move(0);
+        else if (e.key === 'End') move(count - 1);
+        else return;
+        e.preventDefault();
+      });
+      render();
+
+      // Touch and trackpads use the native scroll rail. Add grab-and-drag for mice.
+      let start: { x: number, left: number } | null = null;
+      track.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button === 0) start = { x: e.clientX, left: track.scrollLeft };
+      });
+      track.addEventListener('pointermove', e => {
+        if (!start || !(e.buttons & 1)) return;
+        const dx = start.x - e.clientX;
+        if (Math.abs(dx) < 5 && !track.hasPointerCapture(e.pointerId)) return;
+        track.setPointerCapture(e.pointerId);
+        track.classList.add('dragging');
+        track.scrollLeft = start.left + dx;
+      });
+      const finish = () => {
+        start = null;
+        if (track.classList.contains('dragging')) {
+          track.classList.remove('dragging');
+          move(Math.round(track.scrollLeft / step()));
+        }
+      };
+      track.addEventListener('pointerleave', e => { if (!track.hasPointerCapture(e.pointerId)) start = null; });
+      track.addEventListener('pointerup', finish);
+      track.addEventListener('pointercancel', finish);
+      track.addEventListener('lostpointercapture', finish);
+      track.addEventListener('click', e => {
+        const phone = (e.target as Element).closest<HTMLElement>('.mx-fan-phone');
+        if (phone) open(phone);
+      });
       closeBtn.addEventListener('click', () => close());
       view.addEventListener('click', (e) => { if (e.target === view || (e.target as HTMLElement).classList.contains('mx-view-stage')) close(); });
       link.addEventListener('click', (e) => { e.preventDefault(); close(link.getAttribute('href')!); });
