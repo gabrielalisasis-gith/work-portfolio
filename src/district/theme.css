@@ -395,44 +395,44 @@ dialog::backdrop {
   border: 1px solid #959e97;
   border-radius: 40px;
 }
-article {
+body:not(.inside) article {
   padding: 5% 6% 8%;
   font-size: clamp(16px, 1.2vw, 21px);
 }
-article h2 {
+body:not(.inside) article h2 {
   font-size: clamp(36px, 5vw, 72px);
   margin-bottom: 0.35em;
   overflow-wrap: anywhere;
 }
-article h3 {
+body:not(.inside) article h3 {
   font-size: clamp(23px, 2.2vw, 36px);
   margin-top: 1.5em;
   margin-bottom: 1em;
   letter-spacing: -0.045em;
 }
-article p {
+body:not(.inside) article p {
   max-width: 57ch;
   line-height: 1.55;
   margin-bottom: 1.4em;
 }
-article img {
+body:not(.inside) article img {
   width: 100%;
   height: auto;
   display: block;
   margin: 24px 0;
   border-radius: 6px;
 }
-article .note {
+body:not(.inside) article .note {
   margin: 0 0 16px;
   color: #076f50;
 }
-article a {
+body:not(.inside) article a {
   display: inline-block;
   font-weight: 700;
   border-bottom: 1px solid;
   padding-bottom: 0.18em;
 }
-article .badgepic {
+body:not(.inside) article .badgepic {
   width: 155px;
   margin-top: 0;
   background: #c2f5de;
@@ -503,7 +503,7 @@ article .badgepic {
   font-weight: 700;
 }
 @media (max-width: 740px) {
-  article {
+  body:not(.inside) article {
     padding: 24px 5%;
   }
   .entry {
@@ -1001,7 +1001,7 @@ body.basic .route {
     border: none;
     padding: 0;
   }
-  nav #mapnav {
+  body:not(.inside) nav #mapnav {
     display: none;
   }
   .intro {
@@ -1441,30 +1441,6 @@ body.inside {
   font-weight: 700;
   border-top: 1px solid var(--rule);
 }
-.shelf {
-  overflow: hidden;
-  background: linear-gradient(#b8ebf3 0%, #caf2e9 54%, #9ce0d8);
-}
-.heading {
-  display: flex;
-  align-items: center;
-  min-height: clamp(275px, 28vw, 572px);
-  padding: calc(var(--top) + 1.1vw) var(--pad) 4.6vw;
-  position: relative;
-}
-.heading h1 {
-  font-size: 7.65vw;
-  max-width: 55vw;
-  position: relative;
-  z-index: 1;
-}
-.heading img {
-  position: absolute;
-  width: 37vw;
-  right: 4.5vw;
-  bottom: 1.34vw;
-  filter: drop-shadow(0 1.1vw 0.6vw #245a6929);
-}
 .library {
   padding: 0 var(--pad) 6vw;
 }
@@ -1848,9 +1824,6 @@ body.inside {
   .inside header {
     height: 69px;
   }
-  .inside #mapnav {
-    display: inline;
-  }
   .inside nav {
     gap: 3.55vw;
     font-size: clamp(12px, 3.41vw, 15px);
@@ -1863,20 +1836,6 @@ body.inside {
   }
   .inside nav a.contact[aria-current] {
     color: #006f55 !important;
-  }
-  .heading {
-    min-height: 248px;
-    padding-top: 80px;
-    padding-bottom: 38px;
-  }
-  .heading h1 {
-    font-size: 9.3vw;
-    max-width: 50%;
-  }
-  .heading img {
-    bottom: 15%;
-    right: 1.4vw;
-    width: 45vw;
   }
   .sieve {
     gap: 0 5.5vw;
@@ -1993,24 +1952,6 @@ body.inside {
   }
 }
 @media (max-width: 620px) {
-  .inside main .heading {
-    padding: 88px var(--pad) 0;
-    min-height: 274px;
-    display: block;
-  }
-  .heading h1 {
-    font-size: 12vw;
-    max-width: none;
-    line-height: 0.96;
-    text-wrap: balance;
-  }
-  .heading img {
-    width: 60vw;
-    max-height: 151px;
-    object-fit: contain;
-    right: 3vw;
-    bottom: -3px;
-  }
   .features,
   .background,
   .projectNotes,
@@ -2126,17 +2067,6 @@ body.inside {
   }
 }
 @media (max-width: 620px) {
-  .inside main .heading {
-    min-height: 0;
-    padding-bottom: clamp(120px, 34vw, 155px);
-  }
-  .heading img {
-    max-height: clamp(116px, 34vw, 154px);
-    bottom: 2px;
-  }
-  .heading h1 {
-    font-size: 11.3vw;
-  }
   .seaside .scenery {
     height: 105%;
   }
@@ -2325,9 +2255,6 @@ body.inside {
   }
 }
 @media (max-width: 680px) {
-  .inside nav #mapnav {
-    display: none;
-  }
   .inside .low {
     font-size: 14px;
   }
@@ -2400,16 +2327,32 @@ body.inside {
   }
 }
 @media (max-width: 480px) {
-  body nav,
-  body.inside nav {
+  body nav {
     display: flex;
     gap: clamp(11px, 3.7vw, 16px);
     font-size: clamp(12px, 3.45vw, 15px);
+  }
+  body.inside nav {
+    font-size: clamp(12px, 3.48vw, 15px);
+    gap: clamp(8px, 3.25vw, 16px);
+  }
+  body.inside nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .inside nav a[aria-current]:not(.contact):after {
+    bottom: 7px;
   }
   body nav .contact {
     border: none;
     padding: 0;
   }
+}
+@media (max-width: 359px) {
+  body.inside header { padding-inline: 3.5vw; }
+  body.inside #brand { width: 34px; height: 34px; }
+  body.inside nav { gap: 2.8vw; }
 }
 .mx-hero {
   padding: 8px 0 72px;
@@ -3913,4 +3856,53 @@ body.interior[data-light="3"]:has([href^="mailto:"]) header {
 }
 .skip-link:focus-visible {
   top: 1rem;
+}
+
+/* The original workflow samples live inside their company case studies. */
+.workflow-jump {
+  display: block;
+  width: fit-content;
+  margin-top: 1.2em;
+  color: #005c47;
+  font-size: .9em;
+}
+.outcome:has(+ .workflows) {margin-bottom: 0}
+.workflows {margin: 0 var(--pad)}
+.workflow {
+  display: grid;
+  grid-template-columns: minmax(0, .77fr) minmax(0, 1fr);
+  gap: 6vw;
+  padding: clamp(44px, 5vw, 100px) 0;
+  scroll-margin-top: clamp(64px, 5.8vw, 88px);
+}
+.workflow + .workflow {border-top: 1px solid var(--rule)}
+.workflow-text h2 {
+  font-size: clamp(32px,3.6vw,76px);
+  line-height: 1.06;
+  letter-spacing: -.058em;
+  margin-bottom: .46em;
+  overflow-wrap: anywhere;
+}
+.workflow-text p:not(.eyebrow) {font-size:clamp(16px,1.35vw,26px);line-height:1.56}
+.workflow-text .tech {gap: 1em}
+.workflow-text summary {cursor:pointer;color:#00664f;font-weight:bold;padding:1.25em 0 .75em}
+.workflow-text details h3 {font-size:1.23em;margin:1.25em 0 .45em;letter-spacing:-.025em;line-height:1.2}
+.workflow-text details p:last-child {margin-top:1em}
+.workflow:focus-visible {outline:2px solid var(--green, #00664f);outline-offset:5px}
+.workflow figure {margin:0}
+.workflow-image {display:block;position:relative;cursor:zoom-in}
+.workflow-image img {display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:12px}
+.workflow-image span {position:absolute;right:10px;bottom:10px;padding:8px 15px;border-radius:6px;background:#123631;color:white;font-size:.85rem;font-weight:bold}
+.workflow figcaption {margin-top:1em;color:#445c5a;line-height:1.5;font-size:clamp(14px,1.1vw,22px)}
+.workflow-viewer {border:0;padding:0;width:min(96vw,1280px);max-width:96vw;max-height:94dvh;border-radius:12px;background:var(--paper);color:var(--ink)}
+.workflow-viewer::backdrop {background:rgba(9,31,27,.75)}
+.workflow-viewer > div:first-child {display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:1rem}
+.workflow-viewer button {background:#103732;color:white;padding:10px 17px;border-radius:8px}
+.workflow-viewer .viewport {overflow:auto;max-height:calc(94dvh - 74px);overscroll-behavior:contain}
+.workflow-viewer img {display:block;width:100%;min-width:1000px;height:auto}
+html:has(.workflow-viewer[open]) {overflow:hidden}
+@media(max-width:760px) {
+  .workflow {grid-template-columns:minmax(0,1fr);gap:24px}
+  .workflow-text h2 {font-size:clamp(29px,8vw,43px)}
+  .workflow-viewer .viewport {min-height:0}
 }

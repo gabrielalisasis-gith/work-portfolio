@@ -1633,4 +1633,9 @@ function mountInbox() {
         i("#inbox").scrollIntoView({ block: "start" }),
       ));
 }
+export const inboxStats = {
+  flows: flows.length,
+  campaigns: countMessages(sequences) - countMessages(flows),
+  emails: countMessages(sequences),
+};
 export { emailPage, mountInbox };

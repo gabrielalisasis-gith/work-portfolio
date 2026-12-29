@@ -4,10 +4,11 @@ import {
   categories,
   projectURL,
   categoryURL,
+  workflowFor,
 } from "./projects.js";
 import { photos } from "./assets.json";
 import { emailPage } from "./inbox.js";
-var caseStudies = [
+const caseStudies = [
   {
     role: "Product design and development",
     context: "California \xB7 Supportive living",
@@ -63,9 +64,8 @@ var caseStudies = [
         "One example is the affiliate inbox. I set up a Zapier workflow that checks the subject, extracts details from matching messages and updates the contact in LeadConnector. Unrelated mail takes a separate path.",
       ],
     ],
-    end: "My responsibility during that growth period was keeping the forms, CRM records and backend workflows running together. The affiliate workflow below shows one of those handoffs in detail.",
+    end: "As the community grew, I kept the booking forms, Bubble workflows and contact records in sync. Here’s how I handled affiliate requests, shuttle times and hotel orders.",
     cap: "The customer-facing site groups hotel stays, festival packages and shuttles. My role focused on the systems behind those bookings.",
-    related: 3,
   },
   {
     role: "Shopify development and email design",
@@ -131,7 +131,6 @@ var caseStudies = [
     ],
     end: "The subject line is the key dependency in this automation. If a sender changes the wording of its affiliate notification, the first place to check is the branch condition.",
     cap: "The matching branch on the left contains both the analysis and the contact update. The right branch ends without writing to the CRM.",
-    related: 1,
   },
   {
     role: "Shopify theme development",
@@ -188,9 +187,8 @@ var caseStudies = [
         "Alongside CRM operations, I worked on campaign design and supported partnerships, including work with Insomniac. That work connected event promotion with lead capture and follow-up.",
       ],
     ],
-    end: "The business reached more than 3,000 customers over five months. My work covered the ongoing lead and booking operations during that growth. The booking example shows exactly how I handled the different destinations.",
+    end: "Supreme Club Tours reached more than 3,000 customers in five months. One booking workflow handled six different routes, so the team could follow up with the right event details in GoHighLevel.",
     cap: "The tour site brings visitors into the Las Vegas and Miami booking experience. I handled the lead and customer workflows behind it.",
-    related: 9,
   },
   {
     role: "Email marketing and Shopify development",
@@ -314,7 +312,6 @@ var caseStudies = [
     ],
     end: "One booking now enters one workflow. When the team needs to trace a reservation, the event condition, date formatting, delay and contact update are visible together in the relevant branch.",
     cap: "The six columns are the live workflow\u2019s event paths. Each finishes with the same type of contact update.",
-    related: 5,
   },
   {
     role: "Shopify redesign and lifecycle email",
@@ -353,7 +350,7 @@ var caseStudies = [
     ],
   },
 ];
-const lab = [
+export const lab = [
   ["Experience Vegas", "Ticketing operations with GoHighLevel and Zapier."],
   [
     "Vision Drive",
@@ -372,91 +369,75 @@ const period = "<span>.</span>";
 var footer =
     '<footer class="low"><a href="/#district">Explore the district</a><a class="textlink" href="/contact">Get in touch</a></footer>',
   emailAddress = "gabb.alisasis@gmail.com";
-function workIndex(i, e) {
-  let [t, n, s] = categories[i],
-    r = Object.keys(categories)
-      .filter((a) => a !== "systems" || i === "systems")
-      .map(
-        (a) =>
-          '<a href="' +
-          categoryURL(a) +
-          '"' +
-          (a === i ? ' aria-current="page"' : "") +
-          ">" +
-          categories[a][0] +
-          "</a>",
-      )
-      .join(""),
-    o = (a) => {
-      let [l, c, h, , u, , , d] = projects[a],
-        f = i === "email" && d;
-      return (
-        '<a class="feature" data-slug="' +
-        slugs[a] +
-        '" href="' +
-        projectURL(a) +
-        (i === "all" ? "" : "?from=" + i) +
-        (f ? "#email" : "") +
-        '"><div class="picture' +
-        (f ? " mailpic" : "") +
-        '" style="--tint:' +
-        u +
-        '"><img src="' +
-        e[f ? d : l] +
-        '" alt=""></div><div class="legend"><h2>' +
-        c +
-        "</h2><p>" +
-        (f ? "Klaviyo" : h) +
-        '</p></div><p class="snapshot">' +
-        caseStudies[a].hook +
-        "</p></a>"
-      );
-    };
-  return [
-    n,
-    "work",
-    '<section class="shelf"><div class="heading"><h1>' +
-      n +
-      period +
-      '</h1><img src="' +
-      e.map +
-      '" alt=""/></div></section><section class="library"><div class="sieve" aria-label="Work categories">' +
-      r +
-      '</div><div class="features ' +
-      (i === "email" ? "mailroom" : "") +
-      '">' +
-      s.map(o).join("") +
-      "</div>" +
-      (i === "all"
-        ? '<section class="studies"><h2>Lab projects' +
-          period +
-          "</h2>" +
-          lab
-            .map(([a, l]) => "<div><h3>" + a + "</h3><p>" + l + "</p></div>")
-            .join("") +
-          "</section>"
-        : "") +
-      "</section>" +
-      footer,
-  ];
+function workflowSection(company, id) {
+  const item = caseStudies[id];
+  const title = projects[id][1];
+  const examples = [{
+    name: title,
+    image: photos[projects[id][0]],
+    caption: item.cap,
+    copy: item.hook,
+    tools: item.stack,
+    anchor: slugs[id],
+    description: item.body,
+    notes: item.notes,
+    end: item.end,
+  }];
+  if (company === 1) {
+    examples.push({
+      name: "EDC shuttle times",
+      image: "/images/work/workflow-edc-ghl.webp",
+      caption: "GoHighLevel checks the booking notes and sends shuttle and hotel requests to separate Google Sheets steps.",
+      copy: "I routed time-slot requests by service so the team could look up shuttle times separately from hotel bookings.",
+      tools: "GoHighLevel, Google Sheets",
+      anchor: "edc-shuttle-times",
+    }, {
+      name: "WooCommerce orders",
+      image: "/images/work/workflow-woocommerce.webp",
+      caption: "The shuttle path updates the opportunity directly. The hotel path formats the date and time first.",
+      copy: "I split incoming WooCommerce orders into shuttle and hotel paths. Each path creates or updates the matching opportunity in GoHighLevel.",
+      tools: "WooCommerce, Zapier, LeadConnector",
+      anchor: "woocommerce-orders",
+    });
+  }
+  return `<section class="workflows" aria-label="${projects[company][1]} workflows">
+    ${examples.map(({name,image,caption,copy,tools,anchor,description,notes,end}) => `
+      <article id="${anchor}" class="workflow">
+        <div class="workflow-text">
+          <p class="eyebrow">${projects[company][1]} · Automation</p>
+          <h2>${name}${period}</h2>
+          <p>${copy}</p>
+          <div class="tech"><b>Tools</b><span>${tools}</span></div>
+          ${notes ? `<details>
+            <summary>How it works</summary>
+            <p>${description}</p>
+            ${notes.map(([heading,body]) => `<h3>${heading}</h3><p>${body}</p>`).join("")}
+            <p>${end}</p>
+          </details>` : ""}
+        </div>
+        <figure>
+          <a class="workflow-image" href="${image}" aria-label="Enlarge ${name} workflow">
+            <img src="${image}" alt="${caption}" loading="lazy" width="1200" height="${anchor === 'edc-shuttle-times' ? 633 : id === 9 ? 674 : 677}">
+            <span>Enlarge</span>
+          </a>
+          <figcaption>${caption}</figcaption>
+        </figure>
+      </article>`).join("")}
+    <dialog class="workflow-viewer" aria-labelledby="workflow-name">
+      <div><strong id="workflow-name"></strong><form method="dialog"><button autofocus>Close</button></form></div>
+      <div class="viewport"><img alt=""></div>
+    </dialog>
+  </section>`;
 }
+
 function casePage(i, e) {
-  let [t, n, s, , r, , o, a] = projects[i],
+  const [t, n, , , r, , , a] = projects[i],
     l = caseStudies[i],
-    c = "all";
-  (!Object.hasOwn(categories, c) || !categories[c][2].includes(i)) &&
-    (c = "all");
-  let [h, , u] = categories[c],
+    [h, , u] = categories.all,
     d = u[(u.indexOf(i) + 1) % u.length],
-    f = projectURL(d) + (c === "all" ? "" : "?from=" + c),
-    x =
-      l.related === void 0
-        ? ""
-        : '<a class="relate" href="' +
-          projectURL(l.related) +
-          '">Related project \xB7 ' +
-          projects[l.related][1] +
-          "</a>",
+    f = projectURL(d),
+    workflow = workflowFor(i),
+    hasWorkflow = workflow !== undefined,
     M =
       '<figure class="full"><img src="' +
       e[t] +
@@ -485,7 +466,7 @@ function casePage(i, e) {
       .map(([C, P]) => "<section><h3>" + C + "</h3><p>" + P + "</p></section>")
       .join(""),
     _ =
-      i === 3 ? "What to watch" : i === 8 ? "My contribution" : "What changed",
+      i === 8 ? "My contribution" : "What changed",
     b = a
       ? '<section class="campaign" id="email"><div><p class="eyebrow">' +
         l.campaign[0] +
@@ -510,7 +491,7 @@ function casePage(i, e) {
     '<div class="case" style="--tone:' +
       r +
       '"><div class="chapter"><a class="textlink" href="' +
-      categoryURL(c) +
+      categoryURL("all") +
       '">' +
       h +
       "</a><span>" +
@@ -522,6 +503,7 @@ function casePage(i, e) {
       period +
       "</h1><p>" +
       l.hook +
+      (hasWorkflow ? '<a class="workflow-jump textlink" href="#' + slugs[workflow] + '">See ' + (i === 1 ? "the three workflows" : "the booking workflow") + '</a>' : "") +
       '</p></section><div class="evidence">' +
       m +
       "</div></div>" +
@@ -542,8 +524,8 @@ function casePage(i, e) {
       "</h2><div><p>" +
       l.end +
       "</p>" +
-      x +
       "</div></div>" +
+      (hasWorkflow ? workflowSection(i, workflow) : "") +
       b +
       '<section class="following"><a href="' +
       f +
@@ -596,7 +578,6 @@ export function renderSection(section) {
   if (section === "contact") return contact(photos);
   const id = slugs.indexOf(section);
   if (id >= 0) return casePage(id, photos);
-  if (Object.hasOwn(categories, section)) return workIndex(section, photos);
   throw new Error("Unrecognized portfolio route " + section);
 }
 export function describe(section) {

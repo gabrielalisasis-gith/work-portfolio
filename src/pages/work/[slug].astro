@@ -1,10 +1,15 @@
 ---
 import Section from '../../components/Section.astro';
-import { slugs, categories } from '../../district/projects.js';
+import Work from '../../components/Work.astro';
+import { slugs, categories, projectURL, workflowOwners } from '../../district/projects.js';
+
 export function getStaticPaths() {
- const existing = new Set(['cordelia-arc','kitted','kemp-beauty','orange-ashes','sell-ready-ai','the-healthy-hand','all','email']);
- return [...slugs,...Object.keys(categories)].filter(slug=>!existing.has(slug)).map(slug=>({params:{slug}}));
+  const existing = new Set(['cordelia-arc','kitted','kemp-beauty','orange-ashes','sell-ready-ai','the-healthy-hand','all','email']);
+  return [...slugs, ...Object.keys(categories)].filter(slug => !existing.has(slug)).map(slug => ({ params: { slug } }));
 }
-const {slug}=Astro.params;
+
+const { slug } = Astro.params;
+const id = slugs.indexOf(slug);
+if (Object.hasOwn(workflowOwners, id)) return Astro.redirect(projectURL(id), 301);
 ---
-<Section section={slug} />
+{Object.hasOwn(categories, slug) ? <Work category={slug} /> : <Section section={slug} />}

@@ -1,0 +1,260 @@
+---
+import District from '../layouts/District.astro';
+import { cases, roles } from '../data/cases';
+import { categories, slugs, projectURL, categoryURL, workflowFor } from '../district/projects.js';
+import { lab, describe } from '../district/content.js';
+import { inboxStats } from '../district/inbox.js';
+import { mailFiles } from '../district/assets.json';
+
+const { category = 'all' } = Astro.props;
+const [label, , ids] = categories[category];
+const filters = Object.keys(categories).filter(key => key !== 'email' && (key !== 'systems' || category === key));
+const roleSlugs: Record<string, string> = {
+  'LiveHowYouWant': 'livehowyouwant',
+  'Supreme Club Tours': 'supreme-club-tours',
+  'BSU STEER HUB': 'bsu-steer-hub',
+};
+const entries = [...cases, ...roles.map(role => ({ ...role, slug: roleSlugs[role.client] }))];
+const stats = [
+  [cases.length, 'Client builds'],
+  [inboxStats.flows, 'Klaviyo flows'],
+  [inboxStats.campaigns, 'Campaign emails'],
+  ['23+', 'Shopify landing pages'],
+];
+const thumbs = ['kitted/doors', 'kemp/bf-5', 'hh/bf-1'];
+const disciplines = ['Automation', 'Full-stack', 'Front-end', 'Data & AI'];
+const topics = [[0], [1, 2, 3], [3], [1, 2]];
+---
+<District title={(category === 'all' ? 'Selected work' : label) + ' · Gab Alisasis'} view="work" description={describe(category)}>
+  <main id="content">
+    <div class="work-wrap">
+      <section class="work-hero" aria-labelledby="work-title">
+        <p class="kicker">Selected work</p>
+        <h1 id="work-title">Systems I shipped, <span>and what they did.</span></h1>
+        <dl class="work-stats">
+          {stats.map(([value, name]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+        </dl>
+      </section>
+      <section id="client-work" aria-label="Client work">
+        <div class="case-filters" role="group" aria-label="Filter by service">
+          {filters.map(key => (
+            <a href={categoryURL(key) + '#client-work'} aria-current={key === category ? 'page' : undefined}>
+              {categories[key][0]} <span>{categories[key][2].length}</span>
+            </a>
+          ))}
+        </div>
+        <div class="case-grid">
+          {ids.map((id: number, index: number) => {
+            const entry = entries.find(e => e.slug === slugs[id])!;
+            const role = 'role' in entry;
+            const featured = category === 'all'
+              ? !role && (entry.featured || entry.wide)
+              : ids.length % 2 === 1 && index === 0;
+            const workflow = workflowFor(id);
+            return (
+              <article class:list={['case-card', { featured, reversed: featured && !role && entry.wide, compact: role && category === 'all' }]} data-slug={entry.slug}>
+                <div class="case-media">
+                  <div class="browser">
+                    <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>{entry.url}</span></div>
+                    <img src={'/images/work/' + entry.img + '.webp'} width={entry.w} height={entry.h} alt={entry.alt}
+                         loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  </div>
+                </div>
+                <div class="case-body">
+                  <div class="case-meta">
+                    <h2><a href={projectURL(id,category)}>{entry.client}</a></h2>
+                    {role && <span>{entry.dates}</span>}
+                  </div>
+                  {role && <p class="role">{entry.role}</p>}
+                  <p class="headline">{entry.headline}</p>
+                  <ul class="metrics">
+                    {entry.metrics.slice(0,2).map(([value, text]) => <li><strong>{value}</strong>{text}</li>)}
+                  </ul>
+                  <div class="actions-row">
+                    <span>Case study</span>
+                    {workflow !== undefined && <a href={projectURL(workflow,category)}>{id === 1 ? 'Inbox routing & bookings' : 'Venue bookings'}</a>}
+                    {(role || entry.visit !== false) && <a href={'https://' + entry.url} target="_blank" rel="noopener" aria-label={'Visit ' + entry.client + ' website'}>Visit site</a>}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+      <a class="mail-band" href="/work/email-marketing">
+        <span class="mail-stack" aria-hidden="true">
+          {thumbs.map(t => <img src={mailFiles[t]} alt="" loading="lazy" width="780" height="1560" />)}
+        </span>
+        <div><span class="kicker">Email marketing · Klaviyo</span>
+          <h2>Inside the inbox</h2>
+          <p>{inboxStats.emails} emails across Kemp Beauty, KITTED and The Healthy Hand</p>
+        </div>
+        <span class="mail-cta">Browse emails</span>
+      </a>
+      {category === 'all' && (
+        <section id="projects" aria-labelledby="projects-title">
+          <p class="kicker">Selected projects</p>
+          <h2 id="projects-title">Things I’ve built<span>.</span></h2>
+          <div class="case-filters" role="group" aria-label="Filter projects by discipline" hidden>
+            {['All', ...disciplines].map((name,i) => (
+              <button data-topic={i-1} aria-pressed={i === 0 ? 'true' : 'false'}>{name} <span>{i === 0 ? lab.length : topics.filter(t => t.includes(i-1)).length}</span></button>
+            ))}
+          </div>
+          {lab.map(([name, copy], n) => (
+            <article class="lab" data-topics={topics[n].join(' ')}>
+              <span aria-hidden="true">{String(n+1).padStart(2,'0')}</span>
+              <h3>{name}</h3><p>{copy}</p>
+            </article>
+          ))}
+        </section>
+      )}
+    </div>
+    <footer class="low"><a href="/#district">Explore the district</a><a class="textlink" href="/contact">Get in touch</a></footer>
+  </main>
+</District>
+<script>
+  import '../district/detail.js';
+  const filter = document.querySelector<HTMLElement>('#projects .case-filters');
+  if (filter) {
+    filter.hidden = false;
+    const buttons = filter.querySelectorAll<HTMLButtonElement>('button');
+    const projects = document.querySelectorAll<HTMLElement>('[data-topics]');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const topic = button.dataset.topic!;
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      projects.forEach(item => {item.hidden = topic !== '-1' && !item.dataset.topics!.split(' ').includes(topic)});
+    }));
+  }
+</script>
+<style>
+  .work-wrap {
+    --green: #00664f;
+    --muted: #46605b;
+    width: min(100% - 2 * var(--pad), 1216px);
+    margin-inline: auto;
+    padding: calc(var(--top) + clamp(24px, 3vw, 56px)) 0 clamp(50px, 7vw, 110px);
+  }
+  .work-hero .kicker, .kicker {
+    color: var(--green); font-size: .84rem; font-weight: 700; letter-spacing: .085em; text-transform: uppercase;
+  }
+  .work-hero h1 {
+    font-size: clamp(44px, 5.25vw, 82px); line-height: 1.015;
+    margin: .17em 0 .54em -.05em; letter-spacing: -.066em;
+  }
+  .work-hero h1 span { display:block; color: var(--green); }
+  .work-stats {
+    display:grid; grid-template-columns: repeat(4,minmax(0,1fr));
+    margin:0; padding: 1.5rem 0; border-block: 1px solid var(--rule);
+  }
+  .work-stats div {display:flex;flex-direction:column-reverse;justify-content:end;gap:.32rem}
+  @media (min-width:761px) { .work-stats div + div {padding-left:clamp(20px, 3vw, 48px);border-left:1px solid var(--rule)} }
+  .work-stats dt {font-size:clamp(.85rem,1.08vw,1.02rem);color:var(--muted)}
+  .work-stats dd {margin:0;font-weight:bold;font-size:clamp(30px,2.85vw,46px);line-height:1.06;letter-spacing:-.05em}
+  #client-work {scroll-margin-top:clamp(64px, 5.8vw, 88px)}
+  .case-filters {display:flex;flex-wrap:wrap;gap:9px;padding:1.7rem 0 1.45rem}
+  .case-filters :is(a,button) {
+    display:inline-flex;align-items:center;gap:10px; border:1px solid var(--rule);
+    border-radius:24px;padding:0 16px;min-height:40px;font-weight:bold;font-size:.9rem;letter-spacing:-.02em;
+  }
+  .case-filters span {font-size:.78em;opacity:.78;font-variant-numeric:tabular-nums}
+  .case-filters :is(a,button):hover {border-color:var(--green);color:var(--green)}
+  .case-filters a[aria-current], .case-filters button[aria-pressed="true"] {background:var(--green);color:white;border-color:var(--green)}
+  .case-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}
+  .case-card {
+    display:flex; flex-direction:column; grid-column:span 3; min-width:0; isolation:isolate;
+    background:#fffefa; border:1px solid #123d352b;border-radius:18px; overflow:hidden; position:relative;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .case-card:is(:hover,:focus-within) {border-color:#418774;box-shadow:0 10px 26px -16px #14383542}
+  .case-media {
+    padding:clamp(18px,2vw,30px) clamp(18px,2vw,30px) 0;
+    background:linear-gradient(120deg,#daede3,#eaf0e9);overflow:hidden;
+  }
+  .browser {overflow:hidden;box-shadow:0 10px 27px #17352a24;border-radius:10px 10px 0 0;background:white}
+  .browser-bar {display:flex;align-items:center;gap:5px;padding:9px 12px;border-bottom:1px solid #152f2e1c;}
+  .browser-bar i {width:7px;height:7px;background:#c0cec8;border-radius:50%}
+  .browser-bar span {color:#435851; margin-left:7px; font-size:.74rem; overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .browser img {width:100%;height:auto;aspect-ratio:1.64;object-fit:cover;object-position:top;}
+  .case-body {display:flex;flex-direction:column;gap:16px;padding:clamp(20px,2vw,32px);flex:1}
+  .case-meta {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
+  .case-meta h2 {font-size:1rem;letter-spacing:-.02em;color:var(--green);line-height:1.2}
+  .case-meta a::after {content:'';position:absolute;inset:0;z-index:1}
+  .case-meta a:focus-visible {outline:0}
+  .case-meta a:focus-visible::after {outline:3px solid var(--green);outline-offset:-4px;border-radius:18px}
+  .case-meta span,.case-body .role {color:var(--muted);font-size:.8rem}
+  .case-body .role {margin-top:-8px}
+  .case-body .headline {font-size:clamp(21px,1.85vw,28px);font-weight:bold;line-height:1.17;letter-spacing:-.047em;text-wrap:pretty}
+  .metrics {list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:1rem 0;margin:auto 0 0;border-block:1px solid var(--rule)}
+  .metrics li {font-size:.84rem;color:var(--muted);padding-right:10px;overflow-wrap:anywhere}
+  .metrics li + li {border-left:1px solid var(--rule);padding:0 0 0 clamp(12px,1vw,20px)}
+  .metrics strong {display:block;color:var(--ink);font-size:1.5rem;line-height:1.15;letter-spacing:-.04em;margin-bottom:.25em}
+  .actions-row {display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;color:var(--green);font-size:.9rem;font-weight:bold}
+  .actions-row a {position:relative;z-index:2;text-decoration:underline;text-underline-offset:4px}
+  .actions-row a[target] {color:var(--muted);font-weight:400}
+  .case-card.compact {grid-column:span 2}
+  .compact .case-body {padding:22px}
+  .compact .headline {font-size:1.23rem}
+  .compact .metrics strong {font-size:1.18rem}
+  .compact .actions-row {gap:10px 13px;font-size:.82rem}
+  .case-card.featured {grid-column:1 / -1;flex-direction:row}
+  .case-card.reversed {flex-direction:row-reverse}
+  .featured .case-media {flex:1.2;min-width:0;padding:clamp(24px,2.55vw,40px);display:grid;align-items:center}
+  .featured .browser {border-radius:10px}
+  .featured .case-body {min-width:0;justify-content:center;gap:clamp(16px,1.75vw,24px);padding:clamp(26px,3vw,48px)}
+  .featured .headline {font-size:clamp(26px,2.5vw,38px)}
+  .featured .metrics {margin:0}
+  .featured .case-meta h2 {font-size:1.15rem}
+  .mail-band {margin:32px 0 0;display:flex;align-items:center;gap:36px;background:#103732;color:white;border-radius:18px;padding:28px 36px;overflow:hidden}
+  .mail-band h2 {font-size:clamp(27px,2.7vw,42px);margin:8px 0 10px;letter-spacing:-.05em}
+  .mail-band .kicker {color:#81e9bc}
+  .mail-band p {font-size:.95rem;color:#d4e7df}
+  .mail-stack {width:184px;height:126px;display:grid;place-items:center;flex:none}
+  .mail-stack img {grid-area:1/1;width:88px;height:126px;object-fit:cover;object-position:top;border-radius:5px;box-shadow:0 6px 20px #0004}
+  .mail-stack img:nth-child(1){transform:translate(-47px,9px) rotate(-10deg)}
+  .mail-stack img:nth-child(2){z-index:1}
+  .mail-stack img:nth-child(3){transform:translate(47px,9px) rotate(10deg)}
+  .mail-cta {color:#103732;background:#e3fff4;font-size:.9rem;font-weight:bold;border-radius:10px;padding:14px 21px;white-space:nowrap;margin-left:auto}
+  .mail-band:hover .mail-cta {background:white}
+  #projects {margin-top:clamp(58px,6vw,100px)}
+  #projects h2 {font-size:clamp(36px,3.7vw,64px);letter-spacing:-.06em;margin-top:12px}
+  .lab {display:grid;grid-template-columns:4% 38% 1fr;align-items:baseline;gap:2%;padding:1.58rem 0;border-top:1px solid var(--rule)}
+  .lab span {font: .85rem Mono,monospace;color:var(--green)}
+  .lab h3 {font-size:clamp(1.2rem,1.7vw,1.65rem);letter-spacing:-.04em;line-height:1.18}
+  .lab p {color:var(--muted)}
+  @media(max-width:1030px) and (min-width:761px) {
+    .case-grid .case-card.compact {grid-column:1/-1;flex-direction:row}
+    .compact .case-media {flex:.93;min-width:0;padding:20px;display:grid;align-items:center}
+    .compact .browser {border-radius:9px}
+  }
+  @media(max-width:760px) {
+    .work-wrap {padding-top:96px}
+    .work-hero h1 {font-size:clamp(35px,9.3vw,54px);margin-bottom:26px}
+    .work-hero .kicker,.kicker {font-size:.74rem}
+    .work-stats {grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+    .work-stats div {padding:16px 0;gap:5px}
+    .work-stats div:nth-child(even) {border-left:1px solid var(--rule);padding-left:16px}
+    .work-stats div:nth-child(n+3) {border-top:1px solid var(--rule)}
+    .work-stats dt {font-size:clamp(12px,3.35vw,15px)}
+    .work-stats dd {font-size:28px}
+    .case-filters {padding:21px 0;gap:7px}
+    .case-filters :is(a,button) {font-size:13px;min-height:36px;padding-inline:12px;gap:7px}
+    #client-work .case-filters {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+    #client-work .case-filters a {grid-column:span 3;padding-inline:3px;justify-content:center;gap:5px;font-size:clamp(12px,3.25vw,14px);min-height:39px}
+    #client-work .case-filters a:nth-child(n+5) {grid-column:span 2}
+    #client-work .case-filters:has(a:nth-child(8)) a {grid-column:span 3}
+    .case-grid {display:flex;flex-direction:column;gap:20px}
+    .case-grid .case-card {flex-direction:column}
+    .case-card .case-media {display:block;flex:auto;padding:16px 16px 0}
+    .case-card .browser {border-radius:8px 8px 0 0}
+    .case-card .case-body {padding:20px;gap:15px}
+    .case-card .headline {font-size:clamp(20px,5.5vw,25px)}
+    .case-meta h2,.featured .case-meta h2 {font-size:1rem}
+    .metrics strong,.compact .metrics strong {font-size:clamp(16px,4.6vw,21px)}
+    .metrics li {font-size:.78rem}
+    .mail-band {flex-direction:column;align-items:start;padding:26px 22px;gap:22px}
+    .mail-stack {align-self:center}
+    .mail-cta {margin:0}
+    .lab {grid-template-columns:27px minmax(0,1fr);gap:6px}
+    .lab p {grid-column:2}
+  }
+</style>

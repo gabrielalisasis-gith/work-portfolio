@@ -44,3 +44,23 @@ if (t(".time")) {
 location.hash === "#email" &&
   t("#email") &&
   window.addEventListener("load", () => t("#email").scrollIntoView());
+
+const viewer = document.querySelector(".workflow-viewer");
+if (viewer && typeof viewer.showModal === "function") {
+  const image = viewer.querySelector("img");
+  const viewport = viewer.querySelector(".viewport");
+  for (const link of document.querySelectorAll(".workflow-image")) {
+    link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      image.src = link.href;
+      image.alt = link.querySelector("img").alt;
+      viewer.querySelector("strong").textContent = link.closest("article").querySelector("h2").textContent;
+      viewer.showModal();
+      viewport.scrollTo(0, 0);
+    });
+  }
+  viewer.addEventListener("click", event => {
+    if (event.target === viewer) viewer.close();
+  });
+}

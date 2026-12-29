@@ -11,17 +11,29 @@ var slugs = [
   "venue-bookings",
   "the-healthy-hand",
 ];
-function projectURL(i) {
-  return "/work/" + slugs[i];
+// The guide still uses the two workflow IDs. Their canonical links are
+// sections of the employer case studies, including from the district.
+export const workflowOwners = { 3: 1, 9: 5 };
+export function workflowFor(company) {
+  const entry = Object.entries(workflowOwners).find(([, owner]) => owner === company);
+  return entry ? Number(entry[0]) : undefined;
 }
-var categories = {
-  all: ["All work", "Selected work", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+function projectURL(id, from = "all") {
+  const owner = workflowOwners[id] ?? id;
+  const query = from === "all" ? "" : "?from=" + from;
+  const hash = owner === id ? "" : "#" + slugs[id];
+  return "/work/" + slugs[owner] + query + hash;
+}
+const categories = {
+  all: ["All work", "Selected work", [0, 6, 2, 10, 4, 7, 1, 5, 8]],
+  ghl: ["GoHighLevel", "GoHighLevel", [7, 1, 5]],
+  klaviyo: ["Email & Klaviyo", "Email & Klaviyo", [6, 2, 10]],
+  shopify: ["Shopify", "Shopify", [6, 2, 10, 4]],
   web: ["Web & apps", "Web & apps", [0, 4, 7, 8]],
-  operations: ["Operations", "Operations", [1, 0, 5, 9]],
-  automation: ["Automation", "Automation", [3, 9, 7, 5, 1]],
-  shopify: ["Shopify", "Shopify", [2, 6, 4, 10]],
+  operations: ["Operations", "Operations", [1, 0, 5]],
+  automation: ["Automation", "Automation", [1, 5, 7]],
+  systems: ["CRM & automation", "CRM & automation", [1, 5, 7, 0]],
   email: ["Emails", "Email design", [6, 10, 2]],
-  systems: ["CRM & automation", "CRM & automation", [1, 3, 5, 9, 7, 0]],
 };
 const categoryURL = (i) =>
   i === "email"
@@ -61,7 +73,7 @@ var projects = [
     "Zapier & AI",
     "Automation",
     "#ffcfad",
-    "This workflow monitors an inbox, detects affiliate messages using AI and routes the result into the CRM.",
+    "At LiveHowYouWant, I used Zapier to check incoming mail, extract affiliate details and update the right CRM contact.",
   ],
   [
     4,
@@ -113,7 +125,7 @@ var projects = [
     "Zapier & GoHighLevel",
     "Automation|Operations",
     "#d1dcd9",
-    "A new booking follows one of six venue-specific paths to sync the correct contact information to GoHighLevel.",
+    "For Supreme Club Tours, I routed each booking through one of six paths to update the right contact in GoHighLevel.",
   ],
   [
     6,
@@ -140,7 +152,7 @@ export function syncCategory() {
   if (!back || !next) return;
   back.href = categoryURL(key);
   back.textContent = label;
-  next.href = projectURL(id) + "?from=" + key;
+  next.href = projectURL(id, key);
   next.querySelector("h2").textContent = projects[id][1] + ".";
   next.querySelector("img").src = photos[projects[id][0]];
 }
