@@ -1,0 +1,73 @@
+---
+import '../district/theme.css';
+import originals from '../district/originals.html?raw';
+interface Props { title: string; description: string; view?: string }
+const {title,description,view='home'}=Astro.props;
+const active = view==='project' ? 'work' : view;
+const home = view==='home';
+const canonical = new URL(Astro.url.pathname,Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta name="author" content="Gabriel Alisasis">
+<link rel="canonical" href={canonical}>
+<meta name="theme-color" content="#f2f3ef">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<script is:inline>if (location.pathname.replace(/\/$/,'') !== '/contact' && location.hash === '#contact') location.replace('/contact'+location.search+'#contact');</script>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Gabriel Alisasis",
+  "jobTitle": "Operations Support & Marketing Automation Specialist",
+  "email": "mailto:gabb.alisasis@gmail.com",
+  "telephone": "+63-966-198-9672",
+  "url": "https://gabrielalisasis.com/",
+  "address": { "@type": "PostalAddress", "addressCountry": "PH" },
+  "knowsAbout": ["GoHighLevel","Marketing Automation","CRM Operations","Klaviyo","Shopify","React","Supabase","Zapier"],
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Batangas State University" }
+}
+</script>
+
+<link rel="preload" href="/district/skin/1.woff" as="font" type="font/woff" crossorigin="anonymous" />
+</head>
+<body class={home ? undefined : 'inside'} data-scene="2" data-map="no" data-view={home ? undefined : view}>
+<a class="skip-link" href={home ? "#explore" : "#content"}>Skip to content</a>
+<header><a href="/" id="brand" aria-label="Gab Alisasis home"><span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="toMarkNav" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#6EE7B7"/>
+              <stop offset="0.5" stop-color="#10B981"/>
+              <stop offset="1" stop-color="#047857"/>
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#toMarkNav)" stroke-linecap="round">
+            <path d="M38.41 8.86 A24 24 0 1 1 8.44 28.16" stroke-width="6.6"/>
+            <path d="M22.81 41.19 A13 13 0 1 1 41.96 23.64" stroke-width="6"/>
+          </g>
+          <circle cx="32" cy="32" r="4.2" fill="url(#toMarkNav)"/>
+        </svg>
+      </span></a><nav aria-label="Main">{active === "home" ? <button id="mapnav">District</button> : <a id="mapnav" href="/#district">District</a>}<a data-view="work" aria-current={active === "work" ? "page" : undefined} href="/work">Work</a><a data-view="about" aria-current={active === "about" ? "page" : undefined} href="/about">About</a><a data-view="emails" aria-current={active === "emails" ? "page" : undefined} href="/work/email-marketing">Emails</a><a data-view="contact" aria-current={active === "contact" ? "page" : undefined} href="/contact" class="contact">Contact</a></nav></header>
+<slot/>
+{(home || view==='emails') && <Fragment set:html={originals}/>}
+</body></html>

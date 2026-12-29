@@ -1,0 +1,10 @@
+---
+import Section from '../../components/Section.astro';
+import { slugs, categories } from '../../district/projects.js';
+export function getStaticPaths() {
+ const existing = new Set(['cordelia-arc','kitted','kemp-beauty','orange-ashes','sell-ready-ai','the-healthy-hand','all','email']);
+ return [...slugs,...Object.keys(categories)].filter(slug=>!existing.has(slug)).map(slug=>({params:{slug}}));
+}
+const {slug}=Astro.params;
+---
+<Section section={slug} />

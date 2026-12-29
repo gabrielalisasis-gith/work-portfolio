@@ -1,0 +1,13 @@
+---
+import District from '../layouts/District.astro';
+import {renderSection,describe} from '../district/content.js';
+const {section}=Astro.props;
+const [label,view,html]=renderSection(section);
+---
+<District title={label+' · Gab Alisasis'} view={view} description={describe(section)}>
+<main id="content">
+<Fragment set:html={html}/>
+<slot/>
+</main>
+<script>import '../district/detail.js';</script>
+</District>

@@ -1,0 +1,70 @@
+---
+import {CONTACT_EMAIL} from '../config';
+---
+<section class="inquiry" id="contact">
+ <div><h2>Get in touch<span>.</span></h2>
+ <p>Tell me what’s slowing your business down. I reply personally.</p>
+ <a class="textlink" href="https://wa.me/639661989672" target="_blank" rel="noopener">WhatsApp</a>
+ </div>
+ <form class="contact-form" id="contactForm" data-email={CONTACT_EMAIL} action={`https://formsubmit.co/${CONTACT_EMAIL}`} method="POST">
+        <input type="hidden" name="_subject" value="New enquiry from the portfolio site">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" id="contactNext" value="">
+        <div class="field-row">
+          <label class="field"><span>Name</span><input name="name" type="text" autocomplete="name" required></label>
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label class="field"><span>Business or website <em>optional</em></span><input name="business" type="text" autocomplete="organization"></label>
+        <label class="field"><span>What's slowing your business down?</span><textarea name="message" rows="4" required placeholder="e.g. Leads from ads aren't followed up fast enough, our CRM is a mess…"></textarea></label>
+        <label class="field"><span>Budget range</span>
+          <select name="budget">
+            <option value="Not sure yet">Not sure yet</option>
+            <option value="Under $500">Under $500</option>
+            <option value="$500 – $1,500">$500 – $1,500</option>
+            <option value="$1,500 – $5,000">$1,500 – $5,000</option>
+            <option value="$5,000+">$5,000+</option>
+          </select>
+        </label>
+        <input type="text" name="_honey" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="solid contact-submit" type="submit">Send message</button>
+        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+      </form>
+</section>
+<footer class="low"><a href="/#district">Explore the district</a><a class="textlink" href="/work">See my work</a></footer>
+<script>
+const form=document.querySelector<HTMLFormElement>('#contactForm')!;
+const message=document.querySelector<HTMLElement>('#formStatus')!;
+const next=document.querySelector<HTMLInputElement>('#contactNext')!;
+const send=form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+if(new URLSearchParams(location.search).get('sent')==='1'){
+ message.textContent="Thanks, your message is in. I'll reply personally soon.";
+ history.replaceState(null,'',location.pathname+location.hash);
+}
+form.addEventListener('submit',event=>{
+ const data=new FormData(form);
+ if(data.get('botcheck') || data.get('_honey')){event.preventDefault();return}
+ next.value=location.origin+location.pathname+'?sent=1#contact';
+ send.disabled=true;
+ message.textContent='Sending…';
+});
+window.addEventListener('pageshow',event=>{if(event.persisted){send.disabled=false;message.textContent=''}});
+</script>
+<style>
+.inquiry{padding:clamp(85px,10vw,160px) var(--pad) 5vw;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7vw}
+.inquiry h2{font-size:clamp(46px,6vw,116px);line-height:1.04;letter-spacing:-.068em}
+.inquiry h2 span{color:var(--mint)}
+.inquiry p{font-size:clamp(17px,1.45vw,28px);line-height:1.4;margin:1em 0;max-width:34ch}
+.field,.contact-form{display:grid;gap:.5em;min-width:0}
+.contact-form{gap:1.4em;font-size:clamp(16px,1.22vw,22px)}
+.field-row{display:grid;gap:1em;grid-template-columns:1fr 1fr}
+.field em{font-style:normal;opacity:.72;font-size:.85em}
+.field input,.field textarea,.field select{font:inherit;border:0;border-bottom:1px solid #87948b;color:inherit;padding:.5em .1em;border-radius:0;min-width:0;width:100%;background:none}
+.field textarea{resize:vertical}
+.field :focus-visible{outline:2px solid #087055;outline-offset:4px}
+.sr-only{position:absolute;clip-path:inset(100%);width:1px;height:1px}
+.contact-submit{justify-self:start}
+.form-status:empty{display:none}
+@media(max-width:760px){.inquiry,.field-row{grid-template-columns:1fr}.inquiry{gap:40px;padding-bottom:54px}}
+</style>

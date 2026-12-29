@@ -1,152 +1,20 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Mascot from '../components/Mascot.astro';
-
-// GoHighLevel "speed-to-lead" pattern: instant SMS + email + team alert, wait, then branch on reply
-const I = {
-  bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
-  stack: '<path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  split: '<path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6v0M6 9a6 6 0 0 1 6 6"/><circle cx="6" cy="3" r="1"/><circle cx="18" cy="21" r="1"/>',
-  spark: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
-  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  funnel: '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>',
-  msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-  task: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
-};
-const nodes = [
-  { id: 'trigger', t: 'trigger', icon: 'bolt', kind: 'Trigger', label: 'Lead form submitted', sub: '<span data-src>FB Lead Ad</span> · <b data-name>Sarah M.</b>' },
-  { id: 'actions', t: 'action', icon: 'stack', kind: 'Actions · 4', label: 'Tag, SMS, email, alert team', sub: '<span class="wf-mini">hot-lead</span><span class="wf-mini">+ 3 more</span>' },
-  { id: 'wait', t: 'wait', icon: 'clock', kind: 'Wait', label: '5 minutes', sub: 'or until reply' },
-  { id: 'cond', t: 'cond', icon: 'split', kind: 'If / Else', label: 'Replied to SMS?', sub: 'Yes → AI · No → nurture' },
-  { id: 'ai', t: 'ai', lane: 'yes', icon: 'spark', kind: 'Conversation AI', label: 'Qualify the lead', sub: 'budget · timeline · service' },
-  { id: 'nsms', t: 'action', lane: 'no', icon: 'msg', kind: 'Action', label: 'Send booking link', sub: 'SMS + email' },
-  { id: 'book', t: 'book', lane: 'yes', icon: 'cal', kind: 'Calendar', label: 'Book appointment', sub: 'auto-assign owner' },
-  { id: 'nwait', t: 'wait', lane: 'no', icon: 'clock', kind: 'Wait', label: '1 hour', sub: 'no reply yet' },
-  { id: 'booked', t: 'book', lane: 'yes', icon: 'funnel', kind: 'Pipeline', label: 'Move to Booked', sub: 'owner notified' },
-  { id: 'task', t: 'task', lane: 'no', icon: 'task', kind: 'Task', label: 'Call the lead', sub: 'assigned · due today' },
-];
+import District from '../layouts/District.astro';
 ---
-<BaseLayout
-  title="Gabriel Alisasis – Operations & Automation Specialist"
-  description="Gabriel Alisasis – GoHighLevel automation specialist and operations manager. CRM systems, workflow automation, and the operational systems that let businesses scale."
->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <div class="bento-status">Available for new projects</div>
-        <div class="h1-wrap">
-          <Mascot />
-          <h1>Automation <span class="m-word"><span class="m-t">t</span>ha<span class="m-t">t</span></span> <span class="accent">actually runs.</span></h1>
-        </div>
-        <p class="lede"><strong>CRMs, automations and backend systems</strong> that run without you babysitting them.</p>
-        <div class="hero-ctas">
-          <a href="#contact" class="btn btn-primary">Let's talk →</a>
-          <a href="/work" class="btn btn-ghost">See client results</a>
-        </div>
-      </div>
+<District title="Gab Alisasis · The Batangas District" description="I build websites, automate workflows, and run daily operations for online businesses. Explore my portfolio from Batangas, Philippines.">
 
-      <div class="hero-demo">
-        <div class="demo" id="demo" role="img" aria-label="Example GoHighLevel speed-to-lead workflow: a new lead gets an instant SMS, email and team alert; after five minutes it branches on whether they replied. Replies are qualified by Conversation AI and booked into the calendar; silent leads get a booking link and then a call task.">
-          <div class="demo-window" aria-hidden="true">
-            <div class="demo-bar">
-              <span class="demo-dots"><i></i><i></i><i></i></span>
-              <span class="demo-title">Speed-to-lead · FB &amp; website leads</span>
-              <span class="demo-live"><b></b>Published</span>
-            </div>
-            <div class="demo-kpis">
-              <div><span>Leads today</span><strong id="demoCount">1,284</strong></div>
-              <div><span>First reply</span><strong>38s</strong></div>
-              <div><span>Booked rate</span><strong id="demoRate">64%</strong></div>
-            </div>
-            <div class="wf" id="wf">
-              <svg class="wf-lines" xmlns="http://www.w3.org/2000/svg">
-                {['s0','s1','s2','y0','y1','y2','n0','n1','n2'].map((k) => <path class={`wf-track ${k[0] === 'y' ? 'is-yes' : k[0] === 'n' ? 'is-no' : ''}`} data-seg={k} />)}
-                {['s0','s1','s2','y0','y1','y2','n0','n1','n2'].map((k) => <path class={`wf-fill ${k[0] === 'n' ? 'is-no' : k[0] === 'y' ? 'is-yes' : ''}`} data-fill={k} />)}
-                <circle class="wf-halo" r="10" cx="-20" cy="-20" />
-                <circle class="wf-token" r="4.5" cx="-20" cy="-20" />
-              </svg>
-              {nodes.map((n) => (
-                <div class={`wf-node t-${n.t}${n.lane ? ' lane-' + n.lane : ' is-main'}`} data-node={n.id}>
-                  <span class="wf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" set:html={I[n.icon]} /></span>
-                  <span class="wf-txt"><small>{n.kind}</small><strong>{n.label}</strong><em set:html={n.sub} /></span>
-                  <i class="wf-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i>
-                </div>
-              ))}
-              <span class="wf-tag is-yes" data-tag="yes">Yes</span>
-              <span class="wf-tag is-no" data-tag="no">No</span>
-              <div class="wf-bubble b-out" data-bubble="actions">Hi <span data-first>Sarah</span>, thanks for reaching out! Is now a good time for a quick call?</div>
-              <div class="wf-bubble b-in" data-bubble="ai"><b>Lead</b>Yes! Need a quote for Tuesday morning.</div>
-              <div class="wf-bubble b-chip" data-bubble="book"><span class="dot is-pos"></span>Tue 10:30 AM · Booked</div>
-              <div class="wf-bubble b-chip" data-bubble="booked"><span class="dot is-pos"></span>Pipeline → Booked · owner notified</div>
-              <div class="wf-bubble b-out" data-bubble="nsms">Here’s my calendar, pick any slot: techyops.link/book</div>
-              <div class="wf-bubble b-chip" data-bubble="task"><span class="dot is-amber"></span>Call <span data-first>Sarah</span> · due today</div>
-            </div>
-          </div>
-        </div>
-        <p class="demo-cap">A real speed-to-lead workflow pattern I build in GoHighLevel. Simulated data.</p>
-      </div>
-    </div>
-  </section>
+<main><canvas id="bay" aria-hidden="true"></canvas><canvas id="render" aria-hidden="true"></canvas>
+<section id="district" aria-label="Gab’s interactive portfolio">
+<div class="intro"><h1>Hey, I’m Gab<span>.</span></h1><p>I build websites, automate workflows, and run daily operations for online businesses.</p><div class="actions"><button class="solid" id="explore">Explore the district</button><a data-view="work" href="/work">View work</a></div></div>
+<div id="where"><span class="pin" aria-hidden="true"></span>Batangas, Philippines <span class="clock"></span></div>
+<div class="townText"><h1>Gab’s district<span>.</span></h1><p>Pick a building or drag to look around.</p></div>
+<div class="pins" role="group" aria-label="Places"></div>
+<button id="lighting" aria-label="Change daylight"></button>
+<div id="tools"><button id="closer" aria-label="Zoom in">+</button><button id="north" aria-label="Recenter district">N</button><button id="wider" aria-label="Zoom out">−</button></div>
+<div id="trainline" hidden></div><div id="note" role="status" hidden></div><div class="townBar"><button id="pier">Pier</button><button id="pet">Pet Zed</button><button class="route" aria-pressed="false">Ride the train</button><button id="reset" hidden>District</button></div><section id="lodge" hidden aria-label="Inside the district"></section>
+<button id="meet" aria-label="Talk to Mini Gab"></button><button id="ask" aria-expanded="false" aria-controls="chat"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Ask Mini Gab</button>
+<aside id="chat" aria-label="Mini Gab’s portfolio guide" hidden><div class="chathead"><div><b>Mini Gab</b><span>Portfolio guide</span></div><button id="endchat">Close</button></div>
+<div id="conversation" aria-live="polite"></div><div id="suggest"></div><form id="askForm"><input id="prompt" type="text" autocomplete="off" aria-label="Ask about Gab’s work" maxlength="240" placeholder="Ask about my work…"><button>Ask</button></form></aside></section></main>
 
-  <section class="proof" aria-label="Results and clients">
-    <div class="wrap">
-      <div class="proof-stats reveal">
-        <div class="proof-stat"><strong><span data-count="36000" data-suffix="+">36,000+</span></strong><span>community members, grown from 900 in 8 months</span></div>
-        <div class="proof-stat"><strong><span data-count="3000" data-suffix="+">3,000+</span></strong><span>customers supported through CRM operations</span></div>
-        <div class="proof-stat"><strong>6</strong><span>client builds shipped</span></div>
-        <div class="proof-stat"><strong>3+ yrs</strong><span>building GoHighLevel automations</span></div>
-      </div>
-      <div class="proof-logos reveal">
-        <span class="proof-label">Trusted by</span>
-        <div class="marquee">
-          <div class="marquee-track">
-            <ul class="logo-wall"><li>Cordelia ARC</li><li>Kemp Beauty</li><li>KITTED</li><li>The Healthy Hand</li><li>Sell Ready AI</li><li>Orange Ashes</li><li>LiveHowYouWant</li></ul>
-            <ul class="logo-wall" aria-hidden="true"><li>Cordelia ARC</li><li>Kemp Beauty</li><li>KITTED</li><li>The Healthy Hand</li><li>Sell Ready AI</li><li>Orange Ashes</li><li>LiveHowYouWant</li></ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="dashboard">
-    <div class="wrap">
-      <div class="bento">
-
-        <a href="/work" class="bento-card reveal">
-          <div class="bento-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="1"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          </div>
-          <h3>Client work</h3>
-          <p>Four builds, live in production.</p>
-          <span class="bento-more">View all work →</span>
-        </a>
-
-        <a href="/about" class="bento-card reveal">
-          <div class="bento-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-          </div>
-          <h3>About</h3>
-          <p>Background, how I work, and when I’m online.</p>
-          <span class="bento-more">Read more →</span>
-        </a>
-
-        <div class="bento-card reveal">
-          <div class="bento-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-          </div>
-          <h3>Services</h3>
-          <div class="bento-tags">
-            <span class="bento-pill">GoHighLevel CRM &amp; Workflow Build</span>
-            <span class="bento-pill">Marketing Automation</span>
-            <span class="bento-pill">Operations Management</span>
-            <span class="bento-pill">Integrations &amp; Zapier</span>
-            <span class="bento-pill">Email Deliverability &amp; Klaviyo</span>
-            <span class="bento-pill">Storefronts &amp; Web Builds</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-</BaseLayout>
+<script>import '../district/harbour.js';</script>
+</District>
