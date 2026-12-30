@@ -1,3 +1,4 @@
+import { createFuture } from "./future.js";
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -29,13 +30,13 @@ const { sin, cos, abs, max, min, sqrt, atan2 } = Math;
 const V = (x, y, z) => new Vector3(x, y, z);
 const lerp = (a, b, f) => a + (b - a) * f;
 const colors = [0xc65434, 0x97724a, 0xd58442, 0x397478, 0x49606b, 0xb54d36];
-const cream = 0xffedcb,
-  white = 0xfaf5e8,
-  ink = 0x223843,
-  glass = 0x32637a,
-  iron = 0x425561;
+const cream = 0xe3f5ff,
+  white = 0xf0faff,
+  ink = 0x0c2240,
+  glass = 0x18486a,
+  iron = 0x254161;
 const sand = 0xf1cf91,
-  grass = 0x699144,
+  grass = 0x308775,
   gold = 0xf8ac31,
   red = 0xd84832,
   blue = 0x317797;
@@ -228,9 +229,9 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
   };
   const staticGeometry = group();
   const { box, windowPane, pole, beam, blob, stone, peak, shadeAt, finish } = kit(staticGeometry, true);
-  const fronds = [0x2e632d, 0x508d36, 0x92a338, 0x216348, 0x638b2e];
-  const tile = [0xb3462a, 0xcf602f, 0x963e26, 0x42646a, 0x853f34];
-  const walls = [0xf7cc87, 0xffedcb, 0xf6dbb7, 0x91c6b6, 0xe4a383, 0xf4f3d9];
+  const fronds = [0x146146, 0x168569, 0x72aa48, 0x12605b, 0x378351];
+  const tile = [0x157a86, 0x184170, 0x20354b, 0x244771, 0x107987];
+  const walls = [0x8db0ba, 0xe3f5ff, 0xc1e5e6, 0x46a0b0, 0xbad2e9, 0xb7cfdf];
   const grey = [0x6a6859, 0x535957, 0x927e66, 0xa69273, 0x706456];
   // Irregular rings give each island a beach, fluted stone cliff and ridgeline.
   function terrain(x, z, rx, rz, rings, rough = 0.05, exponent = 1, phase = 0) {
@@ -389,7 +390,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
       );
       for (let j = -4; j <= 4; j++)
         box(
-          0xeb9258,
+          0x397fb5,
           x + (width * j) / 8,
           y + h + 0.2,
           z + side * depth * 0.27,
@@ -404,7 +405,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     if (shop)
       for (let j = 0; j < 9; j++)
         box(
-          j % 2 ? cream : 0xba4429,
+          j % 2 ? cream : 0x117791,
           x + ((j - 4) * width) / 9,
           y + 0.76,
           f + 0.16,
@@ -414,48 +415,6 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
           0,
           0.21,
         );
-  }
-  function highrise(x, z, w, d, n, col) {
-    const y = 0.31,
-      h = 0.51 * n;
-    shadeAt(x, y, z, w * 1.95, d * 2);
-    box(col, x, y + h / 2, z, w, h, d);
-    for (let j = 0; j < n; j++) {
-      const H = y + j * 0.51;
-      box(0xc7d4cd, x, H, z, w + 0.09, 0.08, d + 0.09);
-      for (let side of [-1, 1]) {
-        for (let k = -2; k <= 2; k++) {
-          const c = pick([0x25566c, 0x457b8e, 0x51869a, 0x77a9af]);
-          windowPane(
-            c,
-            x + w * 0.183 * k,
-            H + 0.255,
-            z + d * 0.5 * side,
-            w * 0.158,
-            0.32,
-            0.02,
-            rnd() < 0.28,
-          );
-        }
-        for (let k = -1; k <= 1; k++)
-          windowPane(
-            glass,
-            x + side * w * 0.5,
-            H + 0.255,
-            z + k * d * 0.3,
-            0.02,
-            0.32,
-            d * 0.24,
-            rnd() < 0.31,
-          );
-      }
-    }
-    box(cream, x, y + h, z, w + 0.17, 0.11, d + 0.17);
-    box(0x737e7d, x, y + h + 0.08, z, w * 0.85, 0.06, d * 0.87);
-    box(0xdfdace, x, y + h + 0.24, z, w * 0.46, 0.34, d * 0.42);
-    for (let j = 0; j < 3; j++) pole(ink, x + w * 0.32, y + h + 0.19, z + (j - 1) * 0.25, 0.106, 0.18);
-    pole(iron, x - 0.25, y + h + 0.62, z, 0.024, 1.14);
-    windowPane(0xff6152, x - 0.25, y + h + 1.2, z, 0.09, 0.1, 0.09, true);
   }
   function deck(route, n, width, paint, rail = false) {
     const l = route.getLength() / n;
@@ -470,11 +429,11 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
       piece(0, -0.09, width, 0.18, l + 0.05, paint);
       if (rail) {
         for (let s of [-1, 1]) piece(s * 0.19, 0.055, 0.045, 0.05, l + 0.035, iron);
-        piece(0, 0.016, 0.66, 0.055, 0.13, 0x715442);
+        piece(0, 0.016, 0.66, 0.055, 0.13, 0x264b63);
       } else {
         piece(0, 0.008, 0.033, 0.012, l * 0.62, cream);
         for (let s of [-1, 1]) {
-          piece(s * (width / 2 - 0.1), 0.024, 0.2, 0.05, l + 0.03, 0xc8c3ae);
+          piece(s * (width / 2 - 0.1), 0.024, 0.2, 0.05, l + 0.03, 0x9aafc1);
           piece(s * (width / 2 - 0.22), 0.012, 0.024, 0.02, l + 0.04, white);
         }
       }
@@ -496,6 +455,26 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
   skyLayer.children.forEach((node) => {
     node.receiveShadow = node.castShadow = false;
   });
+  const stars = new Float32Array((low ? 420 : 910) * 3);
+  for (let i = 0; i < stars.length; i += 3) {
+    // Independent of terrain generation, so phone and desktop share the same streets.
+    const a = sin(i * 74.18 + 0.37) * 3157.61,
+      h = 5 + 61 * abs((sin(i * 31.79 + 0.96) * 8237.52) % 1);
+    stars.set([88 * cos(a), h, 88 * sin(a)], i);
+  }
+  const starlight = new Points(
+    new BufferGeometry().setAttribute("position", new BufferAttribute(stars, 3)),
+    new PointsMaterial({
+      color: 0xb7deff,
+      size: 1.26,
+      sizeAttenuation: false,
+      fog: false,
+      transparent: true,
+      opacity: 0.77,
+      depthWrite: false,
+    }),
+  );
+  skyLayer.add(starlight);
   // The west shore, bell tower and barangay court.
   island(-20, -0.4, 7.1, 7.15);
   terrain(
@@ -624,8 +603,8 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
   box(0xc5c1a6, 7.64, 0.25, -13.65, 13.5, 0.107, 7.24);
   for (let i = 0; i < 5; i++) {
     const x = 2.43 + i * 2.64;
-    highrise(x, -15.28, 2.12, 2.09, [7, 11, 15, 9, 6][i], i % 2 ? 0x4c666b : 0xbbc5bf);
-    if (i !== 1 && i !== 3) highrise(x, -11.6, 1.96, 1.88, [5, 3, 7, 4, 4][i], 0x697c7a);
+    shadeAt(x, 0.31, -15.28, 4.35, 4.26);
+    if (i % 2 === 0) shadeAt(x, 0.31, -11.6, 3.84, 3.82);
     else cottage(x, -11.75, 1.86, 1.45, 0.88, 0.31, true);
   }
   box(iron, 7.6, 0.318, -13.3, 13.7, 0.033, 1.24);
@@ -635,7 +614,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     if (i % 2 === 0) tree(1.6 + i * 0.62, 0.31, -10.24, 0.92 + 1.17 * rnd());
   }
   const viaduct = bayRail;
-  deck(viaduct, 84, 0.78, 0xc0c4b7, true);
+  deck(viaduct, 84, 0.78, 0x7a8d9e, true);
   for (let i = 1; i < 17; i++) {
     let p = viaduct.getPointAt(i / 17);
     pole(0xb3afa1, p.x, (p.y - 0.62) * 0.5, p.z, 0.125, p.y + 0.47);
@@ -643,11 +622,11 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
   }
   box(0x657d7b, 5.1, 1.28, -9.79, 4.23, 0.24, 0.73);
   for (let k = 0; k < 5; k++) pole(ink, 3.15 + k * 0.96, 1.81, -9.8, 0.043, 1.01);
-  box(0x27756d, 5.1, 2.31, -9.8, 4.36, 0.109, 1.02);
+  box(0x0c4b67, 5.1, 2.31, -9.8, 4.36, 0.109, 1.02);
   // Cargo quay, ribbed containers, customs sheds and a working gantry.
   island(21, -0.4, 7.4, 6.9);
-  box(0x827f75, 21, -0.094, 0.24, 12.16, 0.73, 10.77);
-  box(0xb6b19e, 21, 0.262, 0.24, 12.32, 0.083, 10.91);
+  box(0x526785, 21, -0.094, 0.24, 12.16, 0.73, 10.77);
+  box(0x7394aa, 21, 0.262, 0.24, 12.32, 0.083, 10.91);
   function container(k, x, y, z, c, ribs = 7) {
     k.box(c, x, y + 0.31, z, 1.51, 0.62, 0.72);
     for (let j = 0; j < ribs; j++)
@@ -673,7 +652,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     const x = 17.6 + 3.26 * i;
     box(cream, x, 1, 3.74, 3.01, 1.41, 2.14);
     for (let s of [-1, 1])
-      box(i ? 0x265364 : 0xc65b34, x, 1.9, 3.74 + s * 0.54, 3.21, 0.12, 1.23, 0, s * 0.33);
+      box(i ? 0x265364 : 0x194c7c, x, 1.9, 3.74 + s * 0.54, 3.21, 0.12, 1.23, 0, s * 0.33);
     for (let s = -1; s < 2; s++) box(iron, x + 0.89 * s, 0.84, 4.82, 0.75, 1.03, 0.04);
     shadeAt(x, 0.31, 3.7, 4.3, 3.28);
   }
@@ -699,7 +678,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
   box(glass, 23.58, 3.86, 4.66, 0.629, 0.43, 0.825);
   for (let i = 0; i < 4; i++) tree(26.22, 0.313, -2 + i * 0.86, 1.4);
   // Bridges use the same centerline as the drivable road.
-  deck(road, 156, 1.26, 0x505860);
+  deck(road, 156, 1.26, 0x25354d);
   for (const side of [-1, 1]) {
     // Leave the center of both spans open for the banca.
     for (const j of [0, 1, 4, 5]) {
@@ -757,6 +736,9 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
       k.box(glass, 0, 0.419, -0.112, 0.417, 0.24, 0.93);
       k.box(cream, 0, 0.56, -0.112, 0.493, 0.066, 0.99);
       k.box(iron, 0, 0.257, 0.633, 0.23, 0.134, 0.044);
+      k.box(ink, 0, 0.26, -0.625, 0.461, 0.104, 0.027);
+      k.box(0x68ffff, 0, 0.48, -0.585, 0.355, 0.028, 0.02);
+      for (let i = 0; i < 3; i++) k.box(iron, 0, 0.598, -0.2 + i * 0.132, 0.356, 0.018, 0.05);
       k.box(white, 0, 0.157, 0.655, 0.514, 0.061, 0.06);
       for (const a of [-1, 1]) {
         k.box(0xffe8aa, a * 0.181, 0.275, 0.63, 0.079, 0.061, 0.041);
@@ -767,23 +749,25 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
         }
         for (let i = 0; i < 5; i++)
           k.box(color, a * 0.209, 0.423, 0.311 - i * 0.216, 0.033, 0.244, 0.031);
-        k.box(0xf9b92c, a * 0.234, 0.246, -0.061, 0.021, 0.063, 1.07);
+        k.box(0x67ffff, a * 0.234, 0.246, -0.061, 0.021, 0.063, 1.07);
       }
       if (truck) k.box(0xf0dfb6, 0, 0.489, -0.246, 0.526, 0.536, 0.855);
       k.shadeAt(0, 0.009, 0, 0.84, 1.6);
     });
-  const jeep = car(0xe44522),
+  const jeep = car(0x37cedb),
     shuttle = car(blue),
     delivery = car(red, true),
     bus = car(0x218a74);
   const tram = Array.from({ length: 3 }, () =>
     object((k) => {
-      k.box(red, 0, 0.34, 0, 0.622, 0.564, 1.46);
+      k.box(white, 0, 0.34, 0, 0.622, 0.564, 1.46);
       k.box(cream, 0, 0.59, 0, 0.63, 0.13, 1.47);
       k.box(glass, 0, 0.42, 0, 0.632, 0.225, 1.475);
-      k.box(0xb7c1be, 0, 0.69, 0, 0.48, 0.093, 1.22);
+      k.box(0x156077, 0, 0.69, 0, 0.48, 0.093, 1.22);
       for (let j = -2; j <= 2; j++) k.box(cream, 0, 0.43, j * 0.289, 0.654, 0.247, 0.048);
       k.box(ink, 0, 0.092, 0, 0.485, 0.092, 1.4);
+      k.box(0x46faff, 0, 0.245, 0, 0.641, 0.059, 1.47);
+      for (let i = 0; i < 4; i++) k.box(iron, 0, 0.748, -0.36 + i * 0.15, 0.35, 0.02, 0.048);
     }),
   );
   const ship = object((k) => {
@@ -807,8 +791,9 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     k.blob(0xe97832, 0, 0.113, 0, 0.43, 0.239, 1.58);
     k.blob(cream, 0, 0.247, 0, 0.398, 0.162, 1.419);
     k.box(0x875133, 0, 0.366, 0.077, 0.604, 0.096, 1.95);
-    k.blob(0xd28e5a, 0, 0.72, -0.27, 0.11, 0.135, 0.12);
-    k.blob(ink, 0, 0.793, -0.27, 0.124, 0.071, 0.125);
+    k.box(white, 0, 0.742, -0.27, 0.292, 0.21, 0.22);
+    k.box(ink, 0, 0.733, -0.155, 0.258, 0.131, 0.034);
+    for (const side of [-1, 1]) k.box(0x43fffc, 0.051 * side, 0.737, -0.134, 0.036, 0.083, 0.027);
     k.pole(0x175f5f, 0, 0.521, -0.27, 0.113, 0.261);
     k.box(blue, 0, 0.98, -0.04, 0.88, 0.071, 1.41);
     for (const a of [-1, 1]) {
@@ -925,6 +910,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     child.updateMatrix();
     child.matrixAutoUpdate = false;
   });
+  const future = createFuture(root, road, bayRail, low);
   let previousLight = -1;
   const point = V(),
     tangent = V();
@@ -934,9 +920,10 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     node.position.set(p.x + v.z * offset, p.y + 0.017, p.z - v.x * offset);
     node.rotation.set(-Math.asin(v.y * dir), atan2(v.x * dir, v.z * dir), 0, "YXZ");
   }
-  function update(t, dt, level, state, walker, puppy, reduce) {
+  function update(t, dt, level, state, walker, puppy, reduce, camera) {
+    future.update(t, dt, level, camera, state.mode, reduce);
     if (level !== previousLight) {
-      light.color.set(level === 3 ? 0xffce74 : level === 2 ? 0xffce8c : 0x7192a1);
+      light.color.set(level === 3 ? 0x9effff : level === 2 ? 0xffce8c : 0x7192a1);
       previousLight = level;
     }
     const { mode, progress, heading, elapsed } = state;
@@ -952,6 +939,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
       "lookout",
     ].includes(mode);
     skyLayer.rotation.y = t * 0.0031;
+    starlight.visible = level === 3;
     toy.visible = mode === "islet" && state.stage === 1;
     toy.position.y = 0.53 + 0.15 * sin(t * 2.3);
     const sail = mode === "banca" ? progress : (0.62 + t * 0.012) % 1;
@@ -1092,5 +1080,5 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     if (mode === "shuttle") return shuttle;
     if (mode === "rail") return tram[1];
   }
-  return { root, update };
+  return { root, update, pointer: future.pointer };
 }

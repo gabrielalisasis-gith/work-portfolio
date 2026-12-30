@@ -487,13 +487,14 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
  float shallow=1.-smoothstep(.1,3.7,dist+.54*chop);
  float foam=1.-smoothstep(.0,.12,abs(dist-.15-.12*sin(2.*t+sea.y*4.+m)-.22*chop));
  float foam2=1.-smoothstep(0.,.065,abs(dist-.65-.21*sin(1.7*t+sea.x*2.)-.35*chop));
- vec3 c=mix(vec3(.018,.36,.49),vec3(.075,.75,.768),clamp(.39+.48*swell+.088*sin(.56*sea.x+.48*sea.y+chop*3.),0.,1.));
- c=mix(c,vec3(.006,.23,.34),smoothstep(1.,14.,dist)*.63);
- c=mix(c,vec3(.37,.94,.81),shallow*.87);
+ vec3 c=mix(vec3(.018,.238,.425),vec3(.034,.58,.706),clamp(.39+.48*swell+.088*sin(.56*sea.x+.48*sea.y+chop*3.),0.,1.));
+ c=mix(c,vec3(.014,.104,.301),smoothstep(1.,14.,dist)*.63);
+ c=mix(c,vec3(.12,.886,.875),shallow*.75);
  c+=.034*(l-.50)+.019*sin(2.5*q.y+t+chop*5.);
  c=c*hue;float f=light*.39+foam*(.52+.44*l)+foam2*shallow*.35*l;
  c=mix(c,mix(vec3(.95,1.,.981),vec3(.24,.84,1.),evening),min(f,1.)*(1.-.48*evening));
  vec4 ref=texture2D(reflection,vec2(uv.x,1.-uv.y)+vec2((m-.5)*.012,(l-.5)*.029));
+ c+=vec3(.002,.47,.58)*evening*shallow*(.23+.18*swell+.21*foam);
  c=mix(c,pow(max(ref.rgb,vec3(0.)),vec3(.455)),min(ref.a*.53, .70)*reflectionOn*(.72+.46*m));
  float shine=1.-smoothstep(.01,.21,abs(uv.x-.34+(chop-.5)*.14));
  c+=vec3(1.,.62,.22)*shine*pow(l,4.)*dusk*.74;
@@ -899,11 +900,11 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
       ),
         xe.position.multiplyScalar(4),
         xe.color.setHex([16765603, 16773848, 16750937, 10733055][re]),
-        (xe.intensity = [2.2, 2.13, 2.69, 0.93][re]),
+        (xe.intensity = [2.2, 2.13, 2.69, 1.29][re]),
         ne.color.setHex([16775150, 16775149, 16766154, 9219321][re]),
-        (ne.intensity = [1.83, 1.84, 1.47, 0.69][re]),
+        (ne.intensity = [1.83, 1.84, 1.47, 0.96][re]),
         ne.groundColor.setHex(q ? 4673424 : 12767720),
-        (Pe.intensity = q ? 0.58 : 0.63),
+        (Pe.intensity = q ? 0.79 : 0.63),
         Pe.color.setHex(q ? 10934527 : 16774367),
         (g.visible = q || oe),
         y.color.setHex(q ? 16768640 : 16766110),
@@ -914,7 +915,7 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
             [1.22, 1.01, 0.95],
             [1, 1, 1],
             [1.45, 0.828, 0.77],
-            [0.42, 0.315, 0.51],
+            [0.32, 0.325, 0.62],
           ][re],
         ),
         (H = !0));
@@ -933,44 +934,126 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
   };
 }
 var Lr = 1518647,
-  zd = 13072710,
   Gd = 2135214,
   ds = 14760231,
   Eh = 1149028,
   Yi = 16773851,
   Fo = 16432190;
-function zl(i, e, t = !1) {
-  let n = group(i);
-  (ellipsoid(n, zd, 0, 0.393, 0, 0.088, 0.094, 0.082),
-    ellipsoid(n, t ? ds : Lr, 0, 0.439, -0.009, 0.094, 0.064, 0.09),
-    t && box(n, ds, 0, 0.443, 0.082, 0.13, 0.026, 0.094),
-    cylinder(n, e, 0, 0.244, 0, 0.075, 0.167, 0.092, 8));
-  let s = [];
-  for (let r of [-1, 1]) {
-    let o = group(n, r * 0.038, 0.177);
-    (cylinder(o, Lr, 0, -0.077, 0, 0.03, 0.153),
-      box(o, Yi, 0, -0.155, 0.01, 0.062, 0.041, 0.094),
-      combineStaticGeometry(o));
-    let a = group(n, r * 0.096, 0.302);
-    (cylinder(a, e, 0, -0.058, 0, 0.029, 0.13),
-      ellipsoid(a, zd, 0, -0.128, 0, 0.036),
-      combineStaticGeometry(a),
-      s.push(a, o));
-  }
-  return (
-    combineStaticGeometry(n),
-    (n.walk = (r, o = 1) =>
-      s.forEach((a, l) => {
-        a.rotation.x = sin(r * 11) * o * (l === 0 || l === 3 ? 0.66 : -0.66);
-      })),
-    n
+// Ceramic housings and exposed servos. The luminous inserts share the same
+// vertex batch as their housing, including on the instanced street robots.
+const shell = 0xf0f8ff,
+  joint = 0x142037,
+  visor = 0x031128,
+  signal = 0x43fffc;
+const robotFinish = new MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.31,
+  metalness: 0.17,
+});
+robotFinish.onBeforeCompile = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    "#include <emissivemap_fragment>",
+    `#include <emissivemap_fragment>
+    if (vColor.g > 0.98 && vColor.r < 0.1) totalEmissiveRadiance += vColor.rgb * 1.4;`,
   );
+};
+function sealRobot(node) {
+  combineStaticGeometry(node);
+  for (const part of node.children)
+    if (part.isMesh && part.material === jx) part.material = robotFinish;
+  return node;
+}
+function streetBot(parent, stripe, antenna = false) {
+  const body = group(parent);
+  box(body, joint, 0, 0.24, 0, 0.123, 0.187, 0.098);
+  box(body, stripe, 0, 0.257, 0, 0.164, 0.121, 0.133);
+  box(body, signal, 0, 0.268, 0.068, 0.079, 0.026, 0.012);
+  box(body, shell, 0, 0.425, 0, 0.26, 0.185, 0.185, 0.052);
+  box(body, visor, 0, 0.424, 0.085, 0.229, 0.122, 0.04, 0.019);
+  box(body, joint, 0, 0.434, -0.093, 0.171, 0.05, 0.013);
+  box(body, signal, 0, 0.434, -0.102, 0.124, 0.019, 0.012);
+  if (antenna) {
+    box(body, joint, 0.073, 0.549, 0, 0.013, 0.074, 0.013);
+    box(body, signal, 0.073, 0.588, 0, 0.034, 0.033, 0.034);
+  }
+  const limbs = [];
+  for (const side of [-1, 1]) {
+    box(body, signal, side * 0.052, 0.43, 0.108, 0.029, 0.059, 0.014);
+    box(body, stripe, side * 0.131, 0.425, 0, 0.035, 0.093, 0.074);
+    const leg = group(body, side * 0.043, 0.177);
+    box(leg, joint, 0, -0.072, 0, 0.048, 0.146, 0.049);
+    box(leg, shell, 0, -0.105, 0, 0.064, 0.069, 0.072);
+    box(leg, joint, 0, -0.158, 0.01, 0.078, 0.04, 0.104);
+    const arm = group(body, side * 0.102, 0.296);
+    box(arm, joint, 0, -0.065, 0, 0.039, 0.151, 0.046);
+    box(arm, shell, 0, -0.043, 0, 0.054, 0.095, 0.071);
+    box(arm, stripe, 0, -0.107, 0, 0.055, 0.03, 0.071);
+    limbs.push(sealRobot(arm), sealRobot(leg));
+  }
+  body.walk = (time, stride = 1) => {
+    const swing = sin(time * 11) * stride * 0.66;
+    limbs.forEach((limb, i) => {
+      limb.rotation.x = i === 0 || i === 3 ? swing : -swing;
+    });
+  };
+  return sealRobot(body);
+}
+
+// A separate articulated guide keeps the human on the landing page intact.
+function guideBot() {
+  const base = group(),
+    torso = group(base, 0, 1.44),
+    head = group(torso, 0, 1.91);
+  const legs = [],
+    arms = [],
+    trim = 0xff7532;
+  cylinder(torso, joint, 0, 0.59, 0, 0.397, 1.57, 0.35, 16);
+  box(torso, shell, 0, 0.66, 0, 1.19, 1.03, 0.88, 0.29);
+  box(torso, visor, 0, 0.76, 0.432, 0.63, 0.35, 0.107, 0.052);
+  box(torso, signal, 0, 0.76, 0.491, 0.38, 0.089, 0.02, 0.009);
+  box(torso, joint, 0, 0.68, -0.481, 0.78, 0.83, 0.25, 0.085);
+  for (let i = 0; i < 3; i++) box(torso, signal, 0, 0.84 - i * 0.173, -0.61, 0.448, 0.077, 0.02);
+  box(head, shell, 0, 0, 0, 2.08, 1.43, 1.47, 0.493);
+  box(head, joint, 0, -0.026, 0.493, 1.985, 1.208, 0.73, 0.36);
+  box(head, visor, 0, -0.026, 0.628, 1.849, 1.06, 0.52, 0.253);
+  box(head, joint, 0, 0, -0.623, 1.68, 0.48, 0.265, 0.119);
+  box(head, signal, 0, 0, -0.763, 1.15, 0.114, 0.027, 0.012);
+  cylinder(head, joint, 0.62, 0.802, -0.13, 0.04, 0.475);
+  ellipsoid(head, signal, 0.62, 1.078, -0.13, 0.103);
+  for (const side of [-1, 1]) {
+    box(head, signal, side * 0.407, 0.01, 0.89, 0.172, 0.461, 0.106, 0.052);
+    box(head, trim, side * 0.608, -0.238, 0.864, 0.167, 0.053, 0.028);
+    for (const [offset, radius, depth, col] of [
+      [1.013, 0.392, 0.166, joint],
+      [1.101, 0.311, 0.13, trim],
+      [1.177, 0.193, 0.057, signal],
+    ])
+      cylinder(head, col, side * offset, -0.033, 0, radius, depth, radius, 18).rotation.z = Math.PI / 2;
+    const hip = group(base, side * 0.302, 1.32);
+    cylinder(hip, joint, 0, -0.51, 0, 0.154, 1.17);
+    box(hip, shell, 0, -0.263, 0, 0.418, 0.446, 0.496, 0.129);
+    box(hip, shell, 0, -0.877, 0, 0.497, 0.46, 0.559, 0.143);
+    box(hip, joint, 0, -1.178, 0.082, 0.547, 0.28, 0.799, 0.11);
+    box(hip, trim, 0, -1.125, 0.303, 0.565, 0.124, 0.372, 0.061);
+    legs.push(sealRobot(hip));
+    const shoulder = group(torso, side * 0.73, 0.968);
+    const elbow = group(shoulder, 0, -0.55);
+    cylinder(shoulder, joint, 0, -0.256, 0, 0.128, 0.728);
+    box(shoulder, trim, 0, -0.079, 0, 0.386, 0.474, 0.532, 0.176);
+    ellipsoid(elbow, joint, 0, 0, 0, 0.177);
+    box(elbow, shell, 0, -0.289, 0, 0.387, 0.459, 0.467, 0.106);
+    cylinder(elbow, joint, 0, -0.546, 0, 0.156, 0.185);
+    for (const finger of [-1, 1])
+      box(elbow, joint, finger * 0.128, -0.72, 0.048, 0.101, 0.228, 0.255, 0.041);
+    arms.push([sealRobot(shoulder), sealRobot(elbow)]);
+  }
+  return { base, torso: sealRobot(torso), head: sealRobot(head), legs, arms };
 }
 function createActors(i, e, t, n, s) {
   let r = group(i);
   const actors = animatedSets(r);
   function resident(base, color, cap = false) {
-    const person = zl(base, color, cap);
+    const person = streetBot(base, color, cap);
     for (const node of person.children) {
       if (node.isMesh) actors.take(node, "body" + color + "-" + cap);
       else
@@ -1017,7 +1100,7 @@ function createActors(i, e, t, n, s) {
       for (let v of [-1, 1])
         ellipsoid(
           y,
-          v < 0 ? Fo : 15448198,
+          v < 0 ? signal : shell,
           0.331 * v,
           0.397,
           0.237 * g,
@@ -1101,7 +1184,7 @@ function createActors(i, e, t, n, s) {
     for (let g of [-0.184, 0.184])
       cylinder(w, Lr, g, 0.084, 0, 0.087, 0.067).rotation.x = 1.571;
     box(w, Lr, -0.016, 0.219, 0, 0.22, 0.05, 0.15);
-    let y = zl(w, E ? Gd : ds, !0);
+    let y = streetBot(w, E ? Gd : ds, !0);
     if (((y.rotation.y = 1.571), (y.position.y = 0.101), E))
       (box(w, 14588227, -0.21, 0.312, 0, 0.23, 0.204, 0.241),
         box(w, Yi, -0.21, 0.411, 0, 0.055, 0.018, 0.254));
@@ -1276,10 +1359,10 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
     a = [],
     l = [],
     c = [],
-    h = [fs, 1524024, Bo, Hl, 3702640, 1667948][i],
-    u = new DirectionalLight(16773082, 2.56);
+    h = [0x15567b, 0x146c73, 0xd1592b, 0x135299, 0x273956, 0x12677c][i],
+    u = new DirectionalLight(0xe7f8ff, 2.63);
   u.position.set(-3, 8, 5);
-  let d = new DirectionalLight(16769719, 1.58);
+  let d = new DirectionalLight(0x89ecff, 1.84);
   (d.position.set(4, 4, -4),
     s.add(u, d, new HemisphereLight(16775918, 14989454, 1.63)));
   let f = (w, y) => (a.push({ m: w, key: y }), w),
@@ -1374,11 +1457,11 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
   }
   if (i !== 5) {
     (box(o, h, 0, -0.29, 0, 7.9, 0.49, 5.69, 0.125),
-      box(o, Bn, 0, -0.083, 0, 7.98, 0.09, 5.73, 0.042));
+      box(o, joint, 0, -0.083, 0, 7.98, 0.09, 5.73, 0.042));
     for (let g = 0; g < 18; g++) {
       box(
         o,
-        [15380338, 15973500, 15115877, 15183474][g % 4],
+        [0x7292af,0x6488a4,0x5b7e98,0x60819a][g % 4],
         0,
         0,
         (g - 8.5) * 0.311,
@@ -1390,7 +1473,7 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
       for (let v = 0; v < 4; v++)
         box(
           o,
-          13075277,
+          0x547895,
           random() * 7 - 3.5,
           0.051,
           (g - 8.5) * 0.311 + random() * 0.16 - 0.08,
@@ -1399,15 +1482,20 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
           0.011,
         );
     }
-    (box(o, 16772559, 0, 1.945, -2.69, 7.9, 3.95, 0.173, 0.06),
-      box(o, 14805966, -3.865, 1.946, -0.68, 0.164, 3.95, 4.09, 0.047),
+    const railLight = unlit(0x77fffc);
+    box(o,railLight,0,3.808,-2.58,7.74,.055,.084);
+    box(o,railLight,0,-.125,2.86,7.79,.051,.042);
+    box(o,railLight,3.933,1.943,-2.59,.049,3.79,.053);
+    box(o,railLight,-3.716,1.99,1.381,.052,3.874,.07);
+    (box(o, 0x7096ac, 0, 1.945, -2.69, 7.9, 3.95, 0.173, 0.06),
+      box(o, 0x537088, -3.865, 1.946, -0.68, 0.164, 3.95, 4.09, 0.047),
       box(o, h, -3.85, 3.96, -0.64, 0.227, 0.18, 4.24, 0.04),
       box(o, h, 0, 3.96, -2.68, 7.94, 0.18, 0.24, 0.048),
       box(o, h, -3.84, 1.92, 1.37, 0.233, 4, 0.21, 0.04));
     for (let g = 0; g < 40; g++)
       box(
         o,
-        g % 2 ? h : fs,
+        g % 2 ? h : joint,
         (g - 19.5) * 0.195,
         0.578,
         -2.546,
@@ -1415,7 +1503,7 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
         1.08,
         0.081,
       );
-    box(o, qs, 0, 1.12, -2.51, 7.83, 0.104, 0.15);
+    box(o, railLight, 0, 1.12, -2.51, 7.83, 0.104, 0.15);
     let w = paintSurface(o, -3.766, 2.33, -0.731, 3.3, 2.49, (g, v, F) => {
       let D = g.createLinearGradient(0, 0, 0, F);
       (D.addColorStop(0, "#68cbea"),
@@ -1438,23 +1526,23 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
     });
     w.rotation.y = Math.PI / 2;
     for (let g = 0; g <= 3; g++)
-      box(o, Gl, -3.724, 2.33, -2.355 + g * 1.084, 0.056, 2.5, 0.075);
+      box(o, joint, -3.724, 2.33, -2.355 + g * 1.084, 0.056, 2.5, 0.075);
     for (let g = 0; g <= 2; g++)
-      box(o, Gl, -3.724, 1.12 + g * 1.2, -0.734, 0.07, 0.08, 3.35);
+      box(o, joint, -3.724, 1.12 + g * 1.2, -0.734, 0.07, 0.08, 3.35);
     box(o, qs, -3.639, 1.056, -0.731, 0.347, 0.106, 3.45);
     for (let g = 0; g < 4; g++)
-      box(o, Ah, -3.63, 3.51 - g * 0.114, -0.731, 0.249, 0.072, 3.33, 0.013);
+      box(o, joint, -3.63, 3.51 - g * 0.114, -0.731, 0.249, 0.072, 3.33, 0.013);
     for (let g of [-2.61, 2.71])
       (rod(o, hn, [g, 4.13, -2.34], [g, 3.68, -2.34], 0.022),
         cylinder(o, h, g, 3.64, -2.34, 0.34, 0.291, 0.08),
         cylinder(o, unlit(16772001), g, 3.477, -2.34, 0.285, 0.054));
     let y = paintSurface(o, 0.38, 0.061, 1.33, 4.87, 2.28, (g, v, F) => {
-      ((g.fillStyle = ["#356564", "#457a60", "#ce5e35", "#28627a", "#bf5238"][
+      ((g.fillStyle = ["#183b52", "#125565", "#ac4a2c", "#1a4464", "#24405a"][
         i
       ]),
         g.fillRect(0, 0, v, F),
         (g.lineWidth = 3),
-        (g.strokeStyle = "#ffe9b5"),
+        (g.strokeStyle = "#7cf5ff"),
         g.strokeRect(14, 14, v - 28, F - 28),
         g.strokeRect(20, 20, v - 40, F - 40));
       for (let D = 0; D < 12; D++)
@@ -2345,15 +2433,15 @@ function createDistrict(i) {
     f = () => ((d = (1664525 * d + 1013904223) >>> 0), d / 4294967296),
     x = Math.PI,
     M = x * 2,
-    m = 16775399,
-    p = 16772554,
-    S = 16207928,
-    _ = 12698552,
-    b = 6846844,
-    C = 1847874,
-    P = 4363450,
-    E = 45453,
-    w = 2246502,
+    m = 0xe9f9ff,
+    p = 0xc1dceb,
+    S = 0xff642b,
+    _ = 0x7c9db2,
+    b = 0x25354d,
+    C = 0x0b2032,
+    P = 0x126087,
+    E = 0x23c9ce,
+    w = 0x1d5b83,
     y = 9229145,
     g = 16759330,
     v = new Group();
@@ -2435,7 +2523,7 @@ function createDistrict(i) {
     );
     wn.castShadow = !1;
   }
-  N(0, 0.145, 0, 16.62, 0.145, 7.86, 15130831, 0.07);
+  N(0, 0.145, 0, 16.62, 0.145, 7.86, 0x8aa5bf, 0.07);
   function oe(I, Z, ie = 1, we = 0, Se = 0.2) {
     let Je = ie * (0.75 + f() * 0.35);
     se(I, Se + Je * 0.36, Z, Je * 0.068, Je * 0.72, 8539441, 7);
@@ -2471,7 +2559,7 @@ function createDistrict(i) {
           7.24,
           0.09,
           2.96,
-          I < 0 && Z > 0 ? 11983220 : 13424069,
+          I < 0 && Z > 0 ? 0x7095a1 : 0x9ab7c6,
           0.043,
         ),
         xe(I - 3.51, Math.sign(Z) * 0.63),
@@ -2512,10 +2600,10 @@ function createDistrict(i) {
     (se(I + 0.095, tt + 0.67, Z - 0.14, 0.029, 0.71, C),
       re(I + 0.095, tt + 1.03, Z - 0.14, 0.058, S));
   }
-  (Pe(-6.17, -2.42, 1.8, 1.67, 7, 3040645, m),
-    Pe(-3.66, -2.31, 1.52, 1.78, 5, 7980748, w),
+  (Pe(-6.17, -2.42, 1.8, 1.67, 7, 0x144774, m),
+    Pe(-3.66, -2.31, 1.52, 1.78, 5, 0x77c0dc, w),
     N(-4.88, 0.65, -1.33, 3.57, 0.45, 0.57, C, 0.045),
-    N(-4.88, 0.934, -1.33, 3.77, 0.133, 0.67, 2542741, 0.042),
+    N(-4.88, 0.934, -1.33, 3.77, 0.133, 0.67, 0x63ede3, 0.042),
     q("C R M   O P S", -4.88, 0.675, -1.035, 2.18, 0.35, "#112d39", "#8affc5"));
   for (let I = 0; I < 4; I++) oe(-7.56, -3.08 + I * 0.64, 0.61, 1, 0.33);
   let Ce = 4.83,
@@ -2607,12 +2695,12 @@ function createDistrict(i) {
     (N(I, Se + 0.71, Z, ie * 0.82, 0.55, 0.21, Je, 0.05),
       q(tt, I, Se + 0.717, Z + 0.112, ie * 0.74, 0.433, "#ffeac1", "#1d2732"));
   }
-  (ue(-5.98, 1.97, 2.7, 1.72, 1.18, S, 16760150, "POST"),
-    ue(-3.14, 2.09, 1.37, 1.51, 1.9, E, 10216394, "MAIL"),
+  (ue(-5.98, 1.97, 2.7, 1.72, 1.18, S, 0x416489, "POST"),
+    ue(-3.14, 2.09, 1.37, 1.51, 1.9, E, 0x468498, "MAIL"),
     N(-6.75, 0.527, 3.38, 1.27, 0.33, 0.28, S, 0.06));
   for (let I = 0; I < 3; I++)
     N(-7.16 + I * 0.37, 0.56, 3.526, 0.2, 0.055, 0.02, C);
-  ue(4.06, 2.16, 2.85, 2.02, 1.24, P, 16768426, "STUDIO");
+  ue(4.06, 2.16, 2.85, 2.02, 1.24, P, 0x7198b6, "STUDIO");
   let me = new TextureLoader().load(o[4]);
   ((me.colorSpace = SRGBColorSpace),
     (me.anisotropy = 4),
@@ -2634,11 +2722,11 @@ function createDistrict(i) {
   for (const side of [-1, 1]) {
     for (const row of [-1, 1]) {
       const lawn = side * 1.55;
-      N(lawn, 0.364, row * 2.21, 1.06, 0.042, 2.58, 0x94bf78, 0.018);
+      N(lawn, 0.364, row * 2.21, 1.06, 0.042, 2.58, 0x398571, 0.018);
       for (const pz of [1.25, 1.56, 1.87, 2.18, 2.49, 2.8, 3.11])
-        N(side * 1.02, 0.383, row * pz, 0.323, 0.026, 0.275, 0xf3dfbd, 0.012);
+        N(side * 1.02, 0.383, row * pz, 0.323, 0.026, 0.275, 0xd3dfed, 0.012);
       for (const pz of [1.38, 2.99]) {
-        N(side * 1.69, 0.405, row * pz, 0.58, 0.094, 0.57, 0xf4dfbf, 0.041);
+        N(side * 1.69, 0.405, row * pz, 0.58, 0.094, 0.57, 0xe7f0f5, 0.041);
         N(side * 1.69, 0.453, row * pz, 0.49, 0.019, 0.48, 0x739853);
         oe(side * 1.69, row * pz, pz === 1.38 ? 0.78 : 0.99, 0, 0.46);
       }
@@ -2650,10 +2738,10 @@ function createDistrict(i) {
           0.067,
           0.045,
           0.745,
-          0xbe724d,
+          0x4c6f83,
           0.009,
         );
-      N(side * 1.86, 0.638, row * 2.17, 0.046, 0.214, 0.745, 0xa65936, 0.014);
+      N(side * 1.86, 0.638, row * 2.17, 0.046, 0.214, 0.745, 0x2f455b, 0.014);
       for (const end of [-1, 1])
         N(side * 1.74, 0.443, row * 2.17 + end * 0.265, 0.24, 0.143, 0.047, C);
       for (let j = 0; j < 3; j++)
@@ -2726,7 +2814,7 @@ function createDistrict(i) {
   }
   for (let I = 0; I < 292; I++) {
     let [Z, ie, we] = T((R * I) / 292);
-    N(Z, 0.247, ie, (R / 292) * 0.55, 0.066, 0.53, 10056271, 0, -we);
+    N(Z, 0.247, ie, (R / 292) * 0.55, 0.066, 0.53, 0x1d4160, 0, -we);
     for (let Se of [-1, 1])
       N(
         Z - Math.sin(we) * 0.18 * Se,
@@ -2735,7 +2823,7 @@ function createDistrict(i) {
         (R / 292) * 1.08,
         0.055,
         0.052,
-        4804952,
+        0x5faeba,
         0,
         -we,
       );
@@ -2824,7 +2912,8 @@ function createDistrict(i) {
     t.add(he));
   const cityFinish = new MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.84,
+    metalness: 0.12,
+    roughness: 0.4,
   });
   function We(I) {
     batchPieces(I, true, cityFinish);
@@ -3280,6 +3369,12 @@ function createDistrict(i) {
   });
   a.addEventListener("pointermove", (event) => {
     if (!yt()) return;
+    if (coast && event.pointerType === "mouse") {
+      const cursor = coast.pointer;
+      cursor.x = 2 * event.clientX / innerWidth - 1;
+      cursor.y = 1 - 2 * event.clientY / innerHeight;
+      cursor.active = true;
+    }
     if (!kn) {
       if (s && !tours.active() && event.pointerType === "mouse") j(St(event));
       return;
@@ -3374,7 +3469,10 @@ function createDistrict(i) {
   a.addEventListener("pointerup", ht);
   a.addEventListener("pointercancel", ht);
   a.addEventListener("lostpointercapture", ht);
-  a.addEventListener("pointerleave", () => j(-1));
+  a.addEventListener("pointerleave", () => {
+    if (coast) coast.pointer.active = false;
+    j(-1);
+  });
 
   // Listen on the surface only. Native scroll containers above it own their input.
   let safariScale = 0;
@@ -3467,7 +3565,7 @@ function createDistrict(i) {
   }
   function prepareCoast(low) {
     if(!s || coast)return;
-    coast=createCoastline(t,{sign,person:zl,animatedSets,low});
+    coast=createCoastline(t,{sign,person:streetBot,animatedSets,low});
     coast.root.visible=false;
   }
   let lastScene = null;
@@ -3683,7 +3781,7 @@ function createDistrict(i) {
       s && Re.tick(I, W, kt, Zi, Rn, it),
       (i.pier.walker.userData.touring = ["walk","fetch"].includes(tours.state.mode)),
       (i.pier.walker.userData.stride = tours.state.moving),
-      (subject=coast?.root.visible && coast.update(Se, we, pt, tours.state, i.pier.walker, Re.puppy, l())),
+      (subject=coast?.root.visible && coast.update(Se, we, pt, tours.state, i.pier.walker, Re.puppy, l(), u)),
       (viewCamera=tours.view(subject,I,pt)),
       (I.perspective=!!viewCamera),
       s && Re.moveActors(),
@@ -4838,15 +4936,7 @@ function createPier(i) {
   let Yn = -10,
     Mn = -10,
     $t = 0,
-    Lt = m.clone(),
-    mi = [],
-    jn = [];
-  (m.traverse((k) => mi.push(k)), Lt.traverse((k) => jn.push(k)));
-  let oi = (k) => jn[mi.indexOf(k)],
-    ps = Q.map(oi),
-    kn = Y.map((k) => k.map(oi)),
-    Cn = oi(p),
-    Si = oi(S),
+    { base: Lt, legs: ps, arms: kn, torso: Cn, head: Si } = guideBot(),
     kt = -0.13,
     Gt = 5.97,
     A = [],
@@ -4859,6 +4949,7 @@ function createPier(i) {
     Ue = 0,
     Ve = -3,
     Qe = a(Cn, -0.446, 0.628, 0.845);
+  Qe.visible = false;
   (c(Qe, 1911096, 0, 0, 0, 0.41, 0.714, 0.082, 0.045),
     c(Qe, 9692159, 0, 0, -0.043, 0.354, 0.644, 0.026, 0.018));
   let it = (k) => {
@@ -4951,7 +5042,8 @@ function createPier(i) {
       (Lt.rotation.y +=
         Math.atan2(Math.sin(W - Lt.rotation.y), Math.cos(W - Lt.rotation.y)) *
         (be ? 1 : 1 - Math.exp(-j * 14))),
-      (Cn.position.y = 1.44 + 0.02 * Math.sin($ * 2.41)),
+      (Cn.position.y = 1.44 + 0.034 * Math.sin($ * 2.41)),
+      (Si.rotation.y = He ? 0.05 * ct : 0.26 * Math.sin($ * 1.1)),
       (Si.rotation.x = -0.19),
       (Si.rotation.z = 0.036 * Math.sin($ * 2.2)));
     let yt = Ee && !nt && !He;

@@ -15,7 +15,7 @@ const places = {
   islet: ["Secret cove", 15.9, 12.65, 8, "Zed’s missing toy is tucked behind the rocks."],
   lookout: ["Lighthouse deck", 9.28, 5.25, 10, "Look out over the port and volcanic ridge."],
   drive: ["Drive a jeepney", 0, 0, 10, "Follow the coastal road across both bridges."],
-  walk: ["Walk with Zed", 0, 0, 8, "Take Mini Gab and Zed along the seafront."],
+  walk: ["Walk with Zed", 0, 0, 8, "Walk the seafront with Zed and Mini Gab, your guide bot."],
   banca: ["Pilot a banca", 0, 8, 12, "Circle the district and sail beneath the bridges."],
   delivery: ["Kitted delivery", 17, 3, 10, "Follow a sample three-pack from the shop to the port."],
   shuttle: ["Supreme Club Tours", -22, 2, 11, "Follow the shuttle on a simulated pickup run."],
@@ -634,16 +634,23 @@ export function journeys({
       destination.x += Math.sin(yaw) * dist;
       destination.z += Math.cos(yaw) * dist;
       const crossing = limit((5.8 - Math.abs(Math.abs(subject.position.x) - 11)) / 3, 0, 1);
-      const slope = m === "rail" ? 0.67 : m === "banca" ? 0.41 : 0.48 + 0.4 * crossing;
+      const slope =
+        m === "rail"
+          ? 0.67
+          : m === "banca"
+            ? 0.41
+            : m === "walk"
+              ? 0.24 + 0.64 * crossing
+              : 0.39 + 0.49 * crossing;
       destination.y += 1.18 + dist * (slope + pitch);
       look.copy(subject.position);
-      look.y += frame.phone ? -0.44 : m === "walk" ? 0.34 : 0.27;
+      look.y += m === "walk" ? (frame.phone ? -0.07 : 0.47) : frame.phone ? -0.44 : 0.27;
       look.x -= Math.sin(yaw) * 0.7;
       look.z -= Math.cos(yaw) * 0.7;
     } else {
       const [, x, z] = places[m];
       const yaw = { ridge: 3.53, lookout: 0.58, roof: 3.02 }[m] + angle;
-      destination.set(x, m === "ridge" ? 6.7 : m === "roof" ? 9.7 : 4.2, z);
+      destination.set(x, m === "ridge" ? 6.7 : m === "roof" ? 9.28 : 4.2, z);
       look.set(x - 10 * Math.sin(yaw), destination.y - 3.95 - pitch * 10, z - 10 * Math.cos(yaw));
     }
     eye.lerp(destination, ease);
