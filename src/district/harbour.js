@@ -290,7 +290,6 @@ function createZed(i) {
     e
   );
 }
-var lightNames = ["Morning", "Afternoon", "Sunset", "Night"];
 function localLight() {
   let i = (new Date().getUTCHours() + 8) % 24;
   return i < 5 || i >= 19 ? 3 : i < 11 ? 0 : i < 17 ? 1 : 2;
@@ -2860,7 +2859,6 @@ function createDistrict(i) {
     X = 0,
     ye = 0,
     Ee = 0,
-    Ue = -1,
     Ve = null,
     Qe = 1,
     it = 0,
@@ -2870,30 +2868,21 @@ function createDistrict(i) {
       ge + 2 * De + Ge + ge * 0.5 + 4.08,
       ge + 2 * De + Ge + ge * 0.5 - 4.08,
     ];
-  function dt(I) {
-    let Z = I === void 0 ? Ue : I;
-    Ue = Z;
-    let ie = Z < 0 ? localLight() : Z;
-    return (
-      (document.body.dataset.light = ie),
-      (e("#lighting").innerHTML =
-        '<span aria-hidden="true"></span>' +
-        (Z < 0 ? "Local \xB7 " : "") +
-        lightNames[ie]),
-      (e("#lighting").title =
-        "Change the light. Morning, afternoon, sunset, night or local time."),
-      (jn = !0),
-      (Mn = !0),
-      ie
-    );
+  let pt;
+  function syncDaylight() {
+    const light = s ? localLight() : 1;
+    if (pt === light) return;
+    pt = light;
+    document.body.dataset.light = String(light);
+    jn = Mn = true;
   }
-  let pt = dt(s ? -1 : 1);
-  ((e("#lighting").onclick = () => {
-    ((pt = dt(Ue === 3 ? -1 : Ue + 1)), Dt());
-  }),
-    setInterval(() => {
-      Ue < 0 && (pt = dt());
-    }, 3e4));
+  syncDaylight();
+  setInterval(syncDaylight, 30000);
+
+  const limitZoom = (value) => Math.min(4, Math.max(0.6, value));
+  let panX = 0, panZ = 0;
+  let viewX = 0, viewZ = 0;
+  let projection;
   function Dt() {
     if (document.body.dataset.map === "yes")
       try {
@@ -2904,7 +2893,7 @@ function createDistrict(i) {
             tilt: dn,
             zoom: un,
             site: qe,
-            light: Ue,
+            panX, panZ,
             sub: Ke.state(),
           }),
         );
@@ -2917,8 +2906,9 @@ function createDistrict(i) {
       Number.isFinite(I.angle) &&
         ((zt = Yt = I.angle),
         (dn = Yn = I.tilt),
-        (pi = un = I.zoom),
-        (pt = dt(I.light)),
+        (pi = un = Number.isFinite(I.zoom) ? limitZoom(I.zoom) : 1),
+        (viewX = panX = Number.isFinite(I.panX) ? I.panX : 0),
+        (viewZ = panZ = Number.isFinite(I.panZ) ? I.panZ : 0),
         I.site >= 0 && (He(I.site, I.sub), (Ee = 1), (X = 1)));
     } catch {}
   }
@@ -3051,14 +3041,31 @@ function createDistrict(i) {
     }),
     (Ne.onclick = () => He(qe === -2 ? -1 : -2)),
     (rt.onclick = () => He(-1)));
-  function ct(I) {
-    un = Math.min(1.86, Math.max(0.84, I));
+  // Keep the point beneath the pointer or pinch midpoint in view. Convert
+  // the screen displacement to ground coordinates before applying rotation.
+  function zoomTo(value, from, to = from) {
+    const next = limitZoom(value);
+    if (projection && from && next > 1) {
+      const { width, shift, lift, tilt, cos, sin } = projection;
+      const right = (point) => point.x / innerWidth - 0.5 + shift;
+      const down = (point) => (point.y / innerHeight - 0.5 - lift) * innerHeight / innerWidth;
+      const startZoom = from.zoom ?? un;
+      const dx = width * (right(from) / startZoom - right(to) / next);
+      const dz = width * (down(from) / startZoom - down(to) / next) / tilt;
+      panX = (from.panX ?? panX) + dx * cos + dz * sin;
+      panZ = (from.panZ ?? panZ) + dz * cos - dx * sin;
+    }
+    // Keep the island within reach and recenter on the way back out.
+    const range = clamp((next - 1) * 1.7);
+    panX = Math.max(-11 * range, Math.min(11 * range, panX));
+    panZ = Math.max(-6 * range, Math.min(6 * range, panZ));
+    un = next;
   }
-  ((e("#closer").onclick = () => ct(un + 0.22)),
-    (e("#wider").onclick = () => ct(un - 0.22)),
-    (e("#north").onclick = () => {
-      ((Yt = 0.313 + Math.round((zt - 0.313) / M) * M), (dn = 0.585), (un = 1));
-    }));
+  function recenter() {
+    Yt = 0.313 + Math.round((zt - 0.313) / M) * M;
+    dn = 0.585;
+    zoomTo(1);
+  }
   let yt = () =>
     document.body.dataset.map === "yes" &&
     !document.body.classList.contains("sailing") &&
@@ -3105,53 +3112,58 @@ function createDistrict(i) {
       ie
     );
   }
-  let Et = new Map(),
-    Qt = 0;
-  (a.addEventListener("pointerdown", (I) => {
-    if (
-      !(!yt() || !s) &&
-      ((kn = [I.clientX, I.clientY]),
-      (Cn = !1),
-      Et.set(I.pointerId, kn),
-      a.setPointerCapture(I.pointerId),
-      Et.size === 2)
-    ) {
-      Cn = !0;
-      let [Z, ie] = [...Et.values()];
-      Qt = Math.hypot(Z[0] - ie[0], Z[1] - ie[1]);
+  const Et = new Map();
+  let pinchStart = null;
+  function pinch() {
+    const [[x1, y1], [x2, y2]] = Et.values();
+    return {
+      x: (x1 + x2) / 2,
+      y: (y1 + y2) / 2,
+      distance: Math.hypot(x1 - x2, y1 - y2),
+    };
+  }
+  a.addEventListener("pointerdown", (event) => {
+    if (!yt() || (!s && qe !== -1)) return;
+    kn = [event.clientX, event.clientY];
+    Et.set(event.pointerId, kn);
+    a.setPointerCapture(event.pointerId);
+    Cn = Et.size > 1;
+    pinchStart = Et.size === 2 ? { ...pinch(), zoom: un, panX, panZ } : null;
+  });
+  a.addEventListener("pointermove", (event) => {
+    if (!yt()) return;
+    if (!kn) {
+      if (s && event.pointerType === "mouse") j(St(event));
+      return;
     }
-  }),
-    a.addEventListener("pointermove", (I) => {
-      if (!yt() || !s) return;
-      if (!kn) {
-        I.pointerType === "mouse" && j(St(I));
-        return;
+    const old = Et.get(event.pointerId);
+    if (!old) return;
+    const { clientX: x, clientY: y } = event;
+    Et.set(event.pointerId, [x, y]);
+    if (pinchStart || Et.size > 1) {
+      if (Et.size === 2 && pinchStart?.distance > 1 && qe === -1) {
+        const end = pinch();
+        zoomTo(pinchStart.zoom * end.distance / pinchStart.distance, pinchStart, end);
       }
-      let Z = Et.get(I.pointerId);
-      if (Z) {
-        if ((Et.set(I.pointerId, [I.clientX, I.clientY]), Et.size === 2)) {
-          let [ie, we] = [...Et.values()],
-            Se = Math.hypot(ie[0] - we[0], ie[1] - we[1]);
-          (Qt > 0 && qe === -1 && ct((un * Se) / Qt), (Qt = Se), (Cn = !0));
-          return;
-        }
-        (Math.hypot(I.clientX - kn[0], I.clientY - kn[1]) > 5 && (Cn = !0),
-          Cn &&
-            (qe >= 0
-              ? Ke.rotate((I.clientX - Z[0]) / innerWidth)
-              : ((Yt -= ((I.clientX - Z[0]) * 4.7) / innerWidth),
-                (dn = Math.max(
-                  0.36,
-                  Math.min(1.16, dn + ((I.clientY - Z[1]) * 1.9) / innerHeight),
-                )))));
-      }
-    }));
+      return;
+    }
+    if (Math.hypot(x - kn[0], y - kn[1]) > 5) Cn = true;
+    if (!Cn) return;
+    if (qe === -1 && (event.shiftKey || !s)) {
+      zoomTo(un, {x: old[0], y: old[1]}, {x, y});
+    } else if (qe >= 0) {
+      Ke.rotate((x - old[0]) / innerWidth);
+    } else {
+      Yt -= (x - old[0]) * 4.7 / innerWidth;
+      dn = Math.max(0.36, Math.min(1.16, dn + (y - old[1]) * 1.9 / innerHeight));
+    }
+  });
   function ht(I) {
     if ((Et.delete(I.pointerId), Et.size)) {
       Cn = !0;
       return;
     }
-    if (!yt() || !kn || Cn || I.type !== "pointerup") {
+    if (!s || !yt() || !kn || Cn || I.type !== "pointerup") {
       kn = null;
       return;
     }
@@ -3181,10 +3193,11 @@ function createDistrict(i) {
     a.addEventListener(
       "wheel",
       (I) => {
-        yt() &&
-          qe === -1 &&
-          !I.ctrlKey &&
-          (I.preventDefault(), ct(un * Math.exp(-I.deltaY * 0.0011)));
+        if (!yt() || qe !== -1) return;
+        I.preventDefault();
+        const unit = I.deltaMode === 1 ? 16 : I.deltaMode === 2 ? innerHeight : 1;
+        const speed = I.ctrlKey ? 0.01 : 0.0015;
+        zoomTo(un * Math.exp(-I.deltaY * unit * speed), { x: I.clientX, y: I.clientY });
       },
       { passive: !1 },
     ));
@@ -3286,12 +3299,19 @@ function createDistrict(i) {
     let ji = l() ? 1 : 1 - Math.exp(-we * dampRate);
     const cameraFollow = l() ? 1 : 1 - Math.exp(-we * 6.3);
     ((zt += (Yt - zt) * ji), (Yn += (dn - Yn) * ji), (pi += (un - pi) * ji));
+    // The visible span is proportional to 1 / zoom. Match its easing so the
+    // pinch or wheel target stays put throughout the move, including at 4x.
+    const panFollow = ji * un / pi;
+    viewX += (panX - viewX) * panFollow;
+    viewZ += (panZ - viewZ) * panFollow;
     let gi = Ys && qe === 5,
       Zi = qe === -2,
       On = qe >= 0 && !gi ? ot[qe] : null;
     const zoomTarget = Zi ? 0.79 : On ? 1 : 0;
     X += (zoomTarget - X) * cameraFollow;
     if (Math.abs(zoomTarget - X) < 0.0002) X = zoomTarget;
+    // Entering a building or riding the train uses its own camera framing.
+    const freeView = Math.max(0, 1 - X / 0.79);
     let Rn = zt * tt + 0.326 * (1 - tt) + Je * 0.056,
       js = Math.cos(Rn),
       Zs = Math.sin(Rn),
@@ -3311,7 +3331,7 @@ function createDistrict(i) {
                 )) +
             X * Math.max(Ze ? 21.26 : 24.81, wn * (Ze ? 23.7 : 17.34))) *
           (1 - 0.52 * X)) /
-          (1 + (pi - 1) * (1 - X)),
+          (1 + (pi - 1) * freeView),
       Ei = Sn / wn,
       ms = Zi
         ? be
@@ -3327,9 +3347,25 @@ function createDistrict(i) {
           : Zi
             ? -Sn * 0.045
             : -Sn * (Z < 1040 ? 0.063 : 0.055),
-      Nr = ms.x + Ur * js,
-      Go = ms.z - Ur * Zs;
-    !It || I.p < 1 || Ve === null
+      Nr = ms.x + Ur * js + viewX * freeView,
+      Go = ms.z - Ur * Zs + viewZ * freeView;
+    if (qe === -1 && tt === 1 && X < 0.01) {
+      projection = {
+        width: Sn * pi, shift: Ur / Sn, lift: Ze ? -0.068 : 0,
+        tilt: Math.sin(Ti), cos: js, sin: Zs,
+      };
+      if (!s) {
+        // The static fallback uses a contained image instead of a 3D camera.
+        const aspect = Ze ? 390 / 844 : 1340 / 780;
+        const width = Math.min(Z, ie * aspect);
+        const pixels = width * pi / 25;
+        projection = {width: 25 * Z / width, shift: 0, lift: 0, tilt: 1, cos: 1, sin: 0};
+        a.style.backgroundSize = a.style.maskSize = `${width * pi}px ${width * pi / aspect}px`;
+        a.style.backgroundPosition = a.style.maskPosition =
+          `calc(50% - ${viewX * pixels}px) calc(50% - ${viewZ * pixels}px)`;
+      }
+    }
+    !It || I.p < 1 || Ve === null || l() || (qe === -1 && X === 0)
       ? ((te = Nr), (ee = Go))
       : ((te += (Nr - te) * cameraFollow), (ee += (Go - ee) * cameraFollow));
     let Zn = new Vector3(te * tt, Ze ? 0.04 : 1.06, ee * tt);
@@ -3397,8 +3433,12 @@ function createDistrict(i) {
           shoulder +
         Ei * (Ze ? 0.141 : wn < 1.25 ? 0.141 : 0.151) * (1 - tt),
       Ks = Sn * (Ze ? 0.11 : wn < 1.25 ? 0.016 : -0.012) * (1 - tt);
+    // On tall screens the water at the bottom can cross the near plane.
+    // Back up the orthographic camera without changing the apparent scale.
+    const distance = Math.max(32, 2 + (Ei / 2 - Fr) / Math.tan(Ti));
+    u.far = Math.max(150, distance + (Ei / 2 + Fr) / Math.tan(Ti) + 12);
     (u.position
-      .set(32 * Zs * Math.cos(Ti), 32 * Math.sin(Ti), 32 * js * Math.cos(Ti))
+      .set(distance * Zs * Math.cos(Ti), distance * Math.sin(Ti), distance * js * Math.cos(Ti))
       .add(Zn),
       u.lookAt(Zn),
       (u.left = -Sn / 2 + Ks),
@@ -3453,9 +3493,6 @@ function createDistrict(i) {
     camera: u,
     recall: k,
     save: Dt,
-    mode: (I) => {
-      ((pt = dt(I)), (Mn = !0));
-    },
     room: Ke,
     onTrack: () =>
       J.some(
@@ -3463,14 +3500,20 @@ function createDistrict(i) {
           I.position.z > 3.85 && I.position.x > -0.99 && I.position.x < 2.12,
       ),
     reset: () => {
-      (He(-1), (zt = Yt = 0.313), (dn = 0.585), (pi = un = 1), (Mn = !0));
+      He(-1);
+      recenter();
+      zt = Yt = 0.313;
+      viewX = viewZ = 0;
+      pi = 1;
+      Mn = true;
     },
     key: (I) => {
       if (I === "Escape" && qe !== -1) He(-1);
       else if (I === "ArrowLeft") Yt -= 0.5;
       else if (I === "ArrowRight") Yt += 0.5;
-      else if (I === "+" || I === "=") ct(un + 0.2);
-      else if (I === "-") ct(un - 0.2);
+      else if (qe === -1 && (I === "+" || I === "=")) zoomTo(un + 0.2);
+      else if (qe === -1 && I === "-") zoomTo(un - 0.2);
+      else if (qe === -1 && I === "0") recenter();
       else return !1;
       return !0;
     },
@@ -4190,7 +4233,7 @@ function createPier(i) {
  gl_FragColor=vec4(c,a+light*.18);
  }`,
     }),
-    At = l(ke, new PlaneGeometry(128, 128), at, 0, -0.307, 0);
+    At = l(ke, new PlaneGeometry(320, 320), at, 0, -0.307, 0);
   ((At.rotation.x = -n / 2), (At.renderOrder = -10));
   let V = (k, j, $, Ie, be, st, xt = 0.28, Xe = 20052) => {
       let nt = l(
@@ -5391,6 +5434,7 @@ function startDistrict() {
     (L) => {
       if (
         document.body.classList.contains("sailing") ||
+        select("#menu-toggle").getAttribute("aria-expanded") === "true" ||
         !select("#chat").hidden ||
         select("#district").classList.contains("riding") ||
         L.ctrlKey ||

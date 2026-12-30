@@ -7,10 +7,8 @@ import District from '../layouts/District.astro';
 <section id="district" aria-label="Gab’s interactive portfolio">
 <div class="intro"><h1>Hey, I’m Gab<span>.</span></h1><p>I build websites, automate workflows, and run daily operations for online businesses.</p><div class="actions"><button class="solid" id="explore">Explore the district</button><a data-view="work" href="/work">View work</a></div></div>
 <div id="where"><span class="pin" aria-hidden="true"></span>Batangas, Philippines <span class="clock"></span></div>
-<div class="townText"><h1>Gab’s district<span>.</span></h1><p>Pick a building or drag to look around.</p></div>
+<div class="townText"><h1>Gab’s district<span>.</span></h1><p>Pick a building<span class="rotate-hint"> or drag to rotate</span>. <span class="touch-hint">Pinch</span><span class="wheel-hint">Scroll</span> to zoom.</p></div>
 <div class="pins" role="group" aria-label="Places"></div>
-<button id="lighting" aria-label="Change daylight"></button>
-<div id="tools"><button id="closer" aria-label="Zoom in">+</button><button id="north" aria-label="Recenter district">N</button><button id="wider" aria-label="Zoom out">−</button></div>
 <div id="trainline" hidden></div><div id="note" role="status" hidden></div><div class="townBar"><button id="pier">Pier</button><button id="pet">Pet Zed</button><button class="route" aria-pressed="false">Ride the train</button><button id="reset" hidden>District</button></div><section id="lodge" hidden aria-label="Inside the district"></section>
 <button id="meet" aria-label="Talk to Mini Gab"></button><button id="ask" aria-expanded="false" aria-controls="chat"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Ask Mini Gab</button>
 <aside id="chat" aria-label="Mini Gab’s portfolio guide" hidden><div class="chathead"><div><b>Mini Gab</b><span>Portfolio guide</span></div><button id="endchat">Close</button></div>
