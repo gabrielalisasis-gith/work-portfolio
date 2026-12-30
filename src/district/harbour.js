@@ -1,3 +1,5 @@
+import {journeys} from './journeys.js';
+import {createCoastline} from './coast.js';
 import {
   BoxGeometry,
   DodecahedronGeometry,
@@ -473,10 +475,20 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
  vec2 uv=clipPos.xy/clipPos.w*.5+.5;
  float dist=length(sea)-texture2D(rim,vec2(atan(sea.y,sea.x)/6.283185+.0013,.5)).x*14.;
  dist=min(dist,length((sea-vec2(9.28,5.25))*vec2(1.,1.1))-1.35);
+ vec2 west=(sea-vec2(-20.,-.4))/vec2(7.1,7.15);
+ vec2 east=(sea-vec2(21.,-.4))/vec2(7.4,6.9);
+ vec2 bay=(sea-vec2(7.72,-13.42))/vec2(8.45,5.05);
+ dist=min(dist,(pow(dot(west*west,west*west),.25)-1.)*7.);
+ dist=min(dist,(pow(dot(east*east,east*east),.25)-1.)*7.);
+ dist=min(dist,(pow(dot(bay*bay,bay*bay),.25)-1.)*6.);
+ dist=min(dist,(length((sea-vec2(-8.,-16.8))/vec2(11.1,8.16))-1.)*9.);
+ dist=min(dist,(length((sea-vec2(-11.52,11.37))/vec2(4.48,2.26))-1.)*3.);
+ dist=min(dist,(length((sea-vec2(15.9,12.63))/vec2(2.57,1.87))-1.)*2.);
  float shallow=1.-smoothstep(.1,3.7,dist+.54*chop);
  float foam=1.-smoothstep(.0,.12,abs(dist-.15-.12*sin(2.*t+sea.y*4.+m)-.22*chop));
  float foam2=1.-smoothstep(0.,.065,abs(dist-.65-.21*sin(1.7*t+sea.x*2.)-.35*chop));
  vec3 c=mix(vec3(.018,.36,.49),vec3(.075,.75,.768),clamp(.39+.48*swell+.088*sin(.56*sea.x+.48*sea.y+chop*3.),0.,1.));
+ c=mix(c,vec3(.006,.23,.34),smoothstep(1.,14.,dist)*.63);
  c=mix(c,vec3(.37,.94,.81),shallow*.87);
  c+=.034*(l-.50)+.019*sin(2.5*q.y+t+chop*5.);
  c=c*hue;float f=light*.39+foam*(.52+.44*l)+foam2*shallow*.35*l;
@@ -485,7 +497,7 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
  c=mix(c,pow(max(ref.rgb,vec3(0.)),vec3(.455)),min(ref.a*.53, .70)*reflectionOn*(.72+.46*m));
  float shine=1.-smoothstep(.01,.21,abs(uv.x-.34+(chop-.5)*.14));
  c+=vec3(1.,.62,.22)*shine*pow(l,4.)*dusk*.74;
- float haze=overview*smoothstep(.64,1.005,uv.y);
+ float haze=max(overview*smoothstep(.64,1.005,uv.y),smoothstep(27.,78.,clipPos.w));
  c=mix(c,mix(mix(vec3(.79,.964,.947),vec3(1.,.765,.599),dusk),vec3(.041,.096,.21),evening),haze*.92);
  gl_FragColor=vec4(c,.97);
  }`));
@@ -649,15 +661,15 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
   for (let [K, Y, Q] of [
     [-8.62, 3.97, 0.82],
     [-7.02, 4.96, 0.69],
-    [-9.47, 2.05, 1.04],
+    [-10.42, -1.53, 1.04],
     [-9.1, -3.52, 1.18],
     [-9.51, -2, 0.81],
     [-3.24, -4.93, 0.95],
-    [0.17, -5.02, 1.19],
+    [-1.52, -5.02, 1.19],
     [1.14, -5.03, 0.75],
     [7.76, -4.33, 1.1],
     [9.04, -3.75, 0.84],
-    [9.34, 1.13, 0.89],
+    [9.34, -1.67, 0.89],
     [8.89, 3.73, 1.13],
     [7.88, 4.56, 0.74],
     [3.11, 4.95, 0.61],
@@ -885,6 +897,7 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
           [-4, 11, 8],
         ][re],
       ),
+        xe.position.multiplyScalar(4),
         xe.color.setHex([16765603, 16773848, 16750937, 10733055][re]),
         (xe.intensity = [2.2, 2.13, 2.69, 0.93][re]),
         ne.color.setHex([16775150, 16775149, 16766154, 9219321][re]),
@@ -912,8 +925,11 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
         ((ne.rotation.z = 0.072 * sin(K.t * 1.87 + xe)),
           (ne.rotation.x = 0.059 * cos(K.t * 1.76 + 0.67 * xe)));
       }),
-      (C.uniforms.overview.value = K.p === 1 ? 1 : K.land),
-      w(K, Q, H));
+      (C.uniforms.overview.value = K.perspective ? 0 : K.p === 1 ? .84 : K.land),
+      (C.uniforms.reflectionOn.value=K.perspective ? 0 : K.busy ? .43 : 1),
+      !K.perspective &&
+        (H || K.t === P || K.t - P >= (K.busy ? .24 : K.phone ? .074 : .042)) &&
+        w(K, Q, H));
   };
 }
 var Lr = 1518647,
@@ -1535,7 +1551,7 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
     }
     let y = "";
     c.push((g, v) => {
-      let F = v.index + "-" + v.step;
+      let F = v.inbox ? "mail-" + v.choice + "-" + v.qty : v.index + "-" + v.step;
       y !== F &&
         ((y = F),
         w.repaint((D, z, B) => {
@@ -1544,10 +1560,24 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
             (D.textAlign = "center"),
             (D.fillStyle = "#a4ffd4"),
             (D.font = "bold 33px Gab,Arial"),
-            D.fillText("SUPREME CLUB TOURS", 432, 64),
+            D.fillText(v.inbox ? "LIVEHOWYOUWANT" : "SUPREME CLUB TOURS", 432, 64),
             (D.fillStyle = "white"),
             (D.font = "bold 52px Gab,Arial"),
-            D.fillText(v.route, 432, 143));
+            D.fillText(v.inbox ? (v.choice ? "Tour question" : "Affiliate sign-up") : v.route, 432, 143));
+          if (v.inbox) {
+            D.fillStyle = "#ffedbf";
+            D.font = "bold 40px Gab,Arial";
+            const labels = v.choice
+              ? ["Gmail", "No CRM changes"]
+              : ["Gmail", "Subject matched", "Details extracted", "Contact updated"];
+            D.fillText(labels[v.qty], 432, 335);
+            const width = 650 / labels.length;
+            for (let step = 0; step < labels.length; step++) {
+              D.fillStyle = step <= v.qty ? "#79cbb0" : "#39586a";
+              D.fillRect(107 + step * width, 210, width - 12, 36);
+            }
+            return;
+          }
           for (let L = 0; L < 6; L++) {
             let G = 93 + 136 * L;
             ((D.fillStyle =
@@ -1890,6 +1920,7 @@ function roomController(i) {
             step: h.step,
             open: h.open,
             choice: h.choice,
+            inbox: h.inbox,
             turn: u,
           }
         : null;
@@ -2039,12 +2070,17 @@ function roomController(i) {
           P("Post Office", "Open a letter.") +
           C(postOffice.map((se) => se[0]))),
         (L += "<p>" + postOffice[G][1] + "</p>"),
+        G === 1 && !h.open &&
+          (L += C(["Subscriber", "Unsubscribed"], h.choice, "list") +
+            '<p class="example" role="status">' +
+            (h.choice ? "Suppressed. This sample contact would be skipped." :
+            "Eligible for this sample campaign. Preview only.") + "</p>"),
         h.open
           ? (L +=
               '<div class="print" tabindex="0" aria-label="Scroll through the email"></div><a class="primary" href="/work/email-marketing#' +
               postOffice[G][3] +
               '">Read full size</a>')
-          : (L += S("Open envelope", "read")),
+          : (L += S(G === 1 ? "Preview email" : "Open envelope", "read")),
         (L += b(
           _("All emails", "/work/email-marketing") + _("Design work", "/work"),
         ))),
@@ -2112,6 +2148,33 @@ function roomController(i) {
         '">Write to Gab</a>' +
         b(_("Contact page", "/contact") + S("Turn telescope", "turn", "under"));
     }
+    if (c === 0 && h.inbox) {
+      const match = h.choice === 0;
+      const result = match
+        ? [
+            "A sample sign-up arrives in Gmail.",
+            "Zapier finds “Affiliate” in the subject.",
+            "AI by Zapier extracts the affiliate details.",
+            "LeadConnector creates or updates the matching contact.",
+          ]
+        : ["A sample question arrives in Gmail.", "The subject doesn’t contain “Affiliate”. No CRM record changes."];
+      L = P("Operations HQ · LiveHowYouWant", "Route an email.") +
+        C(["Affiliate sign-up", "Tour question"], h.choice, "mail") +
+        '<p class="reply" aria-live="polite">' + result[N] + "</p>" +
+        S(N === result.length - 1 ? "Try again" : ["Check subject", "Extract details", "Update CRM"][N], "route") +
+        '<p class="example">Sample messages only. No live records change.</p>' +
+        S("Try a tour booking", "inbox", "switch-demo") +
+        E(3, "systems", "All operations work");
+    } else if (c === 0) {
+      L = L.replace("<footer>", (h.step === 4 ? S("Follow the shuttle", "tour-shuttle") : "") +
+        S("Try inbox routing", "inbox", "switch-demo") + "<footer>");
+    }
+    if (c === 1 && G === 0 && N === 3)
+      L = L.replace("<footer>", S("Track sample delivery", "tour-delivery") + "<footer>");
+    if (c === 4 && G === 0)
+      L = L.replace("<footer>", S("Play fetch", "tour-fetch", "switch-demo") + "<footer>");
+    if (c === 5)
+      L = L.replace("<footer>", S("Look over the bay", "tour-lookout", "switch-demo") + "<footer>");
     let re = r.scrollTop;
     if (
       ((r.innerHTML = L),
@@ -2142,6 +2205,7 @@ function roomController(i) {
   }
   function g(B) {
     ((h.index = B),
+      (h.choice = 0),
       (h.route = bookingTypes[B]),
       (h.qty = h.step = 0),
       (x = -1),
@@ -2150,6 +2214,21 @@ function roomController(i) {
   }
   function v(B) {
     if (h) {
+      if (B.startsWith("tour-")) return i.tour(B.slice(5));
+      if (B === "inbox") {
+        h.inbox = !h.inbox;
+        h.step = h.qty = h.choice = 0;
+        x = -1;
+        y();
+        r.scrollTop = 0;
+        return;
+      }
+      if (B.startsWith("list")) h.choice = +B.slice(4);
+      if (B.startsWith("mail")) {
+        h.choice = +B.slice(4);
+        h.qty = 0;
+      }
+      if (B === "route") h.qty = (h.qty + 1) % (h.choice ? 2 : 4);
       if (B.startsWith("tab")) {
         g(+B.slice(3));
         return;
@@ -2183,7 +2262,7 @@ function roomController(i) {
   };
   function F(B) {
     B !== -1 &&
-      (c === 0 && v("run"),
+      (c === 0 && v(h.inbox ? "route" : "run"),
       c === 1 &&
         (B === 3
           ? g((h.index + 1) % 3)
@@ -2242,6 +2321,7 @@ function roomController(i) {
     close: p,
     draw: z,
     state: M,
+    playing: () => c === 0 && h && h.step > 0 && h.step < 4 && !h.inbox,
     click: F,
     hit: D,
     rotate: (B) => (u = Math.min(0.57, Math.max(-0.92, u + 3 * B))),
@@ -2315,14 +2395,14 @@ function createDistrict(i) {
     Q = new DirectionalLight(16773337, 2.15);
   (Q.position.set(-6, 13, 7),
     Object.assign(Q.shadow.camera, {
-      left: -12,
-      right: 12,
-      top: 12,
-      bottom: -12,
+      left: -34,
+      right: 34,
+      top: 34,
+      bottom: -34,
       near: 0.3,
-      far: 40,
+      far: 100,
     }),
-    Q.shadow.mapSize.set(1024, 1024),
+    Q.shadow.mapSize.setScalar(innerWidth < 820 ? 1024 : 2048),
     (Q.shadow.normalBias = 0.017),
     (Q.shadow.bias = -15e-5),
     (Q.shadow.radius = 3),
@@ -2795,7 +2875,10 @@ function createDistrict(i) {
       i.pier.walker,
       ...le,
     ]),
-    Ke = roomController(i),
+    Ke = roomController({ ...i, tour(mode) {
+      He(-1);
+      tours.start(mode);
+    }}),
     Rt;
   if (!s) {
     try {
@@ -2808,7 +2891,7 @@ function createDistrict(i) {
           qe >= 0
             ? "url(" + Rt["r" + qe] + ")"
             : qe === -1 && Z && document.body.dataset.map === "yes"
-              ? "url(" + Rt.rMap + ")"
+              ? "url(/district/lite/bay.webp)"
               : ""),
           (a.style.backgroundSize =
             qe >= 0 ? (Z ? "155% auto" : "contain") : ""),
@@ -2831,6 +2914,7 @@ function createDistrict(i) {
       sign(ze, 0, 0, 0.049, Se, 0.459, I, Je));
     for (let tt of [-1, 1])
       box(ze, 4083271, tt * Se * 0.29, -0.298, 0, 0.044, 0.36, 0.05);
+    We(ze);
     _e.push(ze);
   }
   let qe = -1,
@@ -2868,6 +2952,34 @@ function createDistrict(i) {
       ge + 2 * De + Ge + ge * 0.5 + 4.08,
       ge + 2 * De + Ge + ge * 0.5 - 4.08,
     ];
+  let coast;
+  let subject, viewCamera, focusHeight = 1;
+  const tours=journeys({
+    gl:s, scene:t, canvas:a, visit:He, reduced:l, sites:Ye,
+    origin:()=>[viewX,viewZ],
+    transition(){
+      if (!s || l() || i.hasCover() || !lastScene || lastScene.busy) return;
+      s.shadowMap.enabled = true;
+      s.shadowMap.autoUpdate = false;
+      n(viewCamera || u);
+      s.shadowMap.enabled = false;
+      i.holdFrame("tour");
+    },
+    focus(x,z,span,height){
+      const flat = !s;
+      Yt=.313+Math.round((zt-.313)/M)*M;
+      dn=.585;
+      const portrait=innerWidth/innerHeight<=10/11;
+      const width=projection?.width || (portrait?44.5:65);
+      const target=flat && tours.riding()?width:Math.max(span,innerWidth/innerHeight*span*.74);
+      un=limitZoom(width/target);
+      panX=flat ? (x*.951-(z+3)*.308) : x;
+      panZ=flat ? (.308*x+.951*(z+3))*.595 : z+3;
+      if(flat && tours.riding()){panX=0;panZ=0}
+      focusHeight=height;
+    },
+    reset(){recenter();focusHeight=1}
+  });
   let pt;
   function syncDaylight() {
     const light = s ? localLight() : 1;
@@ -2879,7 +2991,7 @@ function createDistrict(i) {
   syncDaylight();
   setInterval(syncDaylight, 30000);
 
-  const limitZoom = (value) => Math.min(4, Math.max(0.6, value));
+  const limitZoom = (value) => Math.min(8.5, Math.max(0.6, value));
   let panX = 0, panZ = 0;
   let viewX = 0, viewZ = 0;
   let projection;
@@ -2891,9 +3003,9 @@ function createDistrict(i) {
           JSON.stringify({
             angle: Yt,
             tilt: dn,
-            zoom: un,
+            zoom: tours.active() ? 1 : un,
             site: qe,
-            panX, panZ,
+            panX: tours.active() ? 0 : panX, panZ: tours.active() ? 0 : panZ,
             sub: Ke.state(),
           }),
         );
@@ -2958,6 +3070,7 @@ function createDistrict(i) {
   }
   e("#pet").onclick = nt;
   function He(I, Z) {
+    if(tours.active() || tours.open()) tours.exit(true);
     if (
       I === -1 &&
       qe >= 0 &&
@@ -3044,8 +3157,9 @@ function createDistrict(i) {
   // Keep the point beneath the pointer or pinch midpoint in view. Convert
   // the screen displacement to ground coordinates before applying rotation.
   function zoomTo(value, from, to = from) {
+    if (tours.panoramic()) {tours.zoom(value/un);return}
     const next = limitZoom(value);
-    if (projection && from && next > 1) {
+    if (projection && from && next > (s ? 0.6 : 1)) {
       const { width, shift, lift, tilt, cos, sin } = projection;
       const right = (point) => point.x / innerWidth - 0.5 + shift;
       const down = (point) => (point.y / innerHeight - 0.5 - lift) * innerHeight / innerWidth;
@@ -3056,18 +3170,20 @@ function createDistrict(i) {
       panZ = (from.panZ ?? panZ) + dz * cos - dx * sin;
     }
     // Keep the island within reach and recenter on the way back out.
-    const range = clamp((next - 1) * 1.7);
-    panX = Math.max(-11 * range, Math.min(11 * range, panX));
-    panZ = Math.max(-6 * range, Math.min(6 * range, panZ));
+    const range = clamp((next - .6) * 2.5);
+    panX = Math.max(-29 * range, Math.min(29 * range, panX));
+    panZ = Math.max(-24 * range, Math.min(18 * range, panZ));
     un = next;
   }
   function recenter() {
     Yt = 0.313 + Math.round((zt - 0.313) / M) * M;
     dn = 0.585;
+    panX = panZ = 0;
     zoomTo(1);
   }
   let yt = () =>
     document.body.dataset.map === "yes" &&
+    !tours.open() &&
     !document.body.classList.contains("sailing") &&
     e("#chat").hidden;
   function St(I) {
@@ -3133,7 +3249,7 @@ function createDistrict(i) {
   a.addEventListener("pointermove", (event) => {
     if (!yt()) return;
     if (!kn) {
-      if (s && event.pointerType === "mouse") j(St(event));
+      if (s && !tours.active() && event.pointerType === "mouse") j(St(event));
       return;
     }
     const old = Et.get(event.pointerId);
@@ -3143,13 +3259,18 @@ function createDistrict(i) {
     if (pinchStart || Et.size > 1) {
       if (Et.size === 2 && pinchStart?.distance > 1 && qe === -1) {
         const end = pinch();
-        zoomTo(pinchStart.zoom * end.distance / pinchStart.distance, pinchStart, end);
+        if (tours.panoramic()) {
+          tours.zoom(end.distance / pinchStart.distance);
+          pinchStart.distance = Math.max(2, end.distance);
+        } else zoomTo(pinchStart.zoom * end.distance / pinchStart.distance, pinchStart, end);
       }
       return;
     }
     if (Math.hypot(x - kn[0], y - kn[1]) > 5) Cn = true;
     if (!Cn) return;
-    if (qe === -1 && (event.shiftKey || !s)) {
+    if (tours.panoramic()) {
+      tours.drag((x-old[0])/innerWidth,(y-old[1])/innerHeight);
+    } else if (qe === -1 && (event.shiftKey || !s)) {
       zoomTo(un, {x: old[0], y: old[1]}, {x, y});
     } else if (qe >= 0) {
       Ke.rotate((x - old[0]) / innerWidth);
@@ -3163,11 +3284,25 @@ function createDistrict(i) {
       Cn = !0;
       return;
     }
-    if (!s || !yt() || !kn || Cn || I.type !== "pointerup") {
+    if (!yt() || !kn || Cn || I.type !== "pointerup" || tours.active()) {
       kn = null;
       return;
     }
     kn = null;
+    if (!s) {
+      if(qe!==-1)return;
+      const w=parseFloat(a.style.backgroundSize)||innerWidth;
+      const right=(I.clientX-innerWidth/2)*75/w+viewX;
+      const down=((I.clientY-innerHeight/2)*75/w+viewZ)/.595;
+      const x=.951*right+.308*down,z=.951*down-.308*right-3;
+      const spot=tours.location(x,z);
+      if(spot)tours.start(spot);
+      else {
+        const index=ot.findIndex(([cx,cy,cz,w,h,d])=>Math.abs(x-cx)<w/2+1&&Math.abs(z-cz+1)<d/2+2);
+        if(index>=0)He(index);
+      }
+      return;
+    }
     let Z = St(I);
     if (qe >= 0) {
       Ke.click(Z);
@@ -3175,8 +3310,10 @@ function createDistrict(i) {
     }
     if (Z === 6) nt();
     else if (Z === 7) He(qe === -2 ? -1 : -2);
-    else if (Z === 8) Xe("Kape by the bay \xB7 Batangas barako");
+    else if (Z === 8) tours.start("cafe");
     else if (Z >= 0) He(Z);
+    else if(qe===-1 && Oe.ray.intersectPlane(gt,at) && tours.location(at.x,at.z))
+      tours.start(tours.location(at.x,at.z));
     else if (
       qe === -1 &&
       Oe.ray.intersectPlane(gt, at) &&
@@ -3251,6 +3388,11 @@ function createDistrict(i) {
         (e("#trainline span").textContent = ze);
     }
   }
+  function prepareCoast(low) {
+    if(!s || coast)return;
+    coast=createCoastline(t,{sign,person:zl,animatedSets,low});
+    coast.root.visible=false;
+  }
   let lastScene = null;
   function en(I) {
     lastScene = I;
@@ -3267,6 +3409,9 @@ function createDistrict(i) {
       wide: It = !1,
     } = I;
     ye = Se;
+    if (s && (It || I.p>0) && !coast) prepareCoast(Ze);
+    tours.tick(we);
+    if (coast) coast.root.visible = It && I.sea > 0.35;
     let wn = Z / ie,
       Xl = l() && qe !== -2 ? 0 : Math.min(we, 0.105);
     const entering = Ee < 1 && qe >= 0 && !l() && !!s;
@@ -3312,6 +3457,7 @@ function createDistrict(i) {
     if (Math.abs(zoomTarget - X) < 0.0002) X = zoomTarget;
     // Entering a building or riding the train uses its own camera framing.
     const freeView = Math.max(0, 1 - X / 0.79);
+    const coastSpan = Ze ? 44.5 : Math.max(65, wn * (33.2 + 3.5 * Math.abs(Math.sin(zt))));
     let Rn = zt * tt + 0.326 * (1 - tt) + Je * 0.056,
       js = Math.cos(Rn),
       Zs = Math.sin(Rn),
@@ -3322,13 +3468,7 @@ function createDistrict(i) {
         (Ze ? 31.7 : Math.max(37.4, wn * 21.44)) * (1 - tt) +
         (tt *
           ((1 - X) *
-            (Ze
-              ? 24.98
-              : Math.max(
-                  31.4,
-                  23.6 / Math.max(0.56, 0.91 - 178 / Z),
-                  wn * (14.95 + 4.42 * Math.abs(Zs)),
-                )) +
+            coastSpan +
             X * Math.max(Ze ? 21.26 : 24.81, wn * (Ze ? 23.7 : 17.34))) *
           (1 - 0.52 * X)) /
           (1 + (pi - 1) * freeView),
@@ -3340,15 +3480,15 @@ function createDistrict(i) {
         : On
           ? new Vector3(On[0], 0, On[2])
           : new Vector3(),
-      Ur = Ze
+      Ur = Ze || tours.active()
         ? 0
         : On
           ? Sn * 0.17
           : Zi
             ? -Sn * 0.045
-            : -Sn * (Z < 1040 ? 0.063 : 0.055),
+            : -Sn * .013,
       Nr = ms.x + Ur * js + viewX * freeView,
-      Go = ms.z - Ur * Zs + viewZ * freeView;
+      Go = ms.z - Ur * Zs + (viewZ - 3) * freeView;
     if (qe === -1 && tt === 1 && X < 0.01) {
       projection = {
         width: Sn * pi, shift: Ur / Sn, lift: Ze ? -0.068 : 0,
@@ -3356,19 +3496,20 @@ function createDistrict(i) {
       };
       if (!s) {
         // The static fallback uses a contained image instead of a 3D camera.
-        const aspect = Ze ? 390 / 844 : 1340 / 780;
-        const width = Math.min(Z, ie * aspect);
-        const pixels = width * pi / 25;
-        projection = {width: 25 * Z / width, shift: 0, lift: 0, tilt: 1, cos: 1, sin: 0};
-        a.style.backgroundSize = a.style.maskSize = `${width * pi}px ${width * pi / aspect}px`;
-        a.style.backgroundPosition = a.style.maskPosition =
-          `calc(50% - ${viewX * pixels}px) calc(50% - ${viewZ * pixels}px)`;
+        const aspect = 1.875;
+        const width = Math.min(Z*(Ze?1.26:1.08), ie*aspect*1.08);
+        const pixels = width * pi / 75;
+        projection = {width: 75 * Z / width, shift: 0, lift: 0, tilt: 1, cos: 1, sin: 0};
+        const size = `${width * pi}px ${width * pi / aspect}px`;
+        const position = `calc(50% - ${viewX * pixels}px) calc(50% - ${viewZ * pixels}px)`;
+        if (a.style.backgroundSize !== size) a.style.backgroundSize = a.style.maskSize = size;
+        if (a.style.backgroundPosition !== position) a.style.backgroundPosition = a.style.maskPosition = position;
       }
     }
     !It || I.p < 1 || Ve === null || l() || (qe === -1 && X === 0)
       ? ((te = Nr), (ee = Go))
       : ((te += (Nr - te) * cameraFollow), (ee += (Go - ee) * cameraFollow));
-    let Zn = new Vector3(te * tt, Ze ? 0.04 : 1.06, ee * tt);
+    let Zn = new Vector3(te * tt, tours.active()?focusHeight:Ze ? 0.04 : 1.06, ee * tt);
     let shoulder = 1;
     if (It && I.sea < 1) {
       const boat = i.pier.boat,
@@ -3447,7 +3588,7 @@ function createDistrict(i) {
       (u.top = Ei / 2 + Fr),
       u.updateProjectionMatrix(),
       u.updateMatrixWorld(),
-      (V.visible = It && I.sea > 0.815 && !gi),
+      (V.visible = It && I.sea > 0.815 && !gi && !tours.active()),
       _e.forEach((Tn, tn) => {
         ((Tn.rotation.y = Rn),
           (Tn.rotation.x = -Ti * 0.31),
@@ -3462,8 +3603,13 @@ function createDistrict(i) {
           ),
           (Tn.position.y = qt[tn][2] + 0.21 * Tn.userData.lift));
       }),
-      Re.tick(I, W, kt, Zi, Rn, it),
-      Re.moveActors(),
+      s && Re.tick(I, W, kt, Zi, Rn, it),
+      (i.pier.walker.userData.touring = ["walk","fetch"].includes(tours.state.mode)),
+      (i.pier.walker.userData.stride = tours.state.moving),
+      (subject=coast?.root.visible && coast.update(Se, we, pt, tours.state, i.pier.walker, Re.puppy, l())),
+      (viewCamera=tours.view(subject,I,pt)),
+      (I.perspective=!!viewCamera),
+      s && Re.moveActors(),
       gi && ((i.pier.walker.visible = !1), (Re.puppy.visible = !1)),
       (i.pier.beacon.visible = !gi && It),
       (i.pier.port.visible = I.sea < 0.49 && It),
@@ -3476,9 +3622,9 @@ function createDistrict(i) {
         (s.shadowMap.type = PCFSoftShadowMap),
         (s.shadowMap.autoUpdate = !1),
         (s.shadowMap.needsUpdate =
-          Mn || Math.abs(Se - Lt) > (I.busy ? 0.21 : It ? 0.112 : 0.16)),
+          Mn || Math.abs(Se - Lt) > (I.busy ? 0.28 : It && !Ze ? 0.112 : 0.17)),
         s.shadowMap.needsUpdate && ((Mn = !1), (Lt = Se)),
-        n(u),
+        n(viewCamera || u),
         entering && Ee >= 1 && i.holdFrame("room"),
         (s.shadowMap.enabled = !1),
         Ys && qe === 5 && Ke.draw(I, pt)));
@@ -3488,8 +3634,11 @@ function createDistrict(i) {
   }
   return {
     draw: en,
+    prepareCoast,
     visit: He,
     state: () => qe,
+    dynamic: () => qe === -2 || Ke.playing() || tours.dynamic() ||
+      Math.abs(pi - un) + Math.abs(panX - viewX) + Math.abs(panZ - viewZ) > .0002,
     camera: u,
     recall: k,
     save: Dt,
@@ -4233,7 +4382,7 @@ function createPier(i) {
  gl_FragColor=vec4(c,a+light*.18);
  }`,
     }),
-    At = l(ke, new PlaneGeometry(320, 320), at, 0, -0.307, 0);
+    At = l(ke, new PlaneGeometry(540, 540), at, 0, -0.307, 0);
   ((At.rotation.x = -n / 2), (At.renderOrder = -10));
   let V = (k, j, $, Ie, be, st, xt = 0.28, Xe = 20052) => {
       let nt = l(
@@ -4708,6 +4857,11 @@ function createPier(i) {
             : ((kt += (bt * ht) / Z), (Gt += (I * ht) / Z), (ht = 0)));
       }
     } else W = nt ? -n : 0.318 + 0.12 * Math.sin($ * 0.97);
+    if (Lt.userData.touring) {
+      He = !!Lt.userData.stride;
+      Ee = false;
+      Qe.visible = false;
+    }
     let ct = He ? Math.sin($ * 16) : 0;
     (Lt.position.set(kt, 0.313 + Math.abs(ct) * 0.034, Gt),
       Lt.scale.setScalar(
@@ -5135,6 +5289,7 @@ function startDistrict() {
       alpha: !0,
       antialias: !0,
       powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: true,
     });
   } catch {
     document.body.classList.add("basic");
@@ -5226,7 +5381,7 @@ function startDistrict() {
     }
     coverTime += dt;
     const fade =
-      coverKind === "boat" ? 0.177 : coverKind === "room" ? 0.245 : 0.26;
+      coverKind === "tour" ? 0.22 : coverKind === "boat" ? 0.177 : coverKind === "room" ? 0.245 : 0.26;
     if (coverTime >= fade) clearFrame();
     else cover.style.opacity = String(1 - smoothStep(coverTime / fade));
   }
@@ -5239,7 +5394,7 @@ function startDistrict() {
   function applyScale() {
     if (!e) return;
     const goal = pixelMax * pace;
-    const next = Math.min(pixelMax, Math.max(goal, Math.min(1, pixelMax)));
+    const next = Math.min(pixelMax, Math.max(goal, Math.min(.75, pixelMax)));
     if (
       i.width === Math.floor(t * next) &&
       i.height === Math.floor(n * next) &&
@@ -5250,7 +5405,8 @@ function startDistrict() {
     e.setDrawingBufferSize(t, n, pixelScale);
   }
   function adapt(seconds) {
-    if (!e || reducedMotion() || seconds <= 0 || seconds > 0.19) return;
+    if (!e || seconds <= 0 || document.hidden) return;
+    seconds = Math.min(.12, seconds);
     slowSeconds =
       seconds > 0.024
         ? slowSeconds + seconds
@@ -5259,17 +5415,17 @@ function startDistrict() {
       seconds < 0.019
         ? fastSeconds + seconds
         : Math.max(0, fastSeconds - seconds * 3);
-    if ((f > 0 && f < 1) || _.state() !== -1 || cover) return;
+    if ((f > 0 && f < 1) || cover) return;
     const next =
-      slowSeconds > 1.18
-        ? Math.max(0.65, pace - 0.14)
+      slowSeconds > .65
+        ? Math.max(0.58, pace - 0.14)
         : fastSeconds > 5.5
           ? Math.min(1, pace + 0.1)
           : pace;
     if (next !== pace) {
       pace = next;
       slowSeconds = fastSeconds = 0;
-      if (pixelMax > 1) applyScale();
+      applyScale();
     }
   }
   // Prepare shaders after the first visible frame. Avoid work for hidden tabs and reduced motion.
@@ -5283,10 +5439,11 @@ function startDistrict() {
       !e.extensions.has("KHR_parallel_shader_compile")
     )
       return;
+    _.prepareCoast(s);
     const enabled = e.shadowMap.enabled;
     try {
       e.shadowMap.enabled = true;
-      e.compileAsync(S.ocean, _.camera, M).catch(() => {});
+      e.compileAsync(M, _.camera).catch(() => {});
     } finally {
       e.shadowMap.enabled = enabled;
     }
@@ -5294,6 +5451,7 @@ function startDistrict() {
   let C = -1,
     P = 2.45;
   function E(L, G = -1) {
+    invalidate();
     if (L !== d && cover) clearFrame();
     if (!L && e && !reducedMotion() && f === 1 && !cover) {
       g(0, 0);
@@ -5342,12 +5500,13 @@ function startDistrict() {
     if (e) {
       pixelMax = Math.min(
         devicePixelRatio,
-        s ? 1.7 : 1.4,
-        Math.sqrt(3200000 / Math.max(1, t * n)),
+        s ? 2 : 1.65,
+        Math.sqrt(3700000 / Math.max(1, t * n)),
       );
       applyScale();
     }
   }
+  let roomBackdrop = "";
   function g(L, G = L) {
     const instant = reducedMotion() || !e;
     const previous = f;
@@ -5390,26 +5549,42 @@ function startDistrict() {
       camera: _.camera,
       chatOpen: !select("#chat").hidden,
     };
-    ((f < 1 || !e || document.body.classList.contains("interior")) &&
-      b(
-        document.body.classList.contains("interior")
-          ? { ...oe, f: 0, t: 0, x: 0 }
-          : oe,
-      ),
-      S.stroll(_.state(), L, u, Q, reducedMotion(), f === 1, _.onTrack()),
-      S.track(oe),
+    const backdrop = _.state() >= 0 ? t + "/" + n + "/" + _.state() : "";
+    if (f < 1 || (backdrop && roomBackdrop !== backdrop))
+      b(backdrop ? { ...oe, f: 0, t: 0, x: 0 } : oe);
+    roomBackdrop = backdrop;
+    (e && S.stroll(_.state(), L, u, Q, reducedMotion(), f === 1, _.onTrack()),
+      e && S.track(oe),
       _.draw(oe),
       S.draw(oe));
     if (!instant && !Y && d && re === 1) holdFrame("boat");
     else blendFrame(L);
   }
+  // Keep input and the browser clock live while skipping identical static frames.
+  let redraw = 3, lastRender = 0;
+  const invalidate = () => { redraw = 3; };
+  for (const event of ["resize", "pointerdown", "pointerup", "wheel", "keydown", "keyup",
+    "click", "input", "change", "pageshow", "visibilitychange"])
+    window.addEventListener(event, invalidate, { capture: true, passive: true });
+  window.addEventListener("pointermove", (event) => {
+    if (event.buttons || event.pointerType === "touch" || (d && e)) invalidate();
+  }, { capture: true, passive: true });
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", invalidate);
   function v(L) {
     const elapsed = h ? Math.max(0, (L - h) / 1000) : 0;
     h = L;
     if (!document.hidden) {
       // Follow the refresh clock, but never jump half a second after a stalled frame.
       const dt = Math.min(0.05, elapsed);
-      adapt(elapsed);
+      const still = reducedMotion() || (!e && d);
+      if (still && !firstPaint && !redraw && !cover && !_.dynamic() && f === +d && C < 0 &&
+          L - lastRender < 30000) {
+        requestAnimationFrame(v);
+        return;
+      }
+      lastRender = L;
+      if (redraw) redraw--;
+      if (!reducedMotion()) adapt(elapsed);
       if (!reducedMotion()) {
         u += dt;
         const damping = 1 - Math.exp(-dt * 6);

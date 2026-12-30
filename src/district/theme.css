@@ -3839,3 +3839,119 @@ html:has(.workflow-viewer[open]) {overflow:hidden}
     #menu-toggle span { transition: transform .2s ease, opacity .16s; }
   }
 }
+
+/* The bay stays clear while the map and activity sheet are tucked away. */
+#district .pins, #district.riding #atlas, #district.on-tour :is(.townBar,.townText,#ask),
+#district.chart-open :is(.townText,#ask), #district:not(.riding) #pier {display:none!important}
+#district #atlas {display:flex;align-items:center;gap:.64em;background:#103934;color:white}
+#district .townBar #atlas:hover {background:#006850}
+#district:not(.riding) .townBar .route{background:#fffcf2;color:var(--ink)}
+#district .townBar #pet {position:static}
+#district #chart,#district #activity {
+  --paper:#fffdf4;
+  z-index:9;
+  position:absolute;
+  bottom:calc(var(--bottom) + 66px);
+  left:var(--edge);
+  width:min(390px,calc(100% - 2 * var(--edge)));
+  max-height:calc(100dvh - var(--top) - var(--bottom) - 88px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  background:var(--paper);
+  border:1px solid #ffffff7d;
+  border-radius:22px;
+  color:#103839;
+  box-shadow:0 5px 0 #0b47453d,0 12px 44px #052b3d40;
+  padding:17px 19px 20px;
+  pointer-events:auto;
+  font-size:15px;
+  letter-spacing:-.02em;
+}
+#district .chart-head,.chart-tabs,.trip-actions {display:flex;align-items:center;gap:6px}
+#district .chart-head h2 {font:700 24px/1.06 Gab,sans-serif;letter-spacing:-.052em;margin:0 auto 0 0}
+.chart-head b {font-size:13px;color:#057353}
+#district button.chart-close {font-size:25px;line-height:1;width:40px;height:40px;border-radius:50%;background:#1236310c;flex:none}
+.chart-tabs{margin:12px auto 10px}
+#district :is(.chart-tabs,.trip-actions,.chart-grid) button,#district .trip-actions a,#district #chart .primary {
+  min-height:44px;
+  padding:.65em .75em;
+  background:#e9eee6;
+  color:#103934;
+  font-weight:700;
+  font-size:14px;
+  border-radius:12px;
+  touch-action:manipulation;
+}
+#district .chart-tabs button {flex:1;white-space:nowrap;padding:.5em .28em}
+#district #chart .selected,#district :is(#chart,#activity) .primary,#district .trip-actions a {background:#08483f;color:white}
+#district #chart small {display:block;margin-top:15px;line-height:1.45;color:#405f5c;font-size:13px}
+#district #chart .primary {margin-top:12px;width:100%}
+#district #chart button:hover,#district #activity button:hover {background:#0e6b56;color:white}
+.route-sketch{position:relative;width:100%;aspect-ratio:330 / 144;margin:10px auto;background:#bce5e1;border-radius:13px;overflow:hidden}
+.route-sketch svg{width:100%;height:100%}
+#district .route-sketch button {position:absolute;translate:-50% -50%;border-radius:100%;background:#103934;color:#fffff9;font-weight:700;font-size:12px;box-shadow:0 2px 3px #06373654;border:1.5px solid white;width:27px;height:27px}
+#district .route-sketch button.visited {background:#0b8560}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#district .chart-grid button {text-align:left;line-height:1.1;letter-spacing:-.02em;display:flex;align-items:center;gap:.46em}
+.chart-grid b{font-size:11px;opacity:.78}
+#district #activity{
+  width:min(410px,calc(100% - 2 * var(--edge)));
+  bottom:var(--bottom);
+  max-height:calc(100dvh - var(--top) - var(--bottom) - 8px);
+}
+#activity p{margin:7px 0 13px;line-height:1.42}
+#activity .trip-actions {flex-wrap:wrap}
+#activity .trip-actions button:last-child{margin-left:auto}
+#activity .trip-actions [data-go=forward],#activity .trip-actions [data-go=reverse]{touch-action:none;user-select:none;-webkit-touch-callout:none;flex:1}
+#activity progress,.shot-meter {display:block;height:7px;width:100%;margin:2px 0 16px;accent-color:#098365}
+.shot-meter{background:linear-gradient(to right,#bdcbc0 35%,#118850 35% 65%,#bdcbc0 65%);position:relative;border-radius:8px}
+.shot-meter i{position:absolute;height:16px;width:6px;top:-4px;background:#143334;border-radius:2px}
+#trip-dot{position:absolute;top:0;left:0;width:17px;height:17px;background:#f39922;border:3px solid white;box-shadow:0 0 0 5px #133e4155;border-radius:50%;pointer-events:none}
+body.basic[data-map="yes"] #render{background-image:url("/district/lite/bay.webp")}
+body.basic[data-map="yes"]:not(.interior) #bay {visibility:hidden}
+body.basic[data-map="yes"]:not(.interior) main {
+  background:linear-gradient(#cbeeed 4%,#9ad9da 31%,#2e929e 48%,#075a74 61%,#003c56);
+}
+body.basic[data-map="yes"]:not(.interior) #render {
+  mask-image:linear-gradient(to right,transparent,black 7%,black 93%,transparent),
+             linear-gradient(transparent,black 12%,black 87%,transparent);
+}
+body[data-map=yes]:not(.inside)::before {background:linear-gradient(165deg,#ceefedca,transparent 28%)}
+body[data-map=yes][data-light="3"]:not(.inside)::before {background:linear-gradient(165deg,#051e34ca,transparent 28%)}
+body[data-map=yes]:has(.on-tour):before {display:none}
+body[data-map=yes]:has(.on-tour) header{background:linear-gradient(#fffbeddb,transparent);left:0;right:0;padding:0 var(--edge)}
+body[data-map=yes][data-light="3"]:has(.on-tour) header{background:linear-gradient(#071a34ee,transparent)}
+@media(max-width:850px),(max-aspect-ratio:10/11) {
+  #district:not(.riding) .townBar :is(#pet,.route){display:none}
+  #district #atlas{padding:.84em 1em;font-size:14px;min-height:44px}
+  #district:not(.riding) .townBar{max-width:none}
+  #district :is(#chart,#activity){padding:12px 13px 14px}
+  #district .chart-grid button{font-size:13px;padding:.52em}
+  #district .chart-head h2{font-size:21px}
+  #district .townText p{max-width:75vw}
+  #district #activity {bottom:max(var(--bottom),env(safe-area-inset-bottom))}
+  #district #chart{bottom:calc(var(--bottom) + 54px);max-height:calc(100dvh - var(--top) - var(--bottom) - 63px)}
+}
+@media(max-width:365px){
+  #district #atlas{padding:.75em;font-size:12px;gap:6px}
+  #district[data-map] #ask,body[data-map=yes] #district #ask{font-size:12px;padding:.9em .8em;min-height:44px}
+  #district .chart-grid button {font-size:12px}
+  #district .trip-actions button {font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  #district #activity{max-width:280px;font-size:13px}
+  #district #activity p{margin:4px 0 8px}
+}
+#lodge .switch-demo {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0;
+  border-radius: 12px;
+  background: #e2eee8;
+  color: #123b34;
+  font-weight: 700;
+}
+#trip-dot {translate:-50% -50%; z-index: 2}
+#bay-burst {position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#bay-burst i {position:absolute;height:5px;width:5px;border-radius:100%}

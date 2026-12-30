@@ -9,7 +9,9 @@ import District from '../layouts/District.astro';
 <div id="where"><span class="pin" aria-hidden="true"></span>Batangas, Philippines <span class="clock"></span></div>
 <div class="townText"><h1>Gab’s district<span>.</span></h1><p>Pick a building<span class="rotate-hint"> or drag to rotate</span>. <span class="touch-hint">Pinch</span><span class="wheel-hint">Scroll</span> to zoom.</p></div>
 <div class="pins" role="group" aria-label="Places"></div>
-<div id="trainline" hidden></div><div id="note" role="status" hidden></div><div class="townBar"><button id="pier">Pier</button><button id="pet">Pet Zed</button><button class="route" aria-pressed="false">Ride the train</button><button id="reset" hidden>District</button></div><section id="lodge" hidden aria-label="Inside the district"></section>
+<aside id="chart" aria-label="District map" hidden></aside>
+<section id="activity" aria-label="District activity" hidden></section>
+<div id="trainline" hidden></div><div id="note" role="status" hidden></div><div class="townBar"><button id="atlas" aria-expanded="false" aria-controls="chart">District map</button><button id="pier">Pier</button><button id="pet">Pet Zed</button><button class="route" aria-pressed="false">Ride the train</button><button id="reset" hidden>District</button></div><section id="lodge" hidden aria-label="Inside the district"></section>
 <button id="meet" aria-label="Talk to Mini Gab"></button><button id="ask" aria-expanded="false" aria-controls="chat"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Ask Mini Gab</button>
 <aside id="chat" aria-label="Mini Gab’s portfolio guide" hidden><div class="chathead"><div><b>Mini Gab</b><span>Portfolio guide</span></div><button id="endchat">Close</button></div>
 <div id="conversation" aria-live="polite"></div><div id="suggest"></div><form id="askForm"><input id="prompt" type="text" autocomplete="off" aria-label="Ask about Gab’s work" maxlength="240" placeholder="Ask about my work…"><button>Ask</button></form></aside></section></main>
