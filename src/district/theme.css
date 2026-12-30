@@ -3237,6 +3237,10 @@ body.interior:before {
   font-weight: 700;
 }
 #trainline {
+  pointer-events: auto;
+  max-height: calc(100dvh - var(--top) - var(--bottom) - 68px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   top: var(--top);
   left: var(--edge);
   padding: 1.1em 1.45em;
@@ -3478,6 +3482,7 @@ body.interior:before {
   #district #trainline {
     right: var(--edge);
     top: calc(var(--top) + 58px);
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 126px);
     font-size: 0.88em;
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -3542,7 +3547,7 @@ body.interior:before {
   outline-offset: 0;
 }
 #district .townText p {
-  max-width: 23ch;
+  max-width: 33ch;
   text-wrap: balance;
 }
 [data-map="no"] #district .pins {
@@ -3648,7 +3653,7 @@ body.basic.interior #render {
   background-repeat: no-repeat;
 }
 body.basic[data-map="yes"] #render {
-  cursor: default;
+  cursor: grab;
 }
 body.basic[data-map="yes"]:not(.interior) #render {
   mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent),

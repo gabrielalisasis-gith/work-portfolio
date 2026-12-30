@@ -3154,25 +3154,43 @@ function createDistrict(i) {
     }),
     (Ne.onclick = () => He(qe === -2 ? -1 : -2)),
     (rt.onclick = () => He(-1)));
-  // Keep the point beneath the pointer or pinch midpoint in view. Convert
-  // the screen displacement to ground coordinates before applying rotation.
-  function zoomTo(value, from, to = from) {
-    if (tours.panoramic()) {tours.zoom(value/un);return}
-    const next = limitZoom(value);
-    if (projection && from && next > (s ? 0.6 : 1)) {
-      const { width, shift, lift, tilt, cos, sin } = projection;
-      const right = (point) => point.x / innerWidth - 0.5 + shift;
-      const down = (point) => (point.y / innerHeight - 0.5 - lift) * innerHeight / innerWidth;
-      const startZoom = from.zoom ?? un;
-      const dx = width * (right(from) / startZoom - right(to) / next);
-      const dz = width * (down(from) / startZoom - down(to) / next) / tilt;
-      panX = (from.panX ?? panX) + dx * cos + dz * sin;
-      panZ = (from.panZ ?? panZ) + dz * cos - dx * sin;
+  // Project screen distances onto the ground plane, including the current orbit.
+  // Flat browsers use the same calculation with an unrotated, top-down projection.
+  function shiftMap(dx, dy, startX = panX, startZ = panZ, scale = un) {
+    if (!projection) return;
+    const { width, tilt, cos, sin } = projection;
+    const right = dx * width / innerWidth;
+    const down = dy * width / (innerWidth * tilt);
+    const reach = Math.min(1, scale);
+    const x = startX + right * cos + down * sin;
+    const z = startZ + down * cos - right * sin;
+    panX = Math.max(-29 * reach, Math.min(29 * reach, x));
+    panZ = Math.max((s ? -22 : -15) * reach, Math.min((s ? 18 : 15) * reach, z));
+  }
+  function panBy(dx, dy) {
+    if (tours.panoramic()) {
+      tours.drag(-dx / innerWidth, -dy / innerHeight);
+      return;
     }
-    // Keep the island within reach and recenter on the way back out.
-    const range = clamp((next - .6) * 2.5);
-    panX = Math.max(-29 * range, Math.min(29 * range, panX));
-    panZ = Math.max(-24 * range, Math.min(18 * range, panZ));
+    shiftMap(dx / un, dy / un);
+  }
+  function zoomTo(value, from, to = from) {
+    if (tours.panoramic()) {
+      tours.zoom(value / un);
+      return;
+    }
+    const next = limitZoom(value);
+    if (projection && from) {
+      // The world point under the cursor (or the center of the fingers) stays there.
+      const cx = innerWidth * (0.5 - projection.shift);
+      const cy = innerHeight * (0.5 + projection.lift);
+      const start = from.zoom ?? un;
+      shiftMap(
+        (from.x - cx) / start - (to.x - cx) / next,
+        (from.y - cy) / start - (to.y - cy) / next,
+        from.panX, from.panZ, next,
+      );
+    } else if (projection) shiftMap(0, 0, panX, panZ, next);
     un = next;
   }
   function recenter() {
@@ -3184,6 +3202,7 @@ function createDistrict(i) {
   let yt = () =>
     document.body.dataset.map === "yes" &&
     !tours.open() &&
+    e("#menu-toggle").getAttribute("aria-expanded") !== "true" &&
     !document.body.classList.contains("sailing") &&
     e("#chat").hidden;
   function St(I) {
@@ -3236,15 +3255,28 @@ function createDistrict(i) {
       x: (x1 + x2) / 2,
       y: (y1 + y2) / 2,
       distance: Math.hypot(x1 - x2, y1 - y2),
+      angle: Math.atan2(y2 - y1, x2 - x1),
     };
   }
+  function beginPinch() {
+    pinchStart = { ...pinch(), zoom: un, panX, panZ, yaw: Yt };
+    Cn = true;
+  }
+  function releasePointers() {
+    Et.clear();
+    pinchStart = null;
+    kn = null;
+    Cn = false;
+  }
+  window.addEventListener("blur", releasePointers);
+  window.addEventListener("resize", releasePointers);
   a.addEventListener("pointerdown", (event) => {
-    if (!yt() || (!s && qe !== -1)) return;
+    if (!yt() || (!s && qe !== -1) || event.button !== 0) return;
     kn = [event.clientX, event.clientY];
     Et.set(event.pointerId, kn);
     a.setPointerCapture(event.pointerId);
     Cn = Et.size > 1;
-    pinchStart = Et.size === 2 ? { ...pinch(), zoom: un, panX, panZ } : null;
+    if (Et.size === 2) beginPinch();
   });
   a.addEventListener("pointermove", (event) => {
     if (!yt()) return;
@@ -3256,13 +3288,23 @@ function createDistrict(i) {
     if (!old) return;
     const { clientX: x, clientY: y } = event;
     Et.set(event.pointerId, [x, y]);
-    if (pinchStart || Et.size > 1) {
-      if (Et.size === 2 && pinchStart?.distance > 1 && qe === -1) {
-        const end = pinch();
-        if (tours.panoramic()) {
-          tours.zoom(end.distance / pinchStart.distance);
-          pinchStart.distance = Math.max(2, end.distance);
-        } else zoomTo(pinchStart.zoom * end.distance / pinchStart.distance, pinchStart, end);
+    if (Et.size > 1) {
+      if (Et.size !== 2 || qe !== -1) return;
+      const end = pinch();
+      if (!pinchStart || pinchStart.distance < 4 || end.distance < 4) return beginPinch();
+      const ratio = end.distance / pinchStart.distance;
+      if (tours.panoramic()) {
+        tours.zoom(ratio);
+        beginPinch();
+      } else {
+        zoomTo(pinchStart.zoom * ratio, pinchStart, end);
+        if (s) {
+          // Small changes of hand angle during a pinch should not spin the island.
+          const diff = end.angle - pinchStart.angle;
+          const turn = Math.atan2(Math.sin(diff), Math.cos(diff));
+          Yt = pinchStart.yaw + Math.sign(turn) * Math.max(0, Math.abs(turn) - 0.13);
+        }
+        if (un !== pinchStart.zoom * ratio) beginPinch();
       }
       return;
     }
@@ -3270,8 +3312,8 @@ function createDistrict(i) {
     if (!Cn) return;
     if (tours.panoramic()) {
       tours.drag((x-old[0])/innerWidth,(y-old[1])/innerHeight);
-    } else if (qe === -1 && (event.shiftKey || !s)) {
-      zoomTo(un, {x: old[0], y: old[1]}, {x, y});
+    } else if (qe === -1 && (event.pointerType === "touch" || event.shiftKey || !s)) {
+      panBy(old[0] - x, old[1] - y);
     } else if (qe >= 0) {
       Ke.rotate((x - old[0]) / innerWidth);
     } else {
@@ -3280,8 +3322,13 @@ function createDistrict(i) {
     }
   });
   function ht(I) {
-    if ((Et.delete(I.pointerId), Et.size)) {
-      Cn = !0;
+    if (!Et.delete(I.pointerId)) return;
+    pinchStart = null;
+    if (Et.size) {
+      // Continue the drag with the finger that remains, without triggering a tap.
+      kn = Et.values().next().value;
+      Cn = true;
+      if (Et.size === 2) beginPinch();
       return;
     }
     if (!yt() || !kn || Cn || I.type !== "pointerup" || tours.active()) {
@@ -3324,20 +3371,50 @@ function createDistrict(i) {
       (ce.position.set(ie[0], 0.39, ie[1]), (oi = ye));
     }
   }
-  (a.addEventListener("pointerup", ht),
-    a.addEventListener("pointercancel", ht),
-    a.addEventListener("pointerleave", () => j(-1)),
-    a.addEventListener(
-      "wheel",
-      (I) => {
-        if (!yt() || qe !== -1) return;
-        I.preventDefault();
-        const unit = I.deltaMode === 1 ? 16 : I.deltaMode === 2 ? innerHeight : 1;
-        const speed = I.ctrlKey ? 0.01 : 0.0015;
-        zoomTo(un * Math.exp(-I.deltaY * unit * speed), { x: I.clientX, y: I.clientY });
-      },
-      { passive: !1 },
-    ));
+  a.addEventListener("pointerup", ht);
+  a.addEventListener("pointercancel", ht);
+  a.addEventListener("lostpointercapture", ht);
+  a.addEventListener("pointerleave", () => j(-1));
+
+  // Listen on the surface only. Native scroll containers above it own their input.
+  let safariScale = 0;
+  a.addEventListener("wheel", (event) => {
+    if (!yt() || qe !== -1) return;
+    event.preventDefault();
+    if (safariScale || Et.size > 1) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
+    const dx = event.deltaX * unit;
+    const dy = event.deltaY * unit;
+    if (event.ctrlKey || event.metaKey) {
+      // A trackpad pinch arrives as small Ctrl+wheel deltas in Chrome and Firefox.
+      // Bound larger mouse-wheel steps to keep a single notch from jumping several levels.
+      const amount = Math.sign(dy) * Math.min(0.22, Math.log1p(Math.abs(dy) / 12) / 10);
+      zoomTo(un * Math.exp(-amount), { x: event.clientX, y: event.clientY });
+    } else {
+      const horizontal = event.shiftKey && !dx;
+      const factor = Math.min(1, Math.min(innerWidth, innerHeight) * 0.21 / Math.max(1, Math.hypot(dx, dy)));
+      panBy((horizontal ? dy : dx) * factor, (horizontal ? 0 : dy) * factor);
+    }
+  }, { passive: false });
+  // Safari on macOS exposes trackpad pinch as GestureEvents. Touchscreen pinches
+  // already have pointer contacts, so never apply both streams to one gesture.
+  a.addEventListener("gesturestart", (event) => {
+    if (!yt() || qe !== -1) return;
+    event.preventDefault();
+    if (!Et.size) safariScale = event.scale || 1;
+  }, { passive: false });
+  a.addEventListener("gesturechange", (event) => {
+    if (!safariScale || !yt() || qe !== -1 || Et.size || !(event.scale > 0)) return;
+    event.preventDefault();
+    zoomTo(un * event.scale / safariScale, {
+      x: event.clientX ?? innerWidth / 2,
+      y: event.clientY ?? innerHeight / 2,
+    });
+    safariScale = event.scale;
+  }, { passive: false });
+  const endGesture = () => { safariScale = 0; };
+  window.addEventListener("gestureend", endGesture, true);
+  window.addEventListener("blur", endGesture);
   function jt(I) {
     let Z = qe === -2,
       ie = Z && be,
@@ -3440,7 +3517,7 @@ function createDistrict(i) {
           0,
         ));
     });
-    const dampRate = kn && Cn ? 21 : 9;
+    const dampRate = kn && Cn ? 36 : 14;
     let ji = l() ? 1 : 1 - Math.exp(-we * dampRate);
     const cameraFollow = l() ? 1 : 1 - Math.exp(-we * 6.3);
     ((zt += (Yt - zt) * ji), (Yn += (dn - Yn) * ji), (pi += (un - pi) * ji));
@@ -3656,10 +3733,14 @@ function createDistrict(i) {
       pi = 1;
       Mn = true;
     },
-    key: (I) => {
+    key: (I, shift) => {
       if (I === "Escape" && qe !== -1) He(-1);
-      else if (I === "ArrowLeft") Yt -= 0.5;
-      else if (I === "ArrowRight") Yt += 0.5;
+      else if (qe === -1 && shift && s && I === "ArrowLeft") Yt -= 0.5;
+      else if (qe === -1 && shift && s && I === "ArrowRight") Yt += 0.5;
+      else if (qe === -1 && I === "ArrowLeft") panBy(-64, 0);
+      else if (qe === -1 && I === "ArrowRight") panBy(64, 0);
+      else if (qe === -1 && I === "ArrowUp") panBy(0, -64);
+      else if (qe === -1 && I === "ArrowDown") panBy(0, 64);
       else if (qe === -1 && (I === "+" || I === "=")) zoomTo(un + 0.2);
       else if (qe === -1 && I === "-") zoomTo(un - 0.2);
       else if (qe === -1 && I === "0") recenter();
@@ -5564,7 +5645,7 @@ function startDistrict() {
   let redraw = 3, lastRender = 0;
   const invalidate = () => { redraw = 3; };
   for (const event of ["resize", "pointerdown", "pointerup", "wheel", "keydown", "keyup",
-    "click", "input", "change", "pageshow", "visibilitychange"])
+    "click", "input", "change", "pageshow", "visibilitychange", "gesturechange"])
     window.addEventListener(event, invalidate, { capture: true, passive: true });
   window.addEventListener("pointermove", (event) => {
     if (event.buttons || event.pointerType === "touch" || (d && e)) invalidate();
@@ -5612,7 +5693,7 @@ function startDistrict() {
         select("#menu-toggle").getAttribute("aria-expanded") === "true" ||
         !select("#chat").hidden ||
         select("#district").classList.contains("riding") ||
-        L.ctrlKey ||
+        d || L.ctrlKey || L.metaKey || L.shiftKey ||
         Math.abs(L.deltaY) < 4
       )
         return;
@@ -5658,9 +5739,15 @@ function startDistrict() {
             !select("#district").classList.contains("riding")
           )
             E(!1);
-          else if (L.key === "PageDown" || L.key === "ArrowDown") E(!0);
-          else if (L.key === "PageUp" || L.key === "ArrowUp") E(!1);
-          else if (!d || !_.key(L.key)) return;
+          else if (
+            select("#menu-toggle").getAttribute("aria-expanded") === "true" ||
+            !select("#chart").hidden ||
+            (L.key !== "Escape" && (d && _.state() !== -1 ||
+              L.target.closest("#lodge, #chart, #activity, #trainline")))
+          ) return;
+          else if (!d && (L.key === "PageDown" || L.key === "ArrowDown")) E(!0);
+          else if (d && L.key === "PageUp") E(!1);
+          else if (!d || !_.key(L.key, L.shiftKey)) return;
           L.preventDefault();
         }
       }
