@@ -1,11 +1,11 @@
 import { PerspectiveCamera, Vector3, Fog, CanvasTexture, SRGBColorSpace } from "three";
-import { coastRoute, road, walkRoute, bayRail } from "./coast.js";
+import { coastRoute, road, walkRoute, bayFlight } from "./coast.js";
 
 // Positions in district space. The same list drives the map, hit targets and camera.
 const places = {
   ridge: ["Crater lake", -8, -16.8, 17, "Walk the rim for a view across the bay."],
-  falls: ["Hidden falls", -6, -11.2, 10, "The cascade leads to the Bay Express viaduct."],
-  rail: ["Bay Express", 5, -9.8, 14, "Ride the elevated line to the port."],
+  falls: ["Hidden falls", -6, -11.2, 10, "Watch the Bay Express glide over the falls."],
+  rail: ["Bay Express", 5, -9.8, 14, "Fly across the bay to the port."],
   roof: ["Roof garden", 7.6, -15.3, 16, "Look back across the water from the highest tower."],
   crane: ["Cargo terminal", 24.2, 5.2, 12, "Move the red container from the quay to the ship."],
   court: ["Barangay court", -16.5, 4, 7, "Shoot when the marker enters the green zone."],
@@ -15,7 +15,7 @@ const places = {
   islet: ["Secret cove", 15.9, 12.65, 8, "Zed’s missing toy is tucked behind the rocks."],
   lookout: ["Lighthouse deck", 9.28, 5.25, 10, "Look out over the port and volcanic ridge."],
   drive: ["Drive a jeepney", 0, 0, 10, "Follow the coastal road across both bridges."],
-  walk: ["Walk with Zed", 0, 0, 8, "Walk the seafront with Zed and Mini Gab, your guide bot."],
+  walk: ["Walk with Zed", 0, 0, 8, "Walk the seafront with Mini Gab and Zed."],
   banca: ["Pilot a banca", 0, 8, 12, "Circle the district and sail beneath the bridges."],
   delivery: ["Kitted delivery", 17, 3, 10, "Follow a sample three-pack from the shop to the port."],
   shuttle: ["Supreme Club Tours", -22, 2, 11, "Follow the shuttle on a simulated pickup run."],
@@ -101,9 +101,9 @@ export function journeys({
     const ctx = c.getContext("2d"),
       g = ctx.createLinearGradient(0, 0, 0, 512);
     const pair = [
-      ["#81c6df", "#ffe7bd"],
-      ["#489bcf", "#dff4eb"],
-      ["#705c8c", "#ffab73"],
+      ["#567799", "#ffd8b8"],
+      ["#385b82", "#c8dae2"],
+      ["#383c60", "#fa9d65"],
       ["#091633", "#234667"],
     ][level];
     g.addColorStop(0, pair[0]);
@@ -144,7 +144,7 @@ export function journeys({
         ? control("fireworks", "Watch fireworks", "primary")
         : "<small>Visit all seven stops to unlock fireworks.</small>";
     const content = [
-      '<div class="route-sketch" aria-label="Map of the bay"><svg viewBox="0 0 330 144" aria-hidden="true"><path d="M60 80L165 80 278 80M165 80L165 37 216 34 278 80" fill="none" stroke="#fffcdb" stroke-width="5"/><path fill="#739e57" d="M43 62q-26 24 5 39t39-11Q94 46 43 62M92 18q-40 40 28 35t17-37M182 19q-18 33 26 31t47-19q-10-28-73-12M119 64q-29 40 42 35t47-29M247 65q-26 34 19 38t38-31M115 116q-35-4-25 13t41-3M225 110q-30 0-17 19t34-10"/></svg>' +
+      '<div class="route-sketch" aria-label="Map of the bay"><svg viewBox="0 0 330 144" aria-hidden="true"><path d="M60 80L165 80 278 80" fill="none" stroke="#fffcdb" stroke-width="5"/><path fill="#486774" d="M43 62q-26 24 5 39t39-11Q94 46 43 62M92 18q-40 40 28 35t17-37M182 19q-18 33 26 31t47-19q-10-28-73-12M119 64q-29 40 42 35t47-29M247 65q-26 34 19 38t38-31M115 116q-35-4-25 13t41-3M225 110q-30 0-17 19t34-10"/></svg>' +
         stops
           .map(
             (k, i) =>
@@ -175,7 +175,7 @@ export function journeys({
         end,
       '<div class="chart-grid">' +
         mapButtons([...travel, "rail"]) +
-        control("train", "Island train") +
+        control("train", "Island air train") +
         mapButtons(["fetch", "falls", "lookout"]) +
         control("pet", "Pet Zed") +
         "</div>" +
@@ -583,7 +583,7 @@ export function journeys({
           : m === "walk"
             ? walkRoute.getPointAt(state.progress)
             : m === "rail"
-              ? bayRail.getPointAt(
+              ? bayFlight.getPointAt(
                   0.1 + 0.797 * (1 - Math.cos((0.158 + state.elapsed / 35) * Math.PI * 2)) * 0.5,
                 )
               : road.getPointAt(
@@ -625,9 +625,9 @@ export function journeys({
       const travelYaw = subject.rotation.y + Math.PI;
       const diff = travelYaw - cameraYaw;
       cameraYaw += Math.atan2(Math.sin(diff), Math.cos(diff)) * ease;
-      const yaw = cameraYaw + angle + (m === "rail" ? 0.83 : 0);
+      const yaw = cameraYaw + angle + (m === "rail" ? 0.73 : 0);
       const dist =
-        (m === "walk" ? 3.1 : m === "banca" ? 5.7 : m === "rail" ? 5 : 3.9) *
+        (m === "walk" ? 3.1 : m === "banca" ? 5.7 : m === "rail" ? 5.4 : 3.9) *
         range *
         (frame.phone ? 1.18 : 1);
       destination.copy(subject.position);
@@ -636,7 +636,7 @@ export function journeys({
       const crossing = limit((5.8 - Math.abs(Math.abs(subject.position.x) - 11)) / 3, 0, 1);
       const slope =
         m === "rail"
-          ? 0.67
+          ? 0.31
           : m === "banca"
             ? 0.41
             : m === "walk"
@@ -647,6 +647,12 @@ export function journeys({
       look.y += m === "walk" ? (frame.phone ? -0.07 : 0.47) : frame.phone ? -0.44 : 0.27;
       look.x -= Math.sin(yaw) * 0.7;
       look.z -= Math.cos(yaw) * 0.7;
+      // Leave space for the live route panel beside the rear cabin.
+      if (m === "rail" && !frame.phone) {
+        look.x -= Math.cos(yaw) * 0.97;
+        look.z += Math.sin(yaw) * 0.97;
+        look.y -= 0.86;
+      }
     } else {
       const [, x, z] = places[m];
       const yaw = { ridge: 3.53, lookout: 0.58, roof: 3.02 }[m] + angle;
@@ -663,7 +669,7 @@ export function journeys({
     camera.updateMatrixWorld();
     scene.background = sky(level);
     fog.near = 13;
-    fog.color.set([0xffe0bc, 0xc0ece9, 0xf8a671, 0x19304a][level]);
+    fog.color.set([0xf5d6bc, 0xbacdd6, 0xf8a671, 0x19304a][level]);
     fog.far = level === 3 ? 54 : 71;
     return camera;
   }

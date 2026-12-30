@@ -1,3 +1,5 @@
+import { districtLens } from "./optics.js";
+import {airCar,skimmer} from "./mobility.js";
 import {journeys} from './journeys.js';
 import {createCoastline} from './coast.js';
 import {
@@ -405,14 +407,14 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
       [Q, H] = h(Y);
     ((u[4 * K] = Math.round(((Q + H) / 14) * 255)), (u[4 * K + 3] = 255));
     let q = [
-      [0, 0.143, 10598515],
-      [Q * 0.963, 0.143, 9613408],
-      [Q, 0.11, 9484391],
-      [Q + 0.11 * H, 0.044, 13291901],
-      [Q + 0.18 * H, 0.021, 16176278],
-      [Q + H * 0.82, -0.164, 16768940],
-      [Q + H, -0.302, 15056513],
-      [Q + H + 0.11, -0.37, 16242070],
+      [0, 0.143, 0x766d5d],
+      [Q * 0.963, 0.143, 0x5a6459],
+      [Q, 0.11, 0x84846f],
+      [Q + 0.11 * H, 0.044, 0x998771],
+      [Q + 0.18 * H, 0.021, 0xa19280],
+      [Q + H * 0.82, -0.164, 0xa99980],
+      [Q + H, -0.302, 0x717568],
+      [Q + H + 0.11, -0.37, 0x42514b],
     ];
     for (let [oe, [ne, xe, Pe]] of q.entries()) {
       let Ce = d.length / 3;
@@ -487,20 +489,25 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
  float shallow=1.-smoothstep(.1,3.7,dist+.54*chop);
  float foam=1.-smoothstep(.0,.12,abs(dist-.15-.12*sin(2.*t+sea.y*4.+m)-.22*chop));
  float foam2=1.-smoothstep(0.,.065,abs(dist-.65-.21*sin(1.7*t+sea.x*2.)-.35*chop));
- vec3 c=mix(vec3(.018,.238,.425),vec3(.034,.58,.706),clamp(.39+.48*swell+.088*sin(.56*sea.x+.48*sea.y+chop*3.),0.,1.));
- c=mix(c,vec3(.014,.104,.301),smoothstep(1.,14.,dist)*.63);
- c=mix(c,vec3(.12,.886,.875),shallow*.75);
- c+=.034*(l-.50)+.019*sin(2.5*q.y+t+chop*5.);
- c=c*hue;float f=light*.39+foam*(.52+.44*l)+foam2*shallow*.35*l;
- c=mix(c,mix(vec3(.95,1.,.981),vec3(.24,.84,1.),evening),min(f,1.)*(1.-.48*evening));
- vec4 ref=texture2D(reflection,vec2(uv.x,1.-uv.y)+vec2((m-.5)*.012,(l-.5)*.029));
- c+=vec3(.002,.47,.58)*evening*shallow*(.23+.18*swell+.21*foam);
- c=mix(c,pow(max(ref.rgb,vec3(0.)),vec3(.455)),min(ref.a*.53, .70)*reflectionOn*(.72+.46*m));
- float shine=1.-smoothstep(.01,.21,abs(uv.x-.34+(chop-.5)*.14));
- c+=vec3(1.,.62,.22)*shine*pow(l,4.)*dusk*.74;
- float haze=max(overview*smoothstep(.64,1.005,uv.y),smoothstep(27.,78.,clipPos.w));
- c=mix(c,mix(mix(vec3(.79,.964,.947),vec3(1.,.765,.599),dusk),vec3(.041,.096,.21),evening),haze*.92);
- gl_FragColor=vec4(c,.97);
+ float tide=noise(q*.139+vec2(.008*t,.011*t));
+ float cap=noise(q*vec2(5.6,15.3)+t*.46+1.6*m);
+ vec3 c=mix(vec3(.054,.122,.164),vec3(.18,.324,.369),clamp(.23+.41*swell+.47*tide,0.,1.));
+ c=mix(c,vec3(.093,.191,.226),smoothstep(.9,14.,dist)*.78);
+ c=mix(c,vec3(.161,.428,.438),shallow*.52);
+ c+=.036*(l-.5)+.043*(cap-.5);
+ c=c*hue;
+ float f=light*.23*cap+foam*(.16+.18*cap)+foam2*shallow*.21*l;
+ c=mix(c,mix(vec3(.86,.94,.94),vec3(.21,.45,.56),evening),min(f,1.));
+ vec4 ref=texture2D(reflection,vec2(uv.x,1.-uv.y)+vec2((m-.5)*.012,(l-.5)*.031+(cap-.5)*.017));
+ c+=vec3(.006,.109,.128)*evening*shallow*(.29+.21*swell);
+ c=mix(c,pow(max(ref.rgb,vec3(0.)),vec3(.455)),min(ref.a*.61,.7)*reflectionOn*(.78+.4*m));
+ float shine=1.-smoothstep(.0,.31,abs(uv.x-.66+(chop-.5)*.19));
+ c+=mix(vec3(1.,.732,.46),vec3(.44,.635,.83),evening)*shine*(pow(max(0.,.46*l+.54*cap),5.)*2.4+.06)*(.61+dusk*.7-.45*evening);
+ float haze=max(overview*smoothstep(.56,1.031,uv.y),smoothstep(25.,88.,clipPos.w));
+ c=mix(c,mix(mix(vec3(.71,.778,.802),vec3(.87,.67,.513),dusk),vec3(.096,.155,.218),evening),haze*.97);
+ gl_FragColor=vec4(pow(max(c, vec3(0.)),vec3(2.2)),.97);
+ #include <colorspace_fragment>
+
  }`));
   let P = -10,
     E = 0;
@@ -643,7 +650,7 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
           "uv",
           new Float32BufferAttribute(new Float32Array(66), 2),
         ),
-        mesh(oe, U, [2652241, 6661180, 3243583, 8764731][ne % 4], 0, 0, 0),
+        mesh(oe, U, [0x344e3c,0x45684c,0x476149,0x707857][ne % 4], 0, 0, 0),
         ne % 3 === 0 &&
           ellipsoid(
             oe,
@@ -683,23 +690,13 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
     z = 16772564;
   function B(K, Y, Q, H, q) {
     let oe = group(a, K, 0.16, Y);
-    (oe.scale.setScalar(Q), box(oe, z, 0, 0.75, 0, 1.75, 1.5, 1.65, 0.05));
-    for (let ne = 0; ne < 12; ne++)
-      box(oe, 14988162, 0, 0.14 + ne * 0.11, 0.832, 1.75, 0.024, 0.016);
+    oe.scale.setScalar(Q);
+    box(oe,0x364754,0,.75,0,1.75,1.5,1.65);
+    box(oe,0x73838c,.05,1.56,0,1.96,.14,1.81);
+    box(oe,0x273239,.04,1.66,0,1.72,.087,1.54);
+    for(let k=0;k<9;k++) box(oe,0x43576a,-.62+k*.16,1.727,.06,.111,.064,1.21);
     for (let ne of [-1, 1]) {
-      box(oe, H, 0.55 * ne, 1.78, 0, 1.32, 0.12, 2.09, 0.028).rotation.z =
-        -0.52 * ne;
-      for (let xe = -4; xe <= 4; xe++)
-        box(
-          oe,
-          H,
-          0.55 * ne,
-          1.845,
-          xe * 0.226,
-          1.32,
-          0.038,
-          0.047,
-        ).rotation.z = -0.52 * ne;
+      for(let k=0;k<8;k++) box(oe,0xa1977b,ne*.898,.807,.61-k*.172,.082,1.39,.046);
       (box(oe, D, 0.54 * ne, 0.78, 0.86, 0.43, 0.61, 0.05),
         box(oe, D, 0.88 * ne, 0.81, 0, 0.05, 0.67, 0.89),
         box(oe, F, 0.76 * ne, 0.6, 1.21, 0.075, 1.18, 0.075));
@@ -722,8 +719,8 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
       sign(oe, 0, 1.51, 0.96, 1.63, 0.37, q),
       combineStaticGeometry(oe));
   }
-  (B(-10.2, -0.34, 0.95, 14181433, "GAB'S HOUSE"),
-    B(10.15, -0.24, 0.78, 1281145, "KAPE"));
+  (B(-10.2, -0.34, 0.95, 0x3b545d, "GAB'S HOUSE"),
+    B(10.15, -0.24, 0.78, 0x37464e, "KAPE"));
   for (let K of [-1, 1]) {
     for (let Y = 0; Y < 8; Y++)
       box(
@@ -892,20 +889,20 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
       let [ne, xe, Pe] = n;
       (xe.position.set(
         ...[
-          [-9, 9, 7],
-          [-6, 13, 7],
-          [10, 5, 6],
-          [-4, 11, 8],
+          [-11, 6, -3],
+          [9, 9, -5],
+          [11, 5, -4],
+          [-4, 10, 7],
         ][re],
       ),
         xe.position.multiplyScalar(4),
-        xe.color.setHex([16765603, 16773848, 16750937, 10733055][re]),
-        (xe.intensity = [2.2, 2.13, 2.69, 1.29][re]),
-        ne.color.setHex([16775150, 16775149, 16766154, 9219321][re]),
-        (ne.intensity = [1.83, 1.84, 1.47, 0.96][re]),
-        ne.groundColor.setHex(q ? 4673424 : 12767720),
-        (Pe.intensity = q ? 0.79 : 0.63),
-        Pe.color.setHex(q ? 10934527 : 16774367),
+        xe.color.setHex([0xffc58e,0xffe5bc,0xffa063,0xa1c5e6][re]),
+        (xe.intensity = [3.51,3.19,3.77,1.27][re]),
+        ne.color.setHex([0xc6dcf2,0xd7e8fa,0xb1caec,0x8eafdb][re]),
+        (ne.intensity = [1.24,1.34,1.1,.84][re]),
+        ne.groundColor.setHex(q ? 0x293f51 : 0x927f72),
+        (Pe.intensity = q ? .52 : .61),
+        Pe.color.setHex(q ? 0x81aacf : 0xabcfee),
         (g.visible = q || oe),
         y.color.setHex(q ? 16768640 : 16766110),
         (C.uniforms.evening.value = +q),
@@ -915,7 +912,7 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
             [1.22, 1.01, 0.95],
             [1, 1, 1],
             [1.45, 0.828, 0.77],
-            [0.32, 0.325, 0.62],
+            [.273,.449,.582],
           ][re],
         ),
         (H = !0));
@@ -941,7 +938,7 @@ var Lr = 1518647,
   Fo = 16432190;
 // Ceramic housings and exposed servos. The luminous inserts share the same
 // vertex batch as their housing, including on the instanced street robots.
-const shell = 0xf0f8ff,
+const shell = 0x98a8ae,
   joint = 0x142037,
   visor = 0x031128,
   signal = 0x43fffc;
@@ -965,21 +962,19 @@ function sealRobot(node) {
 }
 function streetBot(parent, stripe, antenna = false) {
   const body = group(parent);
-  box(body, joint, 0, 0.24, 0, 0.123, 0.187, 0.098);
-  box(body, stripe, 0, 0.257, 0, 0.164, 0.121, 0.133);
-  box(body, signal, 0, 0.268, 0.068, 0.079, 0.026, 0.012);
-  box(body, shell, 0, 0.425, 0, 0.26, 0.185, 0.185, 0.052);
-  box(body, visor, 0, 0.424, 0.085, 0.229, 0.122, 0.04, 0.019);
-  box(body, joint, 0, 0.434, -0.093, 0.171, 0.05, 0.013);
-  box(body, signal, 0, 0.434, -0.102, 0.124, 0.019, 0.012);
-  if (antenna) {
-    box(body, joint, 0.073, 0.549, 0, 0.013, 0.074, 0.013);
-    box(body, signal, 0.073, 0.588, 0, 0.034, 0.033, 0.034);
-  }
-  const limbs = [];
-  for (const side of [-1, 1]) {
-    box(body, signal, side * 0.052, 0.43, 0.108, 0.029, 0.059, 0.014);
-    box(body, stripe, side * 0.131, 0.425, 0, 0.035, 0.093, 0.074);
+  const trim = stripe===ds || stripe===Fo ? 0xae6130 : stripe===Yi ? 0xb8bec1 : 0x446170;
+  cylinder(body, joint, 0, .215, 0, .057,.135,.046,7);
+  cylinder(body, trim,0,.282,0,.059,.107,.091,8);
+  box(body,joint,0,.337,0,.055,.072,.054);
+  box(body,shell,0,.394,0,.125,.109,.131,.027);
+  box(body,visor,0,.399,.048,.128,.057,.055,.013);
+  box(body,signal,0,.4,.077,.089,.009,.008);
+  box(body,joint,0,.267,-.055,.083,.122,.064);
+  box(body,signal,0,.289,-.089,.055,.012,.008);
+  if(antenna)box(body,joint,.038,.39,-.075,.009,.133,.01);
+  const limbs=[];
+  for(const side of [-1,1]){
+    box(body,trim,side*.065,.38,0,.015,.052,.041);
     const leg = group(body, side * 0.043, 0.177);
     box(leg, joint, 0, -0.072, 0, 0.048, 0.146, 0.049);
     box(leg, shell, 0, -0.105, 0, 0.064, 0.069, 0.072);
@@ -987,7 +982,7 @@ function streetBot(parent, stripe, antenna = false) {
     const arm = group(body, side * 0.102, 0.296);
     box(arm, joint, 0, -0.065, 0, 0.039, 0.151, 0.046);
     box(arm, shell, 0, -0.043, 0, 0.054, 0.095, 0.071);
-    box(arm, stripe, 0, -0.107, 0, 0.055, 0.03, 0.071);
+    box(arm, trim, 0, -0.107, 0, 0.055, 0.03, 0.071);
     limbs.push(sealRobot(arm), sealRobot(leg));
   }
   body.walk = (time, stride = 1) => {
@@ -999,56 +994,6 @@ function streetBot(parent, stripe, antenna = false) {
   return sealRobot(body);
 }
 
-// A separate articulated guide keeps the human on the landing page intact.
-function guideBot() {
-  const base = group(),
-    torso = group(base, 0, 1.44),
-    head = group(torso, 0, 1.91);
-  const legs = [],
-    arms = [],
-    trim = 0xff7532;
-  cylinder(torso, joint, 0, 0.59, 0, 0.397, 1.57, 0.35, 16);
-  box(torso, shell, 0, 0.66, 0, 1.19, 1.03, 0.88, 0.29);
-  box(torso, visor, 0, 0.76, 0.432, 0.63, 0.35, 0.107, 0.052);
-  box(torso, signal, 0, 0.76, 0.491, 0.38, 0.089, 0.02, 0.009);
-  box(torso, joint, 0, 0.68, -0.481, 0.78, 0.83, 0.25, 0.085);
-  for (let i = 0; i < 3; i++) box(torso, signal, 0, 0.84 - i * 0.173, -0.61, 0.448, 0.077, 0.02);
-  box(head, shell, 0, 0, 0, 2.08, 1.43, 1.47, 0.493);
-  box(head, joint, 0, -0.026, 0.493, 1.985, 1.208, 0.73, 0.36);
-  box(head, visor, 0, -0.026, 0.628, 1.849, 1.06, 0.52, 0.253);
-  box(head, joint, 0, 0, -0.623, 1.68, 0.48, 0.265, 0.119);
-  box(head, signal, 0, 0, -0.763, 1.15, 0.114, 0.027, 0.012);
-  cylinder(head, joint, 0.62, 0.802, -0.13, 0.04, 0.475);
-  ellipsoid(head, signal, 0.62, 1.078, -0.13, 0.103);
-  for (const side of [-1, 1]) {
-    box(head, signal, side * 0.407, 0.01, 0.89, 0.172, 0.461, 0.106, 0.052);
-    box(head, trim, side * 0.608, -0.238, 0.864, 0.167, 0.053, 0.028);
-    for (const [offset, radius, depth, col] of [
-      [1.013, 0.392, 0.166, joint],
-      [1.101, 0.311, 0.13, trim],
-      [1.177, 0.193, 0.057, signal],
-    ])
-      cylinder(head, col, side * offset, -0.033, 0, radius, depth, radius, 18).rotation.z = Math.PI / 2;
-    const hip = group(base, side * 0.302, 1.32);
-    cylinder(hip, joint, 0, -0.51, 0, 0.154, 1.17);
-    box(hip, shell, 0, -0.263, 0, 0.418, 0.446, 0.496, 0.129);
-    box(hip, shell, 0, -0.877, 0, 0.497, 0.46, 0.559, 0.143);
-    box(hip, joint, 0, -1.178, 0.082, 0.547, 0.28, 0.799, 0.11);
-    box(hip, trim, 0, -1.125, 0.303, 0.565, 0.124, 0.372, 0.061);
-    legs.push(sealRobot(hip));
-    const shoulder = group(torso, side * 0.73, 0.968);
-    const elbow = group(shoulder, 0, -0.55);
-    cylinder(shoulder, joint, 0, -0.256, 0, 0.128, 0.728);
-    box(shoulder, trim, 0, -0.079, 0, 0.386, 0.474, 0.532, 0.176);
-    ellipsoid(elbow, joint, 0, 0, 0, 0.177);
-    box(elbow, shell, 0, -0.289, 0, 0.387, 0.459, 0.467, 0.106);
-    cylinder(elbow, joint, 0, -0.546, 0, 0.156, 0.185);
-    for (const finger of [-1, 1])
-      box(elbow, joint, finger * 0.128, -0.72, 0.048, 0.101, 0.228, 0.255, 0.041);
-    arms.push([sealRobot(shoulder), sealRobot(elbow)]);
-  }
-  return { base, torso: sealRobot(torso), head: sealRobot(head), legs, arms };
-}
 function createActors(i, e, t, n, s) {
   let r = group(i);
   const actors = animatedSets(r);
@@ -1080,42 +1025,26 @@ function createActors(i, e, t, n, s) {
     let w = (E % 2 ? 1 : -1) * 4.08,
       y = (E < 2 ? -1 : 1) * 4.39,
       g = Math.sign(y);
-    (box(f, 9924693, w, 0.241, y + g * 0.431, 1.71, 0.18, 0.265),
+    (box(f, 0x455863, w, 0.241, y + g * 0.431, 1.91, 0.18, 0.361),
       box(f, 1852988, w, 0.385, y + g * 0.55, 0.11, 0.68, 0.08),
-      box(f, Fo, w, 0.77, y + g * 0.55, 0.445, 0.2, 0.067, 0.035));
+      box(f, 0x8abbc4, w, 0.77, y + g * 0.55, 0.445, 0.2, 0.067, 0.035));
     let v = resident(r, E % 2 ? Fo : ds);
     (v.position.set(w, 0.334, y + g * 0.471), u.push(v));
   }
   combineStaticGeometry(f);
-  for (let [E, w] of e.entries()) {
-    let y = group(w);
-    for (let g of [-1, 1]) {
-      for (let v of [-1, 1]) {
-        let F = group(w, 0, 0.337, 0.282 * g);
-        (box(F, E ? Eh : ds, 0, 0, 0, 0.142, 0.531, 0.019),
-          box(F, 8503752, 0, 0.09, 0.014 * g, 0.104, 0.212, 0.019),
-          combineStaticGeometry(F),
-          h.push([F, v]));
-      }
-      for (let v of [-1, 1])
-        ellipsoid(
-          y,
-          v < 0 ? signal : shell,
-          0.331 * v,
-          0.397,
-          0.237 * g,
-          0.059,
-          0.094,
-          0.039,
-        );
-    }
-    combineStaticGeometry(y);
+  // Sliding platform gates are attached to the cars, not to the road below.
+  for (const car of e) for(const side of [-1,1])for(const direction of [-1,1]){
+    const leaf=group(car,0,.292,.278*side);
+    box(leaf,0x657781,0,0,0,.126,.362,.021);
+    box(leaf,0x11222a,0,.063,.012*side,.097,.166,.012);
+    combineStaticGeometry(leaf);
+    h.push([leaf,direction]);
   }
   let x = paintSurface(r, 4.83, 0.574, -2.18, 3.39, 1.86, (E, w, y) => {
-    ((E.fillStyle = "#208454"), E.fillRect(0, 0, w, y));
+    ((E.fillStyle = "#324d46"), E.fillRect(0, 0, w, y));
     for (let g = 0; g < 12; g += 2)
-      ((E.fillStyle = "#339c57"), E.fillRect((g * w) / 12, 0, w / 12, y));
-    ((E.fillStyle = "#d39a55"),
+      ((E.fillStyle = "#40594d"), E.fillRect((g * w) / 12, 0, w / 12, y));
+    ((E.fillStyle = "#986a50"),
       E.beginPath(),
       E.moveTo(320, 323),
       E.arc(320, 323, 295, -2.36, -0.78),
@@ -1328,7 +1257,7 @@ function createActors(i, e, t, n, s) {
         q = 1 - Math.exp(-B * 5.6);
       ((d.position.x += Q * q),
         (d.position.z += H * q),
-        (d.position.y = g && F > 0.55 ? 0.56 : 0.325),
+        (d.position.y = g && F > 0.55 ? e[0].position.y + .21 : 0.325),
         d.scale.setScalar(g && F > 0.55 ? 0.39 : 0.78),
         Math.hypot(Q, H) > 0.115
           ? (d.rotation.y = Math.atan2(Q, H))
@@ -1352,7 +1281,7 @@ var fs = 1074263,
   Bn = 16772552,
   Gl = 16775403,
   Hl = 1794176;
-function createInterior(i, { src: e, pier: t, projects: n }) {
+function createInterior(i, { src: e, pier: t, projects: n, invalidate }) {
   let s = new Scene(),
     r = group(s),
     o = group(r),
@@ -1382,6 +1311,7 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
               let re = N.image.width / N.image.height;
               (N.repeat.set(Math.min(1, v / F / re), Math.min(1, (F / v) * re)),
                 N.offset.set((1 - N.repeat.x) / 2, 1 - N.repeat.y));
+              invalidate();
             })),
           B.color.setHex(16777215),
           (B.map = M[G]),
@@ -1910,30 +1840,34 @@ function createInterior(i, { src: e, pier: t, projects: n }) {
   if (i === 5) {
     (P.position.set(-1.51, 0.106, 0.49),
       P.scale.setScalar(0.53),
-      cylinder(o, Bo, 0, -0.73, 0, 3.33, 1.02, 3.49, 40),
-      cylinder(o, Bn, 0, -0.131, 0, 3.766, 0.378, 3.766, 44),
-      cylinder(o, 10972226, 0, 0.048, 0, 3.532, 0.088, 3.532, 44));
+      cylinder(o, 0x243543, 0, -0.73, 0, 3.33, 1.02, 3.49, 40),
+      cylinder(o, 0x536d7d, 0, -0.131, 0, 3.766, 0.378, 3.766, 44),
+      cylinder(o, 0x4a5961, 0, 0.048, 0, 3.532, 0.088, 3.532, 64));
+    for (const [height, radius] of [[-0.017, 3.768], [-0.24, 3.768], [0.092, 3.29]]) {
+      const rim = mesh(o, new TorusGeometry(radius, 0.018, 5, 72), unlit(0x8ce5ff), 0, height, 0);
+      rim.rotation.x = Math.PI / 2;
+    }
     for (let y = 0; y < 30; y++) {
       let g = (y * TAU) / 30;
       if (y < 4 || y > 24) continue;
       let v = (F, D) => [3.47 * sin(F), D, 3.47 * cos(F)];
       rod(o, hn, v(g, 0.07), v(g, 1.31), 0.034);
       for (let F of [0.7, 1.31])
-        rod(o, F > 0.8 ? Dr : hn, v(g, F), v(g + TAU / 30, F), 0.042);
+        rod(o, F > 0.8 ? 0x8cabbf : hn, v(g, F), v(g + TAU / 30, F), 0.042);
     }
     let w = group(r, 1.05, 1.946, 0.487);
     for (let y of [-1, 0, 1])
       rod(
         o,
-        qs,
+        0x384654,
         [1.05 + y * 0.733, 0.09, y ? 0.917 : -0.36],
         [1.05, 1.936, 0.487],
         0.072,
       );
-    rod(w, Dr, [0, 0, -0.97], [0, 0, 0.91], 0.347, 0.222, 24);
+    rod(w, 0x95a4aa, [0, 0, -0.97], [0, 0, 0.91], 0.347, 0.222, 24);
     for (let y of [-0.871, 0.744])
       rod(w, hn, [0, 0, y], [0, 0, y + 0.132], 0.384, 0.384, 22);
-    (ellipsoid(w, Hl, 0, 0, 0.884, 0.293, 0.293, 0.044),
+    (ellipsoid(w, 0x0e4e69, 0, 0, 0.884, 0.293, 0.293, 0.044),
       f(w, 0),
       c.push((y) => {
         ((w.rotation.y = -0.51 + 0.33 * sin(y * 0.59)), (w.rotation.x = -0.22));
@@ -2435,13 +2369,13 @@ function createDistrict(i) {
     M = x * 2,
     m = 0xe9f9ff,
     p = 0xc1dceb,
-    S = 0xff642b,
+    S = 0xb26742,
     _ = 0x7c9db2,
     b = 0x25354d,
     C = 0x0b2032,
-    P = 0x126087,
-    E = 0x23c9ce,
-    w = 0x1d5b83,
+    P = 0x334655,
+    E = 0x57777b,
+    w = 0x404f56,
     y = 9229145,
     g = 16759330,
     v = new Group();
@@ -2523,16 +2457,11 @@ function createDistrict(i) {
     );
     wn.castShadow = !1;
   }
-  N(0, 0.145, 0, 16.62, 0.145, 7.86, 0x8aa5bf, 0.07);
+  N(0, 0.145, 0, 16.62, 0.145, 7.86, 0x5e6973, 0.07);
+  const plazaTrees = [];
   function oe(I, Z, ie = 1, we = 0, Se = 0.2) {
-    let Je = ie * (0.75 + f() * 0.35);
-    se(I, Se + Je * 0.36, Z, Je * 0.068, Je * 0.72, 8539441, 7);
-    let ze = [2993523, 3710303, 6207558, 9095492, 2263397][Math.floor(f() * 5)];
-    we
-      ? (se(I, Se + Je * 0.93, Z, Je * 0.42, Je * 1.24, ze, 9, 0.02),
-        se(I, Se + Je * 1.31, Z, Je * 0.31, Je * 0.85, ze, 9, 0.02))
-      : (re(I, Se + Je * 0.87, Z, Je * 0.375, ze, 1.22),
-        re(I + 0.15 * ie, Se + Je * 0.85, Z + 0.08, 0.245 * Je, ze));
+    const height = ie * (0.75 + f() * 0.35);
+    plazaTrees.push([I, Se, Z, height * (we ? 1.32 : 1.09)]);
   }
   let ne = [];
   function xe(I, Z) {
@@ -2655,7 +2584,7 @@ function createDistrict(i) {
       3.9,
       0.17,
       0.145,
-      I === 1 ? m : S,
+      I === 1 ? _ : S,
     );
   N(Ce, 1.21, $e - 1.18, 4.01, 0.084, 0.75, S, 0.03);
   for (let I of [-1, 1]) N(Ce + I * 1.8, 0.89, $e - 1.3, 0.052, 0.65, 0.054, m);
@@ -2669,19 +2598,11 @@ function createDistrict(i) {
     for (let ft = -1; ft <= 1; ft++)
       (N(I + ft * ie * 0.292, 0.76, Ze, ie * 0.236, 0.78, 0.06, 2445418),
         N(I + ft * ie * 0.292, 0.74, Ze + 0.04, 0.028, 0.8, 0.049, m));
-    for (let ft = 0; ft < 11; ft++) {
-      let It = N(
-        I + (ft - 5) * ie * 0.087,
-        1.24,
-        Ze + 0.135,
-        ie * 0.09,
-        0.125,
-        0.43,
-        ft % 2 === 0 ? Je : m,
-        0.02,
-      );
-      It.rotation.x = 0.32;
-    }
+    // Cantilevered glass canopy with an inset strip of light and steel fins.
+    N(I, 1.21, Ze + 0.135, ie * 1.03, 0.069, 0.425, C);
+    N(I, 1.208, Ze + 0.349, ie * 0.945, 0.014, 0.012, 0xc4ecff);
+    for (let fin = -2; fin <= 2; fin++)
+      N(I + fin * ie * 0.216, 1.248, Ze + 0.134, 0.024, 0.04, 0.435, 0x95a8b6);
     for (let ft = -1; ft <= 1; ft++)
       N(
         I + ie * 0.5,
@@ -2693,15 +2614,15 @@ function createDistrict(i) {
         2377054,
       );
     (N(I, Se + 0.71, Z, ie * 0.82, 0.55, 0.21, Je, 0.05),
-      q(tt, I, Se + 0.717, Z + 0.112, ie * 0.74, 0.433, "#ffeac1", "#1d2732"));
+      q(tt, I, Se + 0.717, Z + 0.112, ie * 0.74, 0.433, "#101d2c", "#b7eaf6"));
   }
-  (ue(-5.98, 1.97, 2.7, 1.72, 1.18, S, 0x416489, "POST"),
-    ue(-3.14, 2.09, 1.37, 1.51, 1.9, E, 0x468498, "MAIL"),
+  (ue(-5.98, 1.97, 2.7, 1.72, 1.18, S, 0x40505d, "POST"),
+    ue(-3.14, 2.09, 1.37, 1.51, 1.9, E, 0x547273, "MAIL"),
     N(-6.75, 0.527, 3.38, 1.27, 0.33, 0.28, S, 0.06));
   for (let I = 0; I < 3; I++)
     N(-7.16 + I * 0.37, 0.56, 3.526, 0.2, 0.055, 0.02, C);
-  ue(4.06, 2.16, 2.85, 2.02, 1.24, P, 0x7198b6, "STUDIO");
-  let me = new TextureLoader().load(o[4]);
+  ue(4.06, 2.16, 2.85, 2.02, 1.24, P, 0x485764, "STUDIO");
+  let me = new TextureLoader().load(o[4], i.invalidate);
   ((me.colorSpace = SRGBColorSpace),
     (me.anisotropy = 4),
     N(4.05, 2.37, 2.37, 2.92, 1.82, 0.18, C, 0.064),
@@ -2722,7 +2643,7 @@ function createDistrict(i) {
   for (const side of [-1, 1]) {
     for (const row of [-1, 1]) {
       const lawn = side * 1.55;
-      N(lawn, 0.364, row * 2.21, 1.06, 0.042, 2.58, 0x398571, 0.018);
+      N(lawn, 0.364, row * 2.21, 1.06, 0.042, 2.58, 0x475c4f, 0.018);
       for (const pz of [1.25, 1.56, 1.87, 2.18, 2.49, 2.8, 3.11])
         N(side * 1.02, 0.383, row * pz, 0.323, 0.026, 0.275, 0xd3dfed, 0.012);
       for (const pz of [1.38, 2.99]) {
@@ -2812,49 +2733,23 @@ function createDistrict(i) {
       Z -= De;
     }
   }
-  for (let I = 0; I < 292; I++) {
-    let [Z, ie, we] = T((R * I) / 292);
-    N(Z, 0.247, ie, (R / 292) * 0.55, 0.066, 0.53, 0x1d4160, 0, -we);
-    for (let Se of [-1, 1])
-      N(
-        Z - Math.sin(we) * 0.18 * Se,
-        0.298,
-        ie + Math.cos(we) * 0.18 * Se,
-        (R / 292) * 1.08,
-        0.055,
-        0.052,
-        0x5faeba,
-        0,
-        -we,
-      );
-  }
-  let J = [];
-  for (let I = 0; I < 4; I++) {
-    let Z = K();
-    (J.push(Z),
-      (F = Z),
-      N(0, 0.19, 0, 1.16, 0.34, 0.52, I === 0 ? S : m, 0.085),
-      N(0, 0.45, 0, 1.13, 0.4, 0.532, C, 0.083),
-      N(0, 0.68, 0, 1.16, 0.131, 0.55, I === 0 ? S : E, 0.06),
-      N(0, 0.78, 0, 0.59, 0.085, 0.31, _, 0.027));
-    for (let ie = -1; ie <= 1; ie++)
-      N(ie * 0.35, 0.453, 0, 0.058, 0.394, 0.544, I === 0 ? S : m);
-    for (let ie of [-1, 1])
-      (N(0, 0.23, ie * 0.265, 1.06, 0.08, 0.015, S),
-        I || re(0.575, 0.32, ie * 0.16, 0.058, m));
-  }
+  // The island service has no permanent guideway. Its ports are the only ground structures.
+  const J = Array.from({length:4},(_,i)=>{
+    const car=K();
+    const cabin = group(car);
+    cabin.rotation.y=Math.PI/2;
+    cabin.scale.setScalar(.761);
+    cabin.add(airCar(i===0?1:i===3?-1:0));
+    return car;
+  });
   let le = [];
   for (let I = 0; I < 4; I++) {
     let Z = K();
     (le.push(Z), (F = Z));
-    let ie = [g, P, S, m][I];
-    (N(0, 0.15, 0, 0.61, 0.18, 0.31, ie, 0.05),
-      N(0, 0.263, 0, 0.37, 0.145, 0.3, C, 0.04),
-      N(0, 0.341, 0, 0.34, 0.04, 0.31, ie));
-    for (let we of [-1, 1]) {
-      let Se = se(we * 0.19, 0.076, 0, 0.068, 0.33, C, 9);
-      Se.rotation.x = x * 0.5;
-    }
+    let auto=skimmer([0x47525a,0x7b8f93,0x975535,0xadc0c3][I]);
+    auto.scale.setScalar(.62);
+    auto.rotation.y=x*.5;
+    Z.add(auto);
   }
   F = v;
   let pe = [];
@@ -2886,25 +2781,9 @@ function createDistrict(i) {
       ).scale.set(-0.85, 0.78, 1));
   }
   F = v;
-  for (let I = 0; I < 0; I++) {
-    let Z = f() * 33 - 16.5,
-      ie = f() * 26 - 13;
-    if (Math.abs(Z) > 7.82 || Math.abs(ie) > 5.48) {
-      let we = N(
-        Z,
-        -0.52,
-        ie,
-        0.07 + f() * 0.4,
-        0.008,
-        0.012 + f() * 0.04,
-        15335423,
-      );
-      we.castShadow = !1;
-    }
-  }
   let he = new Mesh(
     new PlaneGeometry(70, 60),
-    new ShadowMaterial({ opacity: 0.195, color: 1004631 }),
+    new ShadowMaterial({ opacity: 0.195, color: 1004631, depthWrite: false }),
   );
   ((he.position.y = -0.51),
     (he.rotation.x = -x / 2),
@@ -2933,7 +2812,7 @@ function createDistrict(i) {
       "Lighthouse",
     ],
     ot = [
-      [-5.03, 1.97, -2.2, 4.86, 3.36, 2.46],
+      [-5.03, 2.61, -2.2, 4.86, 4.64, 2.46],
       [4.8, 0.92, -2.12, 4.58, 1.48, 2.96],
       [-4.88, 1.31, 2.23, 4.99, 2.2, 2.14],
       [4.46, 1.73, 2.18, 4.39, 2.85, 2.16],
@@ -2990,7 +2869,7 @@ function createDistrict(i) {
     }
   }
   let qt = [
-    ["OPS HQ", -6.22, 3.73, -1.51, 1.81, "#133946"],
+    ["OPS HQ", -6.22, 3.86, -1.58, 1.81, "#133946"],
     ["SHOP", 4.83, 1.56, -3.04, 1.98, "#b93d23"],
     ["POST", -6.04, 2.01, 2.18, 2.09, "#b43827"],
     ["WEB", 4.08, 3.57, 2.4, 1.61, "#0c616d"],
@@ -2999,8 +2878,8 @@ function createDistrict(i) {
   ];
   for (let [I, Z, ie, we, Se, Je] of qt) {
     let ze = group(V, Z, ie, we);
-    (box(ze, 16772549, 0, 0, 0, Se + 0.066, 0.522, 0.085, 0.044),
-      sign(ze, 0, 0, 0.049, Se, 0.459, I, Je));
+    (box(ze, 0x65717d, 0, 0, 0, Se + 0.066, 0.522, 0.085, 0.044),
+      sign(ze, 0, 0, 0.049, Se, 0.459, I, "#10232e"));
     for (let tt of [-1, 1])
       box(ze, 4083271, tt * Se * 0.29, -0.298, 0, 0.044, 0.36, 0.05);
     We(ze);
@@ -3050,7 +2929,7 @@ function createDistrict(i) {
       if (!s || l() || i.hasCover() || !lastScene || lastScene.busy) return;
       s.shadowMap.enabled = true;
       s.shadowMap.autoUpdate = false;
-      n(viewCamera || u);
+      n(viewCamera || u, pt);
       s.shadowMap.enabled = false;
       i.holdFrame("tour");
     },
@@ -3185,7 +3064,7 @@ function createDistrict(i) {
       (e("#trainline").hidden = I !== -2),
       (fe.hidden = I < 0),
       (rt.hidden = I === -1),
-      (Ne.textContent = I === -2 ? "End ride" : "Ride the train"),
+      (Ne.textContent = I === -2 ? "End ride" : "Ride air train"),
       Ne.setAttribute("aria-pressed", I === -2),
       I >= 0 &&
         (Ke.open(I, Z),
@@ -3201,8 +3080,7 @@ function createDistrict(i) {
         (be = !0),
         (Ie = kt >= 0 ? kt : st()),
         kt >= 0 && (A = Math.max(3.6, A)),
-        i.pier.walk(Ie % 2 ? 4.08 : -4.08, Ie < 2 ? -3.71 : 3.71),
-        Xe("Boarding at " + Ye[Ie])),
+        i.pier.walk(Ie % 2 ? 4.08 : -4.08, Ie < 2 ? -3.71 : 3.71)),
       I === -1 && i.pier.visit(-1),
       s || window.updateFallback?.(),
       I === -1 &&
@@ -3211,7 +3089,7 @@ function createDistrict(i) {
         $[0].focus({ preventScroll: !0 }));
   }
   ((e("#trainline").innerHTML =
-    "<span>Island line</span>" +
+    '<span aria-live="polite">Island air train</span>' +
     [0, 1, 3, 2]
       .map(
         (I) =>
@@ -3238,7 +3116,7 @@ function createDistrict(i) {
           He(Gt);
           return;
         }
-        (Xe("Next stop \xB7 " + Ye[Gt]), A && kt === Gt && !be && (A = 0.64));
+        if (A && kt === Gt && !be) A = 0.64;
       }
     }),
     (Ne.onclick = () => He(qe === -2 ? -1 : -2)),
@@ -3550,22 +3428,34 @@ function createDistrict(i) {
     function Je() {
       return we && kt === Gt && A <= 0.44;
     }
+    // All cabins share the same descent, including the one still rounding a bend.
+    let nearest = R;
+    for (const stop of je) {
+      const diff = Math.abs($t - stop);
+      nearest = Math.min(nearest, diff, R - diff);
+    }
+    const lift = 0.49 + 2.78 * smoothStep(nearest / 3.33);
     if (
       (J.forEach((ze, tt) => {
-        let [Ze, ft, It] = T($t - tt * 1.24);
-        (ze.position.set(Ze, 0.348, ft), (ze.rotation.y = -It));
+        const [Ze, ft, It] = T($t - tt * 1.24);
+        ze.position.set(Ze, lift + 0.028 * sin(ye * 2 - tt * 0.34), ft);
+        const yaw = T($t - tt * 1.24 + 0.26)[2];
+        const roll = Math.atan2(sin(yaw - It), cos(yaw - It));
+        ze.rotation.set(-0.51 * roll, -It, 0, "YXZ");
       }),
       Z)
     ) {
       be || (it += I);
-      let ze = be ? "Boarding \xB7 " + Ye[Ie] : kt < 0 ? "Island line" : Ye[kt];
+      const ze = Gt >= 0
+        ? "Next stop · " + Ye[Gt]
+        : be ? "Boarding · " + Ye[Ie] : kt < 0 ? "Island air train" : Ye[kt];
       e("#trainline span").textContent !== ze &&
         (e("#trainline span").textContent = ze);
     }
   }
   function prepareCoast(low) {
     if(!s || coast)return;
-    coast=createCoastline(t,{sign,person:streetBot,animatedSets,low});
+    coast = createCoastline(t, { sign, person: streetBot, animatedSets, low, plazaTrees });
     coast.root.visible=false;
   }
   let lastScene = null;
@@ -3684,7 +3574,7 @@ function createDistrict(i) {
     !It || I.p < 1 || Ve === null || l() || (qe === -1 && X === 0)
       ? ((te = Nr), (ee = Go))
       : ((te += (Nr - te) * cameraFollow), (ee += (Go - ee) * cameraFollow));
-    let Zn = new Vector3(te * tt, tours.active()?focusHeight:Ze ? 0.04 : 1.06, ee * tt);
+    let Zn = new Vector3(te * tt, tours.active()?focusHeight:Zi ? ms.y+.21 : Ze ? 0.04 : 1.06, ee * tt);
     let shoulder = 1;
     if (It && I.sea < 1) {
       const boat = i.pier.boat,
@@ -3799,7 +3689,7 @@ function createDistrict(i) {
         (s.shadowMap.needsUpdate =
           Mn || Math.abs(Se - Lt) > (I.busy ? 0.28 : It && !Ze ? 0.112 : 0.17)),
         s.shadowMap.needsUpdate && ((Mn = !1), (Lt = Se)),
-        n(viewCamera || u),
+        n(viewCamera || u, It ? pt : null),
         entering && Ee >= 1 && i.holdFrame("room"),
         (s.shadowMap.enabled = !1),
         Ys && qe === 5 && Ke.draw(I, pt)));
@@ -3818,7 +3708,7 @@ function createDistrict(i) {
     recall: k,
     save: Dt,
     room: Ke,
-    onTrack: () =>
+    byLandingPad: () =>
       J.some(
         (I) =>
           I.position.z > 3.85 && I.position.x > -0.99 && I.position.x < 2.12,
@@ -4663,7 +4553,7 @@ function createPier(i) {
     l(
       ce,
       new CylinderGeometry(0.66 - 0.055 * k, 0.715 - 0.055 * k, 0.479, 20),
-      k % 2 ? 14897973 : me,
+      k % 2 ? 0x434e56 : 0x798187,
       0,
       0.544 + k * 0.475,
       0,
@@ -4690,7 +4580,7 @@ function createPier(i) {
       0.55,
       0.049,
     );
-  (l(ce, new CylinderGeometry(0.071, 0.52, 0.363, 12), 13841187, 0, 3.473, 0),
+  (l(ce, new CylinderGeometry(0.071, 0.52, 0.363, 12), 0x33414e, 0, 3.473, 0),
     h(ce, 16760663, 0, 3.677, 0, 0.066, 0.066, 0.066),
     d(ce));
   let Re = new InstancedMesh(
@@ -4936,7 +4826,15 @@ function createPier(i) {
   let Yn = -10,
     Mn = -10,
     $t = 0,
-    { base: Lt, legs: ps, arms: kn, torso: Cn, head: Si } = guideBot(),
+    Lt = m.clone(),
+    mi = [],
+    jn = [];
+  (m.traverse((k) => mi.push(k)), Lt.traverse((k) => jn.push(k)));
+  let oi = (k) => jn[mi.indexOf(k)],
+    ps = Q.map(oi),
+    kn = Y.map((k) => k.map(oi)),
+    Cn = oi(p),
+    Si = oi(S),
     kt = -0.13,
     Gt = 5.97,
     A = [],
@@ -4949,6 +4847,7 @@ function createPier(i) {
     Ue = 0,
     Ve = -3,
     Qe = a(Cn, -0.446, 0.628, 0.845);
+  Si.scale.multiplyScalar(0.81);
   Qe.visible = false;
   (c(Qe, 1911096, 0, 0, 0, 0.41, 0.714, 0.082, 0.045),
     c(Qe, 9692159, 0, 0, -0.043, 0.354, 0.644, 0.026, 0.018));
@@ -5238,11 +5137,11 @@ function mountGuide({ q: i, projects: e, pier: t, openProject: n, enter: s }) {
     }
     if (v(/train|ride|tour\b|map|district|town|explore|pier|navigate/)) {
       (_(
-        "The train circles the whole district. Tap a building to see the projects inside, or drag the map to look around.",
+        "The air train glides over the waterfront. Tap a building to see the projects inside, or drag the map to look around.",
       ),
         f("Open district", () => s(!0)),
         document.body.classList.contains("basic") ||
-          f("Ride the train", () => s(!0, -2)),
+          f("Ride air train", () => s(!0, -2)),
         x("More topics"));
       return;
     }
@@ -5483,6 +5382,7 @@ function startDistrict() {
       (_.save(), (location.href = projectURL(L)));
     },
     M = new Scene(),
+    lens = e && districtLens(e),
     p = {
       q: select,
       all: selectAll,
@@ -5492,8 +5392,11 @@ function startDistrict() {
       openProject: x,
       src: artwork,
       scene: M,
-      render: (L) => {
-        e && e.render(M, L);
+      invalidate,
+      render: (L, level) => {
+        if (!e) return;
+        if (level == null) e.render(M, L);
+        else lens(M, L, level);
       },
       cvs: i,
       gl: e,
@@ -5726,7 +5629,7 @@ function startDistrict() {
     if (f < 1 || (backdrop && roomBackdrop !== backdrop))
       b(backdrop ? { ...oe, f: 0, t: 0, x: 0 } : oe);
     roomBackdrop = backdrop;
-    (e && S.stroll(_.state(), L, u, Q, reducedMotion(), f === 1, _.onTrack()),
+    (e && S.stroll(_.state(), L, u, Q, reducedMotion(), f === 1, _.byLandingPad()),
       e && S.track(oe),
       _.draw(oe),
       S.draw(oe));
@@ -5735,7 +5638,7 @@ function startDistrict() {
   }
   // Keep input and the browser clock live while skipping identical static frames.
   let redraw = 3, lastRender = 0;
-  const invalidate = () => { redraw = 3; };
+  function invalidate() { redraw = 3; }
   for (const event of ["resize", "pointerdown", "pointerup", "wheel", "keydown", "keyup",
     "click", "input", "change", "pageshow", "visibilitychange", "gesturechange"])
     window.addEventListener(event, invalidate, { capture: true, passive: true });

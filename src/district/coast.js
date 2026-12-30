@@ -1,3 +1,4 @@
+import { airCar, skimmer } from "./mobility.js";
 import { createFuture } from "./future.js";
 import {
   BoxGeometry,
@@ -29,16 +30,16 @@ const tau = Math.PI * 2;
 const { sin, cos, abs, max, min, sqrt, atan2 } = Math;
 const V = (x, y, z) => new Vector3(x, y, z);
 const lerp = (a, b, f) => a + (b - a) * f;
-const colors = [0xc65434, 0x97724a, 0xd58442, 0x397478, 0x49606b, 0xb54d36];
+const colors = [0x823e27, 0x67675d, 0x9e6136, 0x2c5157, 0x445357, 0x884233];
 const cream = 0xe3f5ff,
   white = 0xf0faff,
   ink = 0x0c2240,
   glass = 0x18486a,
   iron = 0x254161;
-const sand = 0xf1cf91,
-  grass = 0x308775,
-  gold = 0xf8ac31,
-  red = 0xd84832,
+const sand = 0x998771,
+  grass = 0x6c846d,
+  gold = 0xbd743a,
+  red = 0x984828,
   blue = 0x317797;
 const path = (items, loop = false) =>
   new CatmullRomCurve3(
@@ -98,15 +99,17 @@ export const coastRoute = path(
   ],
   true,
 );
-export const bayRail = path([
-  [0, 0.31, -3.82],
-  [0, 0.77, -6.28],
-  [0.15, 1.16, -8.29],
-  [1.85, 1.34, -9.11],
-  [8.8, 1.34, -9.11],
-  [14, 1.34, -9.11],
-  [16.7, 1.12, -7.3],
-  [17.25, 0.48, -4.9],
+// Flight path in open air. Arc-length sampling keeps the cabins evenly spaced.
+export const bayFlight = path([
+  [0, 1.26, -4.1],
+  [0, 2.26, -6.14],
+  [1.25, 3.22, -7.56],
+  [3.26, 3.31, -8.13],
+  [7, 2.62, -8.35],
+  [11.92, 3.18, -8.15],
+  [15.18, 3.64, -7.67],
+  [16.82, 2.61, -6.72],
+  [17.32, 1.35, -4.71],
 ]);
 export const walkRoute = path([
   [-25, 0.33, 2.46],
@@ -140,17 +143,60 @@ function modelKit(low) {
   const solid = new MeshLambertMaterial();
   const ground = new MeshStandardMaterial({ roughness: 0.99, vertexColors: true, side: DoubleSide });
   const grain = document.createElement("canvas");
-  grain.width = grain.height = 128;
-  const ctx = grain.getContext("2d"),
-    data = ctx.createImageData(128, 128);
-  for (let j = 0; j < data.data.length; j += 4) {
-    const val = 177 + Math.random() * 78;
-    data.data.set([val, val, val, 255], j);
+  grain.width = grain.height = 256;
+  const ctx = grain.getContext("2d");
+  let seed = 7829;
+  const random = () => (seed = Math.imul(48271, seed) >>> 0) / 4294967296;
+  ctx.fillStyle = "#989898";
+  ctx.fillRect(0, 0, 256, 256);
+  for (const n of [8, 19, 51, 112, 256]) {
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = n;
+    const brush = tile.getContext("2d"),
+      data = brush.createImageData(n, n);
+    for (let j = 0; j < data.data.length; j += 4) {
+      const v = 42 + random() * 210;
+      data.data.set([v, v, v, 255], j);
+    }
+    brush.putImageData(data, 0, 0);
+    ctx.globalAlpha = 0.34;
+    ctx.drawImage(tile, 0, 0, 256, 256);
   }
-  ctx.putImageData(data, 0, 0);
   const texture = new CanvasTexture(grain);
   texture.wrapS = texture.wrapT = RepeatWrapping;
   ground.map = texture;
+  ground.bumpMap = texture;
+  ground.bumpScale = 0.058;
+  const leaf = document.createElement("canvas");
+  leaf.width = leaf.height = 192;
+  const b = leaf.getContext("2d");
+  for (let j = 0; j < 190; j++) {
+    const a = j * 2.39996,
+      r = 71 * Math.sqrt(random()),
+      x = 96 + r * sin(a),
+      y = 96 + r * cos(a);
+    const c = 117 + random() * 109;
+    b.fillStyle = "rgb(" + c + "," + c + "," + c + ")";
+    for (let k = 0; k < 22; k++) {
+      b.beginPath();
+      b.ellipse(
+        x + random() * 29 - 14,
+        y + random() * 28 - 14,
+        1.36 + random() * 3,
+        1.2 + random() * 3.7,
+        random() * 3,
+        0,
+        tau,
+      );
+      b.fill();
+    }
+  }
+  const foliage = new MeshLambertMaterial({
+    map: new CanvasTexture(leaf),
+    alphaTest: 0.37,
+    side: DoubleSide,
+  });
+
   const shade = document.createElement("canvas");
   shade.width = shade.height = 64;
   const pen = shade.getContext("2d"),
@@ -195,6 +241,11 @@ function modelKit(low) {
     const blob = (c, x, y, z, r, h = r, d = r) => add(dome, c, x, y, z, r, h, d);
     const stone = (c, x, y, z, r, h = r, d = r) => add(rock, c, x, y, z, r, h, d, 0.1, x * 3, z * 0.2);
     const peak = (c, x, y, z, r, h) => add(cone, c, x, y, z, r, h, r);
+    const crown = (c, x, y, z, h, angle) => {
+      for (const a of [0, 1.05, 2.1])
+        add(flat, c, x, y, z, h, h * 1.03, 1, 0.17, angle + a, 0, foliage);
+      add(flat, c, x, y + 0.048 * h, z, h, h, 1, -1.5, angle, 0, foliage);
+    };
     const shadeAt = (x, y, z, w, d) =>
       add(flat, 0xffffff, x, y + 0.009, z, w, d, 1, -Math.PI / 2, 0, 0, shadowMat);
     function finish() {
@@ -204,18 +255,18 @@ function modelKit(low) {
           batch.setMatrixAt(i, matrix);
           batch.setColorAt(i, new Color(c));
         });
-        batch.receiveShadow = batch.castShadow = mat === solid || mat === panes;
+        batch.receiveShadow = batch.castShadow = mat === solid || mat === panes || mat === foliage;
         batch.computeBoundingSphere();
         parent.add(batch);
       }
       entries.clear();
       return parent;
     }
-    return { box, windowPane, pole, beam, blob, stone, peak, shadeAt, finish };
+    return { box, windowPane, pole, beam, blob, stone, peak, crown, shadeAt, finish };
   }
   return { kit, ground, light };
 }
-export function createCoastline(scene, { sign, person, animatedSets, low }) {
+export function createCoastline(scene, { sign, person, animatedSets, low, plazaTrees }) {
   const root = new Group();
   scene.add(root);
   const { kit, ground, light } = modelKit(low);
@@ -228,10 +279,11 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     return g;
   };
   const staticGeometry = group();
-  const { box, windowPane, pole, beam, blob, stone, peak, shadeAt, finish } = kit(staticGeometry, true);
-  const fronds = [0x146146, 0x168569, 0x72aa48, 0x12605b, 0x378351];
-  const tile = [0x157a86, 0x184170, 0x20354b, 0x244771, 0x107987];
-  const walls = [0x8db0ba, 0xe3f5ff, 0xc1e5e6, 0x46a0b0, 0xbad2e9, 0xb7cfdf];
+  const { box, windowPane, pole, beam, blob, stone, peak, crown, shadeAt, finish } = kit(
+    staticGeometry,
+    true,
+  );
+  const fronds = [0x315f53, 0x496857, 0x78805b, 0x244f48, 0x527761];
   const grey = [0x6a6859, 0x535957, 0x927e66, 0xa69273, 0x706456];
   // Irregular rings give each island a beach, fluted stone cliff and ridgeline.
   function terrain(x, z, rx, rz, rings, rough = 0.05, exponent = 1, phase = 0) {
@@ -256,7 +308,8 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
           pz = z + rz * w * lobes(sin(a));
         const h =
           y +
-          relief * (0.55 * cos(a * 4 + phase) + 0.25 * sin(a * 7) + 0.15 * cos(19 * a) + 0.05 * rnd());
+          relief *
+            (0.51 * cos(a * 4 + phase) + 0.25 * sin(a * 7) + 0.16 * cos(19 * a) + 0.35 * (rnd() - 0.5));
         points.push(px, h, pz);
         uv.push(px * 0.42 + h * 0.19, pz * 0.42 + h * 0.38);
         rgb.push(...new Color(color).multiplyScalar(0.81 + 0.32 * rnd() + 0.13 * sin(a * 5)).toArray());
@@ -284,14 +337,14 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
       w,
       d,
       [
-        [1.07, -0.62, 0xc58c44],
+        [1.07, -0.62, 0x625c4c],
         [1.01, -0.25, sand],
-        [0.975, -0.17, 0xffeda9],
+        [0.975, -0.17, 0xbaa385],
         [0.927, 0.02, sand],
-        [0.91, h - 0.1, 0x9a9250],
-        [0.88, h, 0xa3bc50],
+        [0.91, h - 0.1, 0x786e59],
+        [0.88, h, 0x798369],
         [0.6, h, grass],
-        [0, h, 0x7f9952],
+        [0, h, 0x67685b],
       ],
       0.066,
       0.55,
@@ -306,19 +359,18 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     }
   }
   function tree(x, y, z, h = 1) {
-    pole(0x634d31, x, y + h * 0.26, z, 0.047 * h, 0.56 * h);
-    shadeAt(x, y, z, h * 1.38, h * 1.28);
+    pole(0x544231, x, y + h * 0.342, z, 0.024 * h, 0.68 * h);
+    shadeAt(x, y, z, h * 1.21, h * 1.08);
     for (let i = 0; i < 4; i++) {
-      const a = i * 2.38,
-        r = i === 3 ? 0 : 0.17 * h;
-      stone(
+      const a = 2.39 * i + x * 2.3,
+        r = i === 3 ? 0 : 0.146 * h;
+      crown(
         pick(fronds),
-        x + r * cos(a),
-        y + h * (0.54 + 0.1 * i),
-        z + r * sin(a),
-        0.28 * h,
-        0.31 * h,
-        0.27 * h,
+        x + cos(a) * r,
+        y + h * (0.52 + 0.104 * i),
+        z + sin(a) * r,
+        h * (0.59 - i * 0.032),
+        a,
       );
     }
   }
@@ -353,70 +405,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     pole(ink, x, y + 1.04, z, 0.113, 0.05);
     windowPane(0xffe4a8, x, y + 0.97, z, 0.13, 0.11, 0.13, true);
   }
-  function cottage(x, z, width, depth, h, y = 0.29, shop = false) {
-    const c = pick(walls),
-      roof = pick(tile),
-      f = z + depth * 0.5;
-    shadeAt(x, y, z, width * 1.9, depth * 1.84);
-    box(0x8d7f69, x, y + 0.08, z, width + 0.14, 0.16, depth + 0.17);
-    box(c, x, y + h * 0.5, z, width, h, depth);
-    const floors = max(1, Math.round(h / 0.85));
-    for (let j = 0; j < floors; j++) {
-      const Y = y + (h / floors) * (j + 0.55);
-      for (let side of [-1, 1]) {
-        windowPane(glass, x + side * width * 0.27, Y, f, 0.28 * width, 0.35, 0.035, rnd() < 0.34);
-        box(cream, x + side * width * 0.27, Y - 0.203, f, 0.32 * width, 0.045, 0.12);
-        windowPane(glass, x + side * width * 0.5, Y, z, 0.04, 0.34, 0.44 * depth, rnd() < 0.3);
-      }
-      if (j > 0) {
-        box(cream, x, Y - 0.37, f + 0.085, width + 0.07, 0.074, 0.33);
-        box(ink, x, Y - 0.13, f + 0.235, width, 0.029, 0.032);
-        for (let i = -3; i <= 3; i++)
-          box(iron, x + (width * i) / 6, Y - 0.247, f + 0.23, 0.025, 0.24, 0.025);
-      }
-    }
-    box(0x673522, x, y + 0.29, f, 0.27, 0.58, 0.04);
-    for (let side of [-1, 1]) {
-      box(
-        roof,
-        x,
-        y + h + 0.15,
-        z + side * depth * 0.27,
-        width + 0.32,
-        0.09,
-        depth * 0.61 + 0.12,
-        0,
-        side * 0.37,
-      );
-      for (let j = -4; j <= 4; j++)
-        box(
-          0x397fb5,
-          x + (width * j) / 8,
-          y + h + 0.2,
-          z + side * depth * 0.27,
-          0.027,
-          0.022,
-          depth * 0.61 + 0.1,
-          0,
-          side * 0.37,
-        );
-    }
-    box(roof, x, y + h + 0.17 + depth * 0.112, z, width + 0.34, 0.12, 0.13);
-    if (shop)
-      for (let j = 0; j < 9; j++)
-        box(
-          j % 2 ? cream : 0x117791,
-          x + ((j - 4) * width) / 9,
-          y + 0.76,
-          f + 0.16,
-          width / 9,
-          0.055,
-          0.45,
-          0,
-          0.21,
-        );
-  }
-  function deck(route, n, width, paint, rail = false) {
+  function deck(route, n, width, paint) {
     const l = route.getLength() / n;
     for (let j = 0; j < n; j++) {
       const u = (j + 0.5) / n,
@@ -427,34 +416,14 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
       const piece = (x, dy, w, h, d, c) =>
         box(c, p.x + v.z * x, p.y + dy, p.z - v.x * x, w, h, d, yaw, pitch);
       piece(0, -0.09, width, 0.18, l + 0.05, paint);
-      if (rail) {
-        for (let s of [-1, 1]) piece(s * 0.19, 0.055, 0.045, 0.05, l + 0.035, iron);
-        piece(0, 0.016, 0.66, 0.055, 0.13, 0x264b63);
-      } else {
-        piece(0, 0.008, 0.033, 0.012, l * 0.62, cream);
-        for (let s of [-1, 1]) {
-          piece(s * (width / 2 - 0.1), 0.024, 0.2, 0.05, l + 0.03, 0x9aafc1);
-          piece(s * (width / 2 - 0.22), 0.012, 0.024, 0.02, l + 0.04, white);
-        }
+      piece(0, 0.008, 0.033, 0.012, l * 0.62, cream);
+      for (let s of [-1, 1]) {
+        piece(s * (width / 2 - 0.1), 0.024, 0.2, 0.05, l + 0.03, 0x9aafc1);
+        piece(s * (width / 2 - 0.22), 0.012, 0.024, 0.02, l + 0.04, white);
       }
     }
   }
-  // Occasional clouds moving across the uplands, visible at street level.
-  const skyLayer = group(),
-    cloudKit = kit(skyLayer);
-  for (let i = 0; i < 17; i++) {
-    const a = i * 2.4,
-      r = 43 + rnd() * 18;
-    const x = r * cos(a),
-      y = 5 + rnd() * 8,
-      z = r * sin(a);
-    for (let j = 0; j < 5; j++)
-      cloudKit.blob(0xfffdf5, x + j * 1.8, y + rnd() * 0.48, z, 2.68, 0.5 + rnd() * 1.16, 1.4);
-  }
-  cloudKit.finish();
-  skyLayer.children.forEach((node) => {
-    node.receiveShadow = node.castShadow = false;
-  });
+  const skyLayer = group();
   const stars = new Float32Array((low ? 420 : 910) * 3);
   for (let i = 0; i < stars.length; i += 3) {
     // Independent of terrain generation, so phone and desktop share the same streets.
@@ -475,7 +444,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     }),
   );
   skyLayer.add(starlight);
-  // The west shore, bell tower and barangay court.
+  // The west shore and barangay court.
   island(-20, -0.4, 7.1, 7.15);
   terrain(
     -21,
@@ -484,38 +453,26 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     3.5,
     [
       [1, 0.19, grass],
-      [0.91, 0.53, 0x879c48],
-      [0.75, 1.2, 0x718944],
-      [0.74, 1.37, 0xb4c350],
-      [0.5, 1.58, 0x8eac50],
+      [0.91, 0.53, 0x757c69],
+      [0.75, 1.2, 0x656953],
+      [0.74, 1.37, 0x7a8268],
+      [0.5, 1.58, 0x708269],
       [0, 1.58, grass],
     ],
     0.03,
     0.5,
   );
-  for (let i = 0; i < 5; i++) cottage(-24.65 + i * 1.85, -3.91, 1.54, 1.48, i % 2 ? 1.72 : 0.94, 1.58);
-  for (let i = 0; i < 5; i++)
-    cottage(-24.1 + i * 2.01, -0.41, 1.84, 1.73, i % 2 ? 0.9 : 1.62, 0.26, true);
-  cottage(-14.94, -0.1, 1.52, 1.62, 1.67, 0.26, true);
-  for (let i = 0; i < 4; i++) cottage(-24 + i * 1.49, 3.86, 1.32, 1.37, 0.92, 0.26);
+  for (let i = 0; i < 5; i++) {
+    shadeAt(-24.65 + i * 1.85, 1.58, -3.91, 3.48, 3.08);
+    shadeAt(-24.1 + i * 2.01, 0.26, -0.41, 3.49, 3.32);
+  }
   for (let i = 0; i < 14; i++)
     box(0xc1ae8b, -20.02, 0.27 + i * 0.099, -1.17 - i * 0.17, 0.62, 0.12, 0.21);
   for (let i = 0; i < 27; i++) tree(-25 + 10 * rnd(), 1.27, -4.92 - rnd() * 1.7, 1.42 + rnd() * 1.3);
   for (let i = 0; i < 11; i++) palm(-25.9 + rnd() * 6.8, 0.22, 4.99 + 0.52 * rnd(), 1.3 + rnd() * 0.75);
-  for (let i = 0; i < 4; i++) {
-    box(0xe8c598, -24.27, 2.08 + i * 0.81, -4, 1.24 - i * 0.089, 0.86, 1.17 - i * 0.08);
-    box(cream, -24.27, 2.49 + i * 0.81, -4, 1.31 - i * 0.089, 0.09, 1.24 - i * 0.08);
-    box(0x49372d, -24.27, 2.11 + i * 0.81, -3.41 - i * 0.04, 0.34, 0.46, 0.04);
-  }
-  peak(0x397673, -24.27, 5.43, -4, 0.79, 1.14);
-  pole(iron, -24.27, 6.12, -4, 0.024, 0.63);
-  box(iron, -24.27, 6.29, -4, 0.34, 0.049, 0.045);
-  blob(cream, -24.27, 3.73, -3.49, 0.292, 0.292, 0.05);
-  box(ink, -24.27, 3.82, -3.434, 0.024, 0.174, 0.02);
-  box(ink, -24.19, 3.73, -3.434, 0.16, 0.024, 0.02);
   const courtX = -16.5,
     courtZ = 4.07;
-  box(0xb65c34, courtX, 0.277, courtZ, 3.67, 0.082, 2.11);
+  box(0x745140, courtX, 0.277, courtZ, 3.67, 0.082, 2.11);
   for (let side of [-1, 1]) {
     box(0x396e7a, courtX + side * 1.36, 0.322, courtZ, 0.86, 0.015, 0.77);
     box(white, courtX + side * 1.73, 0.336, courtZ, 0.033, 0.014, 1.99);
@@ -545,18 +502,18 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     [
       [1.08, -0.58, 0x7e755a],
       [1.01, -0.25, sand],
-      [0.98, 0.05, 0xdde692],
+      [0.98, 0.05, 0x968870],
       [0.9, 0.45, grass, 0.26],
-      [0.78, 1.16, 0x427137, 0.71],
-      [0.7, 1.98, 0x426035, 0.6],
-      [0.65, 2.55, 0x99a642, 0.51],
-      [0.54, 3.08, 0x51702e, 0.67],
-      [0.435, 4.16, 0x30582d, 1.04],
-      [0.37, 4.78, 0x827b47, 0.73],
-      [0.32, 4.21, 0x5d5f44, 0.4],
+      [0.78, 1.16, 0x385948, 0.71],
+      [0.7, 1.98, 0x4c594c, 0.6],
+      [0.65, 2.55, 0x636e56, 0.51],
+      [0.54, 3.08, 0x534f45, 0.67],
+      [0.435, 4.16, 0x385147, 1.04],
+      [0.37, 4.78, 0x71716b, 0.73],
+      [0.32, 4.21, 0x706857, 0.4],
       [0.28, 3.46, 0x306c5b, 0.23],
-      [0.267, 3.51, 0x119194],
-      [0, 3.5, 0x125877],
+      [0.267, 3.51, 0x1e484c],
+      [0, 3.5, 0x204352],
     ],
     0.135,
     1,
@@ -575,15 +532,15 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
       x = -6.25 + 0.4 * sin(v * 6),
       y = 3.81 - v * 3.92,
       z = -13.85 + v * 5.69;
-    box(i % 3 ? 0x65cad1 : 0xadebd8, x, y, z, 0.9, 0.24, 0.36, 0, 0.62);
+    box(i % 3 ? 0x66979e : 0x9eb7b5, x, y, z, 0.9, 0.24, 0.36, 0, 0.62);
     for (let s of [-1, 1])
       stone(pick(grey), x + s * (0.5 + 0.2 * rnd()), y - 0.02, z, 0.25, 0.26, 0.27);
   }
   for (let i = 0; i < 12; i++)
     blob(0xcff6e6, -6.6 + rnd() * 1.18, -0.23, -8.27 + rnd() * 0.55, 0.21, 0.12, 0.23);
-  cottage(-11, -10.74, 1.54, 1.22, 1.27, 1.08);
+
   const lake = object((k) => {
-    k.blob(0x228c9e, -8, 3.566, -16.8, 3.21, 0.071, 2.32);
+    k.blob(0x2a515f, -8, 3.566, -16.8, 3.21, 0.071, 2.32);
     for (let j = 0; j < 45; j++) {
       const a = 2.4 * j,
         rr = 2.44 * rnd();
@@ -598,14 +555,13 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
       );
     }
   });
-  // The north business district and cross-bay elevated line.
+  // The north business district and cross-bay air terminal.
   island(7.72, -13.42, 8.45, 5.05);
-  box(0xc5c1a6, 7.64, 0.25, -13.65, 13.5, 0.107, 7.24);
+  box(0x6e7b7f, 7.64, 0.25, -13.65, 13.5, 0.107, 7.24);
   for (let i = 0; i < 5; i++) {
     const x = 2.43 + i * 2.64;
     shadeAt(x, 0.31, -15.28, 4.35, 4.26);
     if (i % 2 === 0) shadeAt(x, 0.31, -11.6, 3.84, 3.82);
-    else cottage(x, -11.75, 1.86, 1.45, 0.88, 0.31, true);
   }
   box(iron, 7.6, 0.318, -13.3, 13.7, 0.033, 1.24);
   for (let i = 0; i < 21; i++) {
@@ -613,16 +569,11 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     if (i % 3 === 0) lamp(1.42 + i * 0.62, -12.62);
     if (i % 2 === 0) tree(1.6 + i * 0.62, 0.31, -10.24, 0.92 + 1.17 * rnd());
   }
-  const viaduct = bayRail;
-  deck(viaduct, 84, 0.78, 0x7a8d9e, true);
-  for (let i = 1; i < 17; i++) {
-    let p = viaduct.getPointAt(i / 17);
-    pole(0xb3afa1, p.x, (p.y - 0.62) * 0.5, p.z, 0.125, p.y + 0.47);
-    box(cream, p.x, p.y - 0.23, p.z, 0.79, 0.104, 0.37);
-  }
-  box(0x657d7b, 5.1, 1.28, -9.79, 4.23, 0.24, 0.73);
-  for (let k = 0; k < 5; k++) pole(ink, 3.15 + k * 0.96, 1.81, -9.8, 0.043, 1.01);
-  box(0x0c4b67, 5.1, 2.31, -9.8, 4.36, 0.109, 1.02);
+  // A single cantilevered arrival lounge, with clear water between stops.
+  box(ink, 5.1, 1.89, -9.91, 4.42, 0.19, 0.82);
+  for (const x of [3.22, 6.98]) beam(iron, [x, 0.22, -10.27], [x, 1.85, -9.75], 0.108);
+  box(glass, 5.1, 2.27, -10.1, 4.19, 0.74, 0.59);
+  box(iron, 5.1, 2.7, -9.9, 4.72, 0.097, 1.1);
   // Cargo quay, ribbed containers, customs sheds and a working gantry.
   island(21, -0.4, 7.4, 6.9);
   box(0x526785, 21, -0.094, 0.24, 12.16, 0.73, 10.77);
@@ -705,7 +656,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
   // Sandbar, fishing jetty and the headland.
   island(-11.52, 11.37, 4.48, 2.26, 0.14);
   for (let j = 0; j < 8; j++) palm(-14 + rnd() * 4.05, 0.14, 10.65 + rnd() * 0.78, 1.4 + rnd() * 0.98);
-  cottage(-10.16, 11.43, 1.54, 1.17, 0.93, 0.14, true);
+
   for (let i = 0; i < 13; i++) box(0xa56639, -8.69 + 0.24 * i, 0.17, 11.8, 0.223, 0.16, 0.81);
   for (let j = 0; j < 4; j++) pole(0x6f482e, -8.69 + 0.94 * j, -0.01, 12.1, 0.063, 0.82);
   island(15.9, 12.63, 2.57, 1.87, 0.14);
@@ -717,11 +668,12 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     const x = j % 2 ? 26 : -25;
     lamp(x + (j % 2 ? -1 : 1) * Math.floor(j / 2) * 3, j % 2 ? 0.83 : 1.3);
   }
+  for (const planting of plazaTrees) tree(...planting);
   finish();
 
   sign(root, -14.94, 1.42, 0.76, 1.29, 0.36, "BARAKO", "#693e24");
   sign(root, 17.6, 1.56, 4.85, 2.72, 0.37, "BATANGAS PORT", "#12455b");
-  sign(root, 5.14, 2.12, -9.39, 2.58, 0.34, "BAY TERMINAL", "#0d5053");
+  sign(root, 5.14, 2.29, -9.68, 2.58, 0.34, "BAY TERMINAL", "#0d5053");
   sign(root, -10.16, 1.01, 12.13, 1.51, 0.33, "PANGINGISDA", "#1c716c");
   function object(build) {
     const g = group(),
@@ -729,47 +681,17 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     build(k);
     return k.finish();
   }
-  const car = (color, truck = false) =>
-    object((k) => {
-      k.box(ink, 0, 0.14, 0, 0.45, 0.12, 1.18);
-      k.box(color, 0, 0.245, 0, 0.47, 0.22, 1.24);
-      k.box(glass, 0, 0.419, -0.112, 0.417, 0.24, 0.93);
-      k.box(cream, 0, 0.56, -0.112, 0.493, 0.066, 0.99);
-      k.box(iron, 0, 0.257, 0.633, 0.23, 0.134, 0.044);
-      k.box(ink, 0, 0.26, -0.625, 0.461, 0.104, 0.027);
-      k.box(0x68ffff, 0, 0.48, -0.585, 0.355, 0.028, 0.02);
-      for (let i = 0; i < 3; i++) k.box(iron, 0, 0.598, -0.2 + i * 0.132, 0.356, 0.018, 0.05);
-      k.box(white, 0, 0.157, 0.655, 0.514, 0.061, 0.06);
-      for (const a of [-1, 1]) {
-        k.box(0xffe8aa, a * 0.181, 0.275, 0.63, 0.079, 0.061, 0.041);
-        k.box(red, a * 0.162, 0.261, -0.627, 0.09, 0.052, 0.04);
-        for (const b of [-1, 1]) {
-          k.beam(ink, [a * 0.18, 0.128, b * 0.392], [a * 0.27, 0.128, b * 0.392], 0.129);
-          k.beam(0x9ca4a3, [a * 0.27, 0.128, b * 0.392], [a * 0.282, 0.128, b * 0.392], 0.067);
-        }
-        for (let i = 0; i < 5; i++)
-          k.box(color, a * 0.209, 0.423, 0.311 - i * 0.216, 0.033, 0.244, 0.031);
-        k.box(0x67ffff, a * 0.234, 0.246, -0.061, 0.021, 0.063, 1.07);
-      }
-      if (truck) k.box(0xf0dfb6, 0, 0.489, -0.246, 0.526, 0.536, 0.855);
-      k.shadeAt(0, 0.009, 0, 0.84, 1.6);
-    });
-  const jeep = car(0x37cedb),
-    shuttle = car(blue),
-    delivery = car(red, true),
-    bus = car(0x218a74);
-  const tram = Array.from({ length: 3 }, () =>
-    object((k) => {
-      k.box(white, 0, 0.34, 0, 0.622, 0.564, 1.46);
-      k.box(cream, 0, 0.59, 0, 0.63, 0.13, 1.47);
-      k.box(glass, 0, 0.42, 0, 0.632, 0.225, 1.475);
-      k.box(0x156077, 0, 0.69, 0, 0.48, 0.093, 1.22);
-      for (let j = -2; j <= 2; j++) k.box(cream, 0, 0.43, j * 0.289, 0.654, 0.247, 0.048);
-      k.box(ink, 0, 0.092, 0, 0.485, 0.092, 1.4);
-      k.box(0x46faff, 0, 0.245, 0, 0.641, 0.059, 1.47);
-      for (let i = 0; i < 4; i++) k.box(iron, 0, 0.748, -0.36 + i * 0.15, 0.35, 0.02, 0.048);
-    }),
-  );
+  const jeep = skimmer(0x839699),
+    shuttle = skimmer(0x273641),
+    delivery = skimmer(0xb36c39, true),
+    bus = skimmer(0x607678);
+  root.add(jeep, shuttle, delivery, bus);
+  const tram = [-1, 0, 1].map((end) => {
+    const pod = group();
+    pod.add(airCar(end));
+    return pod;
+  });
+  const carSpacing = 1.66 / bayFlight.getLength();
   const ship = object((k) => {
     k.box(red, 0, 0.026, 0, 5.93, 0.33, 1.42);
     k.box(ink, 0, 0.36, 0, 6.09, 0.49, 1.48);
@@ -788,14 +710,19 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     for (const x of [-0.6, 0.6]) for (const z of [-0.32, 0.32]) k.pole(ink, x, 0.51, z, 0.016, 1);
   });
   const banca = object((k) => {
-    k.blob(0xe97832, 0, 0.113, 0, 0.43, 0.239, 1.58);
+    k.blob(0xbe632d, 0, 0.113, 0, 0.43, 0.239, 1.58);
     k.blob(cream, 0, 0.247, 0, 0.398, 0.162, 1.419);
-    k.box(0x875133, 0, 0.366, 0.077, 0.604, 0.096, 1.95);
+    k.box(0x31414c, 0, 0.366, 0.077, 0.604, 0.096, 1.95);
     k.box(white, 0, 0.742, -0.27, 0.292, 0.21, 0.22);
     k.box(ink, 0, 0.733, -0.155, 0.258, 0.131, 0.034);
     for (const side of [-1, 1]) k.box(0x43fffc, 0.051 * side, 0.737, -0.134, 0.036, 0.083, 0.027);
     k.pole(0x175f5f, 0, 0.521, -0.27, 0.113, 0.261);
-    k.box(blue, 0, 0.98, -0.04, 0.88, 0.071, 1.41);
+    k.box(iron, 0, 0.975, -0.04, 0.83, 0.056, 1.39);
+    k.box(glass, 0, 0.677, 0.374, 0.7, 0.482, 0.059, 0, -0.37);
+    for (const side of [-1, 1]) {
+      k.box(0x92daef, 0.416 * side, 0.956, -0.04, 0.016, 0.026, 1.31);
+      k.box(0xff7052, 0.341 * side, 0.383, -0.756, 0.127, 0.04, 0.031);
+    }
     for (const a of [-1, 1]) {
       k.blob(white, a * 0.956, 0.07, 0, 0.06, 0.067, 1.43);
       for (const b of [-1, 1]) {
@@ -910,7 +837,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     child.updateMatrix();
     child.matrixAutoUpdate = false;
   });
-  const future = createFuture(root, road, bayRail, low);
+  const future = createFuture(root, road, low);
   let previousLight = -1;
   const point = V(),
     tangent = V();
@@ -981,7 +908,15 @@ export function createCoastline(scene, { sign, person, animatedSets, low }) {
     }
     const trainPhase = mode === "rail" ? 0.158 + state.elapsed / 35 : t / 32,
       railSpeed = trip(trainPhase);
-    tram.forEach((car, i) => along(car, viaduct, 0.025 + railSpeed * 0.797 + i * 0.075));
+    tram.forEach((car, i) => {
+      const u = 0.1 + railSpeed * 0.797 + (i - 1) * carSpacing;
+      along(car, bayFlight, u, 1);
+      const heading = car.rotation.y;
+      const next = bayFlight.getTangentAt(min(1, u + 0.024), tangent);
+      const diff = atan2(next.x, next.z) - heading;
+      car.rotation.z = -atan2(sin(diff), cos(diff)) * 0.61;
+      car.position.y += 0.042 * sin(t * 2.29 - i * 0.41);
+    });
     const busProgress = trip(t / 16);
     bus.position.set(1.32 + 12.59 * busProgress, 0.34, -13.3);
     bus.rotation.y = (signAt(t / 16) * Math.PI) / 2;

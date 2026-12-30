@@ -1,7 +1,10 @@
+import { surveyor } from "./mobility.js";
 import {
   AdditiveBlending,
   BoxGeometry,
   BufferAttribute,
+  BufferGeometry,
+  Float32BufferAttribute,
   Color,
   CylinderGeometry,
   Group,
@@ -20,14 +23,13 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const { sin, cos, PI } = Math,
   TAU = PI * 2;
-const ceramic = 0xe1f3fe,
-  steel = 0x6d90ab,
-  dark = 0x112440,
+const ceramic = 0xb9c5c7,
+  steel = 0x667784,
+  ink = 0x111c24,
   carbon = 0x06112a,
-  cyan = 0x38faff,
-  amber = 0xff983c,
-  ice = 0xe3ffff,
-  coral = 0xff572b;
+  cyan = 0x73cbdd,
+  amber = 0xff984e,
+  ice = 0xc4ecff;
 
 // Assemble the hard surfaces once. Each finished set has one opaque draw
 // and one illuminated draw, irrespective of the number of inlaid strips.
@@ -51,8 +53,6 @@ function assembly(parent, enamel, light) {
   }
   const block = (c, x, y, z, w, h, d, r = 0, yaw = 0) =>
     place(r ? new RoundedBoxGeometry(w, h, d, 1, r) : new BoxGeometry(w, h, d), c, x, y, z, 0, yaw);
-  const drum = (c, x, y, z, r, h, top = r, n = 18) =>
-    place(new CylinderGeometry(top, r, h, n), c, x, y, z);
   const link = (c, p, q, r, top = r, n = 6) => {
     const a = new Vector3(...p),
       b = new Vector3(...q);
@@ -83,129 +83,299 @@ function assembly(parent, enamel, light) {
       parts.length = 0;
     }
   }
-  return { block, drum, link, hoop, place, finish };
+  return { block, link, hoop, finish };
 }
 
-// A cylindrical facade with view-dependent sky reflections, narrow mullions,
-// and individually lit offices. One surface replaces hundreds of window boxes.
-function curtainWall(night) {
-  const glass = new MeshStandardMaterial({ vertexColors: true, roughness: 0.21, metalness: 0.32 });
+// Glass uses metres rather than UVs per building. Adjacent floors share the same
+// pitch across short shopfronts and tall towers, even on tapered faces.
+function curtainWall(night, time) {
+  const glass = new MeshStandardMaterial({ roughness: 0.22, metalness: 0.31, vertexColors: true });
   glass.onBeforeCompile = (shader) => {
     shader.uniforms.night = night;
+    shader.uniforms.time = time;
     shader.vertexShader =
-      "varying vec2 facade;\n" +
-      shader.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\n facade=uv;");
+      "varying vec3 panel;varying vec3 site;\n" +
+      shader.vertexShader.replace(
+        "#include <uv_vertex>",
+        `#include <uv_vertex>
+  panel=vec3(uv,position.y);site=position;`,
+      );
     shader.fragmentShader =
-      "varying vec2 facade;uniform float night;\n" +
+      "varying vec3 panel; varying vec3 site; uniform float night,time;\n" +
       shader.fragmentShader.replace(
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
-      vec2 pane=facade*vec2(32.,1.);
-      vec2 cell=floor(pane);
-      float key=fract(sin(dot(cell,vec2(11.3,72.73)))*4375.6);
-      vec2 f=abs(fract(pane)-.5);
-      float mask=(1.-smoothstep(.39,.48,f.x))*(1.-smoothstep(.31,.46,f.y));
-      float rim=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),2.);
-      vec3 sky=vec3(.06,.47,.67)*(.25+rim)*mix(1.,.32,night);
-      vec3 office=mix(vec3(.21,.91,1.),vec3(1.,.55,.24),step(.895,key));
-      totalEmissiveRadiance+=mask*(sky*(.16+.84*key)+office*night*step(.72,key)*.81);
-      diffuseColor.rgb*=.48+.52*mask;`,
+   vec2 unit=panel.xy;
+   vec2 cell=floor(unit);
+   vec2 v=abs(fract(unit)-.5);
+   vec2 aa=min(vec2(.25),fwidth(unit)*.36);
+   vec2 interior=1.-smoothstep(vec2(.446,.373)-aa,vec2(.486,.466)+aa,v);
+   float pane=interior.x*interior.y;
+   float sort=fract(sin(dot(cell,vec2(31.43,9.718)))*4594.53);
+   float batch=fract(sin(dot(floor(cell/vec2(3.,1.)),vec2(14.27,73.63)))*3523.007);
+   float shade=.18+.38*sort+.44*batch;
+   vec3 incident=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+   vec3 reflected=inverseTransformDirection(reflect(-incident,normal),viewMatrix);
+   float fresnel=pow(1.-abs(dot(normal,incident)),3.);
+   float horizon=smoothstep(-.4,.26,reflected.y+.06*sin(site.x*3.1+site.z*.51));
+   float reflection=.18+.42*horizon+.21*fresnel+.15*sin(site.y*.42+reflected.x*5.);
+   vec3 blue=mix(vec3(.033,.083,.125),vec3(.32,.5,.59),horizon);
+   vec3 shine=blue*reflection*(.24+.43*shade)*(1.-.73*night);
+   float office=step(.76,batch*.72+sort*.28+.038*sin(time*.31+cell.y));
+   vec3 warm=mix(vec3(1.,.584,.274),vec3(.51,.799,1.),step(.591,sort));
+   float floorLight=smoothstep(.28,.395,fract(unit.y))*(1.-smoothstep(.71,.81,fract(unit.y)));
+   totalEmissiveRadiance+=pane*(shine + office*warm*(.14+1.34*night)*(.26+.65*floorLight));
+   diffuseColor.rgb*=.15+.85*pane;
+   `,
       );
   };
   return glass;
 }
 
-function skyline(parent, surface, light, night) {
-  const { block, drum, link, hoop, finish } = assembly(parent, surface, light);
-  const walls = assembly(parent, curtainWall(night), light);
-  function tower(x, z, floors, r, flare, accent) {
-    const h = floors * 0.51,
-      roof = 0.31 + h;
-    const skin = new CylinderGeometry(r * flare, r, h, 32, 1, true);
-    const uv = skin.attributes.uv;
-    for (let j = 0; j < uv.count; j++) uv.setY(j, uv.getY(j) * floors);
-    walls.place(skin, 0x145171, x, 0.31 + h * 0.5, z);
-    drum(dark, x, 0.43, z, r + 0.15, 0.26);
-    for (let i = 0; i <= floors; i += 2) {
-      const w = r * (1 + ((flare - 1) * i) / floors);
-      drum(i % 6 === 0 ? ceramic : steel, x, 0.32 + i * 0.51, z, w + 0.063, 0.068, w + 0.063, 24);
-      if (i % 6 === 0) drum(accent, x, 0.39 + i * 0.51, z, w + 0.041, 0.061, w + 0.041, 24);
+// Thin curtain walls wrap a stack of chamfered floor plates. Their offsets form
+// setbacks, cantilevers and full-height external structural fins.
+function skyline(parent, surface, light, night, time) {
+  const { block, link, hoop, finish } = assembly(parent, surface, light);
+  const bronze = 0x92755d,
+    pearl = 0xb9c1c4,
+    basalt = 0x26333b;
+  const positions = [],
+    normals = [],
+    uv = [],
+    colors = [];
+  const vec = (x, y, z) => new Vector3(x, y, z);
+  function pane(p, q, r, s, col, seed) {
+    const normal = q.clone().sub(p).cross(s.clone().sub(p)).normalize(),
+      c = new Color(col);
+    const columns = Math.max(1, Math.round(p.distanceTo(q) / 0.185));
+    const rows = Math.max(1, Math.round((s.y - p.y) / 0.285));
+    for (const [point, u, v] of [
+      [p, 0, 0],
+      [q, 1, 0],
+      [r, 1, 1],
+      [p, 0, 0],
+      [r, 1, 1],
+      [s, 0, 1],
+    ]) {
+      positions.push(...point.toArray());
+      normals.push(...normal.toArray());
+      colors.push(...c.toArray());
+      uv.push(seed + columns * u, rows * v);
     }
-    for (let i = 0; i < 4; i++) {
-      const a = PI * 0.5 * i + 0.61;
-      const point = (f, extra) => [
-        x + sin(a) * (r * (1 + (flare - 1) * f) + extra),
-        0.32 + h * f,
-        z + cos(a) * (r * (1 + (flare - 1) * f) + extra),
-      ];
-      link(ceramic, point(0, 0), point(1, 0), 0.131, 0.069);
-      link(accent, point(0.12, 0.115), point(0.96, 0.081), 0.027);
+  }
+  function tower(x, z, y, w, d, h, style = 0, lean = 0, ratio = 1, roof = true) {
+    const rib = [steel, pearl, bronze, steel][style],
+      trim = [ice, cyan, amber, ice][style];
+    const glass = [0x203644, 0x223c47, 0x393734, 0x23303c][style];
+    const polygon = [
+      [-0.36, 0.5],
+      [0.36, 0.5],
+      [0.5, 0.34],
+      [0.5, -0.34],
+      [0.36, -0.5],
+      [-0.36, -0.5],
+      [-0.5, -0.34],
+      [-0.5, 0.34],
+    ];
+    function perimeter(i, t) {
+      const [a, b] = polygon[i % 8],
+        r = 1 + (ratio - 1) * t;
+      return vec(x + a * w * r + lean * t, y + t * h, z + b * d * r);
     }
-    drum(steel, x, roof - 0.1, z, r * flare, 0.27, r * flare + 0.16, 24);
-    drum(ceramic, x, roof + 0.06, z, r * flare + 0.17, 0.13, r * flare + 0.17, 24);
-    drum(dark, x, roof + 0.15, z, r * flare + 0.09, 0.084, r * flare + 0.09, 24);
-    hoop(accent, x, roof + 0.19, z, r * flare, 0.053);
-    if (floors === 15) return;
-    drum(ceramic, x, roof + 0.23, z, r * flare * 0.61, 0.24, r * flare * 0.47);
-    drum(carbon, x, roof + 0.38, z, r * flare * 0.44, 0.08);
-    drum(accent, x, roof + 0.425, z, r * flare * 0.3, 0.035);
-    if (floors > 8) link(steel, [x, roof + 0.41, z], [x, roof + 1.78, z], 0.083, 0.019);
+    const high = h > 3;
+    for (let i = 0; i < 8; i++) {
+      const a = perimeter(i, 0),
+        b = perimeter(i + 1, 0),
+        c = perimeter(i + 1, 1),
+        e = perimeter(i, 1);
+      pane(a, b, c, e, glass, Math.floor(x * 71 + z * 17) + i * 23);
+      if (high || i % 2 === 0)
+        link(rib, a.toArray(), e.toArray(), high ? 0.042 : 0.022, high ? 0.028 : 0.022, 4);
+      if (i % 2 === 0 && high) {
+        const strips = style === 3 ? 5 : style === 1 ? 2 : 0;
+        for (let j = 0; j < strips; j++) {
+          const t = (j + 1) / (strips + 1);
+          link(rib, a.clone().lerp(b, t).toArray(), e.clone().lerp(c, t).toArray(), 0.019, 0.02, 4);
+        }
+        if (i === 0 || i === 2)
+          link(trim, a.clone().lerp(e, 0.36).toArray(), e.toArray(), 0.024, 0.024, 4);
+      }
+    }
+    const cx = x + lean,
+      H = y + h,
+      W = w * ratio,
+      D = d * ratio;
+    block(basalt, x, y + 0.064, z, w + 0.035, 0.13, d + 0.035);
+    block(rib, cx, H, z, W + 0.043, 0.063, D + 0.045);
+    block(carbon, cx, H + 0.038, z, W * 0.93, 0.035, D * 0.94);
+    if (high) {
+      for (let j = 1; j < h / 1.61; j++) {
+        const f = (j * 1.61) / h;
+        if (f > 0.93) continue;
+        const r = 1 + (ratio - 1) * f;
+        block(
+          style === 2 ? bronze : basalt,
+          x + lean * f,
+          y + h * f,
+          z,
+          w * r + 0.033,
+          0.065,
+          d * r + 0.033,
+        );
+      }
+      for (const side of [-1, 1]) {
+        const xx = cx + side * W * 0.438;
+        block(rib, xx, H - 0.04, z, 0.057, 0.24, D * 0.94);
+        block(trim, xx, H + 0.088, z, 0.038, 0.025, D * 0.61);
+      }
+      block(ink, cx, H - 0.18, z, W + 0.026, 0.13, D + 0.024);
+      block(trim, cx, H - 0.15, z + D * 0.513, W * 0.71, 0.022, 0.03);
+    }
+    if (roof) {
+      block(basalt, cx - W * 0.09, H + 0.13, z, W * 0.43, 0.178, D * 0.45);
+      for (let j = 0; j < 4; j++)
+        block(rib, cx - W * 0.09, H + 0.24, z + D * (j - 1.5) * 0.089, W * 0.4, 0.049, D * 0.047);
+      if (h > 3.5) {
+        const xx = cx + W * 0.26;
+        link(rib, [xx, H, z], [xx, H + h * 0.162, z], 0.053, 0.012);
+        block(amber, xx, H + h * 0.162, z, 0.048, 0.042, 0.048);
+        block(steel, xx - 0.1, H + 0.163, z, 0.08, 0.29, 0.23);
+      }
+    }
   }
-  for (let j = 0; j < 5; j++) {
-    const x = 2.43 + 2.64 * j;
-    tower(
-      x,
-      -15.28,
-      [9, 13, 15, 11, 8][j],
-      1.066,
-      [0.78, 0.94, 1.02, 0.72, 0.91][j],
-      j % 2 ? amber : cyan,
-    );
-    if (j % 2 === 0) tower(x, -11.6, [4, 6, 7, 4, 5][j], 0.97, 0.86, j === 4 ? amber : cyan);
-  }
-  // A split mast behind the rooftop garden leaves the lookout camera clear.
+  // The north shore. The roof garden has an unobstructed view to the south.
+  for (const spec of [
+    [1.68, -14.86, 0.32, 1.64, 1.51, 5.11, 3, 0.31, 0.81],
+    [3.78, -14.69, 0.32, 1.76, 1.86, 7.89, 2, 0.48, 0.85],
+    [5.54, -15.74, 0.32, 1.36, 2.34, 9.1, 0, 0.43, 0.58],
+    [7.71, -15.28, 0.32, 2.32, 2.12, 7.79, 1, 0, 1, false],
+    [9.77, -15.6, 0.32, 1.54, 1.81, 8.42, 3, -0.24, 0.8],
+    [11.78, -14.92, 0.32, 1.78, 2.05, 6.27, 2, 0.41, 0.91],
+    [13.97, -14.36, 0.32, 1.38, 1.38, 4.65, 1, -0.13, 0.85],
+    [2.29, -11.91, 0.31, 1.68, 1.59, 2.32, 1],
+    [4.61, -11.91, 0.31, 2.15, 1.6, 3.66, 0, -0.21, 0.92],
+    [7.49, -11.98, 0.31, 2.27, 1.49, 3.24, 3],
+    [10.24, -11.86, 0.31, 1.82, 1.64, 4.29, 1, 0.19, 0.74],
+    [12.85, -11.91, 0.31, 2.1, 1.68, 2.67, 2],
+    [6.44, -17.24, 0.25, 1.45, 1.42, 10.48, 1, 0.29, 0.72],
+    [8.22, -17.3, 0.25, 1.71, 1.36, 11.12, 0, -0.35, 0.76],
+    [9.6, -17.03, 0.21, 0.67, 1.28, 7.6, 2],
+    [4.4, -16.71, 0.23, 1.21, 1.16, 4.47, 1],
+    [11.54, -16.72, 0.2, 1.36, 0.73, 5.13, 3],
+  ])
+    tower(...spec);
+  // Cantilevered observation ring with a suspended, slowly orbiting signal array.
   for (const s of [-1, 1]) {
-    link(ceramic, [7.71 + s * 2.46, 0.33, -16.74], [7.71 + s * 0.31, 10.51, -17.05], 0.35, 0.089, 8);
-    link(cyan, [7.71 + s * 2.45, 0.63, -16.44], [7.71 + s * 0.31, 10.46, -16.94], 0.059, 0.033);
-    block(steel, 7.71 + s * 1.32, 4.17, -15.28, 1.22, 0.49, 0.71);
-    block(cyan, 7.71 + s * 1.32, 4.22, -14.91, 1.22, 0.079, 0.04);
+    link(steel, [7.71 + s * 1.52, 7.95, -16.95], [7.71 + s * 2.91, 10.35, -16.99], 0.102, 0.047);
+    block(steel, 7.71 + s * 2.38, 5.8, -15.17, 3.15, 0.49, 0.51);
+    block(ice, 7.71 + s * 2.38, 5.66, -14.9, 3.15, 0.023, 0.021);
   }
-  drum(dark, 7.71, 10.35, -17, 0.64, 0.46, 0.29);
-  drum(cyan, 7.71, 10.36, -17, 0.55, 0.088);
-  drum(steel, 7.71, 11.17, -17, 0.106, 1.7, 0.023);
-  hoop(steel, 7.71, 10.35, -16.99, 3.05, 0.131, -0.17, 0.16);
-  hoop(cyan, 7.71, 10.35, -16.99, 3.165, 0.061, -0.17, 0.16);
-  hoop(amber, 7.71, 10.69, -16.99, 2.52, 0.05, 0.29, 0.12, PI * 1.615, 1.53);
-  // Clipped observation decks on the western ridge and the cargo breakwater.
-  for (const [x, z, level] of [
-    [-17.03, -5.49, 1.4],
-    [20.8, -5.42, 0.3],
-  ]) {
-    drum(steel, x, level + 1.4, z, 0.71, 2.9, 0.31);
-    drum(cyan, x, level + 2.72, z, 0.44, 0.17);
-    drum(ceramic, x, level + 3.17, z, 0.53, 0.68, 1.96, 24);
-    drum(dark, x, level + 3.8, z, 1.96, 0.61, 1.8, 24);
-    drum(ceramic, x, level + 4.16, z, 1.99, 0.14, 1.62, 24);
-    hoop(cyan, x, level + 3.56, z, 1.985, 0.074);
-    drum(steel, x, level + 4.26, z, 1.43, 0.12);
-    hoop(amber, x, level + 4.33, z, 1.064, 0.063);
-    for (let i = 0; i < 12; i++) {
-      const a = (TAU * i) / 12;
+  hoop(steel, 7.71, 10.35, -16.99, 3.05, 0.09, -0.17);
+  hoop(ice, 7.71, 10.35, -16.99, 3.13, 0.023, -0.17);
+  hoop(steel, 7.71, 10.18, -16.99, 3.06, 0.036, -0.17);
+  link(steel, [7.71, 10.55, -17], [7.71, 12.42, -17], 0.139, 0.024);
+  // The western slopes contain a terraced residential district, arranged around a civic spire.
+  for (let i = 0; i < 5; i++) {
+    const x = -24.65 + 1.85 * i;
+    tower(x, -3.83, 1.56, 1.58, 1.53, [3.84, 2.37, 5.64, 4.4, 2.96][i], i % 4, 0.16, 0.91);
+    tower(
+      x + 0.27,
+      -5.47,
+      1.24,
+      1.29,
+      1.27,
+      [1.99, 4.15, 7.41, 5.17, 3.35][i],
+      (i + 1) % 4,
+      -0.21,
+      0.78,
+    );
+    tower(-24.1 + i * 2.01, -0.41, 0.27, 1.82, 1.79, [1.51, 2.09, 1.21, 2.38, 1.76][i], i % 4);
+  }
+  for (let i = 0; i < 4; i++) tower(-24 + 1.49 * i, 3.86, 0.26, 1.34, 1.3, i % 2 ? 1.76 : 1.21, i % 3);
+  tower(-14.94, -0.1, 0.26, 1.51, 1.59, 1.66, 2);
+  tower(-25.46, -1.89, 0.3, 0.81, 0.99, 3.29, 3, -0.14, 0.83);
+  tower(-15.77, -3.47, 1.22, 1.22, 1.48, 3.37, 1);
+  block(steel, -20.29, 4.72, -4.61, 4.28, 0.42, 0.55);
+  block(amber, -20.29, 4.61, -4.33, 4.23, 0.038, 0.015);
+  // Logistics campus behind the working cargo yard.
+  for (let j = 0; j < 5; j++) {
+    tower(
+      17.72 + j * 1.31,
+      -4.94,
+      0.31,
+      1.16,
+      1.11,
+      [1.88, 4.19, 5.62, 6.81, 3.28][j],
+      j % 4,
+      -0.13,
+      0.88,
+    );
+  }
+  tower(24.58, -1.37, 0.31, 2.46, 1.42, 3.13, 0);
+  tower(22.66, -0.65, 0.31, 0.96, 1.14, 2.46, 2);
+  tower(26.54, -1.21, 0.31, 0.8, 1.11, 2.17, 1);
+  // Research outpost, tide stations and the pier. Leave the center of each activity free.
+  tower(-10.94, -10.85, 1.1, 1.48, 1.19, 1.59, 0);
+  tower(-10.18, 11.33, 0.15, 1.76, 1.22, 1.06, 2);
+  tower(-11.66, 11.28, 0.15, 0.99, 1.04, 0.78, 1);
+  tower(16.59, 12.2, 0.16, 0.9, 0.87, 1.36, 0);
+  tower(15.46, 12.17, 0.15, 0.67, 0.69, 0.77, 2);
+  // Harbor command and mail hub, set back from street signs and entrances.
+  tower(-6.16, -2.54, 3.38, 1.7, 1.49, 2.34, 1, 0.18, 0.81);
+  tower(-3.69, -2.43, 2.55, 1.47, 1.44, 1.42, 2);
+  tower(-4.98, -2.91, 0.33, 0.59, 1.25, 4.83, 3);
+  tower(-5.82, 1.66, 1.69, 2.31, 1.02, 0.76, 0);
+  tower(-3.14, 1.78, 2.41, 1.14, 0.95, 0.58, 2);
+  tower(4.01, 1.78, 1.74, 2.52, 0.97, 1.04, 3);
+  // Stadium ribs follow the bowl without closing its roof.
+  for (const side of [-1, 1]) {
+    const x = 4.83 + side * 2.19;
+    for (let j = 0; j <= 10; j++) {
+      const z = -3.32 + j * 0.229;
       link(
-        ceramic,
-        [x + 1.96 * sin(a), level + 3.5, z + 1.96 * cos(a)],
-        [x + 1.82 * sin(a), level + 4.11, z + 1.82 * cos(a)],
-        0.054,
+        steel,
+        [x, 0.479, z],
+        [x - side * 0.327, 1.12 + 0.27 * sin((j * PI) / 10), z],
+        0.022,
+        0.027,
+        4,
       );
     }
+    block(steel, x - side * 0.18, 0.68, -2.17, 0.21, 0.57, 2.49);
+    link(ice, [x - side * 0.33, 1.1, -3.32], [x - side * 0.33, 1.1, -1.03], 0.019);
   }
+  // Floating service pontoons with vented decks in protected water.
+  for (const [x, z, w] of [
+    [-20, 6.8, 6.6],
+    [4.35, 6.41, 4.12],
+    [21.5, 5.93, 7.7],
+    [-5.3, 6.14, 3.62],
+    [19, 10.95, 2.51],
+  ]) {
+    block(basalt, x, -0.139, z, w, 0.48, 0.65);
+    block(steel, x, 0.122, z, w + 0.05, 0.049, 0.68);
+    block(ink, x, 0.162, z, w * 0.95, 0.039, 0.47);
+    for (let i = 0; i < Math.floor(5 * w); i++) {
+      const a = x - w * 0.45 + i * 0.184;
+      block(i % 9 === 0 ? amber : steel, a, 0.194, z, 0.026, 0.022, 0.402);
+    }
+  }
+  const facade = new BufferGeometry();
+  for (const [key, data, channels] of [
+    ["position", positions, 3],
+    ["normal", normals, 3],
+    ["uv", uv, 2],
+    ["color", colors, 3],
+  ])
+    facade.setAttribute(key, new Float32BufferAttribute(data, channels));
+  const envelope = new Mesh(facade, curtainWall(night, time));
+  envelope.castShadow = envelope.receiveShadow = true;
+  parent.add(envelope);
   finish();
-  walls.finish();
 }
 
-// Elevated line, suspended bridges, and insets around the existing stops.
-function infrastructure(root, surface, light, road, rail) {
-  const { block, link, hoop, drum, finish } = assembly(root, surface, light);
+function infrastructure(root, surface, light, road) {
+  const { block, link, hoop, finish } = assembly(root, surface, light);
   function edge(route, count, off, dy, paint) {
     for (const s of [-1, 1]) {
       let last = null;
@@ -213,13 +383,12 @@ function infrastructure(root, surface, light, road, rail) {
         const p = route.getPointAt(i / count),
           v = route.getTangentAt(i / count);
         const next = [p.x + s * off * v.z, p.y + dy, p.z - s * off * v.x];
-        if (last) link(paint, last, next, 0.028, 0.028, 4);
+        if (last) link(paint, last, next, 0.012, 0.012, 4);
         last = next;
       }
     }
   }
-  edge(rail, 55, 0.389, -0.015, cyan);
-  edge(road, 80, 0.421, 0.046, cyan);
+  edge(road, 80, 0.494, 0.049, ice);
   for (const s of [-1, 1]) {
     const x = s * 12.18,
       z = s < 0 ? 2 : 1.5;
@@ -248,7 +417,7 @@ function infrastructure(root, surface, light, road, rail) {
     [-3.66, 2.53, -2.31, 1.65, 1.91, ice],
     [4.83, 0.482, -2.18, 4.55, 2.75, amber],
     [-16.5, 0.342, 4.07, 3.74, 2.16, amber],
-    [5.1, 2.305, -9.8, 4.39, 1.06, cyan],
+    [5.1, 2.71, -9.9, 4.72, 1.1, cyan],
   ])
     trim(x, y, z, w, d, c);
   for (const x of [-6.17, -3.66]) {
@@ -268,13 +437,6 @@ function infrastructure(root, surface, light, road, rail) {
     block(cyan, 4.05 + 1.48 * s, 2.4, 2.38, 0.036, 1.58, 0.079);
     block(amber, 24.66 + s * 1.2, 4.36, 5.4, 0.091, 0.05, 8.19);
   }
-  for (let j = 0; j < 5; j++) {
-    const x = -24.1 + j * 2.01,
-      z = -0.41;
-    const h = j % 2 ? 0.9 : 1.62;
-    block(j % 2 ? amber : cyan, x, 0.26 + h, z + 0.928, 1.7, 0.073, 0.041);
-    block(ice, x, 0.26 + h - 0.06, z - 0.927, 1.7, 0.051, 0.039);
-  }
   for (let i = 0; i < 3; i++) {
     const x = 23.3 + i * 1.51;
     hoop(amber, x, 2.59, -3.6, 0.688, 0.046);
@@ -284,42 +446,9 @@ function infrastructure(root, surface, light, road, rail) {
     block(ice, x, 1.634, 4.868, 2.96, 0.049, 0.041);
     block(cyan, x, 2.168, 3.74, 3.21, 0.094, 0.18);
   }
-  // Radar platform on the western hillside.
-  drum(dark, -17.03, 5.82, -5.49, 0.59, 0.33);
-  hoop(cyan, -17.03, 6.01, -5.49, 0.48, 0.037);
   finish();
 }
 
-function droneModel(surface, light, small = false) {
-  const pod = new Group();
-  const { block, link, drum, hoop, finish } = assembly(pod, surface, light);
-  block(ceramic, 0, 0, 0, 1.97, 1.38, 1.49, 0.52);
-  block(dark, 0, 0.005, 0.391, 1.963, 1.18, 0.934, 0.443);
-  block(carbon, 0, 0.014, 0.569, 1.839, 1.067, 0.65, 0.321);
-  block(dark, 0, 0.035, -0.689, 1.32, 0.48, 0.175, 0.081);
-  block(cyan, 0, 0.035, -0.78, 0.96, 0.09, 0.03);
-  drum(dark, 0, -0.688, 0, 0.405, 0.24, 0.681);
-  drum(cyan, 0, -0.826, 0, 0.338, 0.068, 0.414);
-  for (const s of [-1, 1]) {
-    block(small ? amber : cyan, s * 0.36, 0.054, 0.9, 0.177, 0.435, 0.108, 0.051);
-    block(coral, s * 0.58, -0.216, 0.868, 0.162, 0.059, 0.062, 0.028);
-    link(steel, [s * 0.718, 0.49, -0.134], [s * 0.824, 0.923, -0.264], 0.046, 0.029);
-    block(amber, s * 0.824, 0.934, -0.264, 0.102, 0.12, 0.098, 0.046);
-    link(dark, [s * 0.835, 0.014, 0], [s * 1.142, 0.014, 0], 0.418, 0.32, 12);
-    link(coral, [s * 1.089, 0.014, 0], [s * 1.21, 0.014, 0], 0.344, 0.279, 12);
-    link(ice, [s * 1.205, 0.014, 0], [s * 1.23, 0.014, 0], 0.219, 0.195, 12);
-    link(steel, [s * 0.66, -0.27, 0], [s * 1.62, -0.44, -0.23], 0.152, 0.11);
-    drum(ceramic, s * 1.55, -0.453, -0.215, 0.339, 0.36, 0.481, 12);
-    drum(dark, s * 1.55, -0.236, -0.215, 0.437, 0.09, 0.36, 12);
-    drum(cyan, s * 1.55, -0.647, -0.215, 0.246, 0.103, 0.34, 12);
-    if (!small) hoop(cyan, s * 1.55, -0.193, -0.215, 0.317, 0.036);
-  }
-  finish();
-  return pod;
-}
-
-// Downwash and beacon halos use a single small gradient texture. No scene
-// copy or full-screen bloom pass is needed on a mobile GPU.
 function glowMap() {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
@@ -337,12 +466,12 @@ function glowMap() {
   return new CanvasTexture(c);
 }
 
-export function createFuture(root, road, rail, low) {
+export function createFuture(root, road, low) {
   const surface = new MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.24 });
   const light = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   const night = { value: 0 },
     time = { value: 0 };
-  // Moving guide lights travel the length of the viaduct and coastal road.
+  // Moving guide lights travel the length of the coastal road.
   // Their phase runs on the same clock as traffic, including reduced motion.
   light.onBeforeCompile = (shader) => {
     shader.uniforms.time = time;
@@ -357,19 +486,19 @@ export function createFuture(root, road, rail, low) {
       shader.fragmentShader.replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-      if(world.y < 1.45 && (abs(world.z)<2.65 || abs(world.z+9.1)<.61)){
+      if(world.y < 1.45 && (abs(world.z)<2.65)){
         float trace=fract((world.x+world.z*.13)*.128 - time*.51);
         float wave=smoothstep(.75,.99,trace);
         diffuseColor.rgb=mix(diffuseColor.rgb*.61,vec3(.9,1.,1.),wave);
       }`,
       );
   };
-  skyline(root, surface, light, night);
-  infrastructure(root, surface, light, road, rail);
-  const guide = droneModel(surface, light);
+  skyline(root, surface, light, night, time);
+  infrastructure(root, surface, light, road);
+  const guide = surveyor();
   root.add(guide);
-  guide.scale.setScalar(1.29);
-  const courier = droneModel(surface, light, true);
+  guide.scale.setScalar(0.94);
+  const courier = surveyor();
   const fleet = Array.from({ length: low ? 2 : 4 }, (_, i) => {
     const unit = i ? courier.clone() : courier;
     unit.scale.setScalar(i === 0 ? 0.48 : 0.34);
@@ -392,9 +521,9 @@ export function createFuture(root, road, rail, low) {
     root.add(node);
     return node;
   }
-  const tip = halo(7.71, 12.02, -17, 2.25);
-  const hover = halo(0, -0.282, 0, 5.94, true);
-  const engine = halo(0, 0, 0, 2.16);
+  const tip = halo(7.71, 12.42, -17, 2.25);
+  const hover = halo(0, -0.282, 0, 4.16, true);
+  const engine = halo(0, 0, 0, 1.17);
   const ripple = new Mesh(
     new RingGeometry(0.96, 1, 48),
     new MeshBasicMaterial({
@@ -431,12 +560,12 @@ export function createFuture(root, road, rail, low) {
     night.value = [0.22, 0.1, 0.61, 1][level];
     time.value = t;
     const pulse = 0.5 + 0.5 * sin(t * 2.54);
-    light.color.setScalar(0.91 + 0.33 * night.value + 0.11 * pulse);
-    glow.opacity = 0.51 + night.value * 0.47;
+    light.color.setScalar(0.75 + 0.54 * night.value + 0.11 * pulse);
+    glow.opacity = 0.36 + night.value * 0.35;
     tip.quaternion.copy(camera.quaternion);
     tip.scale.setScalar(2.11 + 1.18 * pulse);
     orbit.rotation.y = t * 0.38;
-    // Patrol above open water. The stabilised face follows the map view
+    // Patrol above open water. The survey craft banks with the map view
     // and tracks a nearby pointer without taking any of its input events.
     const p = guide.position;
     p.set(4 + 2.85 * sin(0.29 * t), 2.53 + 0.19 * sin(2 * t), 14.36 + 0.72 * sin(0.43 * t));
@@ -451,13 +580,13 @@ export function createFuture(root, road, rail, low) {
     nod += ease * (interest * (0.31 - dy * 1.2) - nod);
     const yaw = Math.atan2(camera.matrixWorld.elements[8], camera.matrixWorld.elements[10]);
     guide.rotation.set(
-      -0.34 + nod + 0.049 * sin(2 * t),
-      yaw + gaze + 0.22 * sin(t * 0.94),
+      0.07 + nod * 0.5 + 0.049 * sin(2 * t),
+      yaw + gaze - 0.65 + 0.63 * sin(t * 0.34),
       -0.085 * cos(0.87 * t),
       "YXZ",
     );
     engine.position.copy(p);
-    engine.position.y -= 1.18;
+    engine.position.y -= 0.33;
     engine.quaternion.copy(camera.quaternion);
     hover.position.set(p.x, -0.275, p.z);
     const wave = (t * 0.69 + 0.26) % 1;
