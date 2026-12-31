@@ -1,3 +1,5 @@
+import { getOriginal, mountOriginal } from "../district/originals.js";
+
 (() => {
   "use strict";
   const $ = (s) => document.querySelector(s),
@@ -40,23 +42,28 @@
   clock();
   setInterval(clock, 30000);
   const dlg = $("dialog"),
-    viewer = $(".viewer"),
-    big = $(".viewer img");
+    viewer = $(".viewer");
   const names = {
     beauty: "Kemp Beauty · A little something extra",
     doors: "KITTED · Early access",
-    kemp: "Kemp Beauty · Welcome",
+    "kitted/train-over-break": "KITTED · Train Over Break",
     hh: "The Healthy Hand · Early access",
-    cuff: "KITTED · Kommand Cuff",
+    triune: "TRIUNE · Christmas welcome concept",
     kemp2: "Kemp Beauty · Black Friday",
-    hh2: "The Healthy Hand · Launch",
+    "kitted/season-setup": "KITTED · Season Setup",
   };
   all("[data-mail]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      const img = btn.querySelector("img");
-      $("#email-title").textContent = names[btn.dataset.mail];
-      big.src = img.src;
-      big.alt = img.alt;
+      const id = btn.dataset.mail;
+      const original = getOriginal(id);
+      $("#email-title").textContent = names[id];
+      if (original) {
+        mountOriginal(original, viewer);
+      } else {
+        const image = btn.querySelector("img").cloneNode();
+        image.loading = "eager";
+        viewer.replaceChildren(image);
+      }
       dlg.showModal();
       viewer.scrollTop = 0;
     }),
@@ -65,7 +72,7 @@
   dlg.addEventListener("click", (evt) => {
     if (evt.target === dlg) dlg.close();
   });
-  dlg.addEventListener("close", () => big.removeAttribute("src"));
+  dlg.addEventListener("close", () => viewer.replaceChildren());
   const intro = $(".opening"),
     opener = $("#start"),
     cases = all(".case"),

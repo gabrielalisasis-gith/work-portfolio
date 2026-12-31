@@ -1,6 +1,8 @@
 ---
 import '../styles/home.css';
 import { CONTACT_EMAIL } from '../config';
+import { mailFiles, pieces } from '../district/assets.json';
+import originals from '../district/originals.html?raw';
 const title = 'Gab Alisasis — Websites, email & automation';
 const description = "I'm Gab Alisasis. I build Shopify stores, design emails and automate everyday work for teams. Based in Batangas, Philippines.";
 const canonical = new URL('/', Astro.site);
@@ -168,11 +170,11 @@ const canonical = new URL('/', Astro.site);
       <div class="back-wall" aria-hidden="true">EMAILS</div>
       <h2 class="sr-only">Email designs</h2>
       <div class="floaters">
-        <button class="sheet e1" data-mail="kemp" aria-label="Open Kemp Beauty welcome email"><img loading="lazy" src="/images/email/kemp/welcome-1-d.webp" alt="Kemp Beauty beach welcome email"></button>
+        <button class="sheet e1" data-mail="kitted/train-over-break" aria-label="Open KITTED Train Over Break email"><img loading="lazy" decoding="async" src={pieces[9]} alt="KITTED Train Over Break animated email"></button>
         <button class="sheet e2" data-mail="hh" aria-label="Open The Healthy Hand campaign"><img loading="lazy" src="/images/email/hh/bf-1-d.webp" alt="The Healthy Hand early access email"></button>
-        <button class="sheet e3" data-mail="cuff" aria-label="Open the Kommand Cuff teaser"><img loading="lazy" src="/images/email/kitted/launch-d.webp" alt="KITTED launch teaser"></button>
+        <button class="sheet e3" data-mail="triune" aria-label="Open TRIUNE Christmas welcome email"><img loading="lazy" decoding="async" src={mailFiles.triune} alt="TRIUNE animated welcome concept, A little closer this Christmas"></button>
         <button class="sheet e4" data-mail="kemp2" aria-label="Open Kemp Beauty product email"><img loading="lazy" src="/images/email/kemp/bf-5-d.webp" alt="Kemp Beauty Black Friday"></button>
-        <button class="sheet e5" data-mail="hh2" aria-label="Open The Healthy Hand launch email"><img loading="lazy" src="/images/email/hh/bf-public-launch-d.webp" alt="The Healthy Hand public launch"></button>
+        <button class="sheet e5" data-mail="kitted/season-setup" aria-label="Open KITTED Season Setup email"><img loading="lazy" decoding="async" src={pieces[35]} alt="KITTED Season Setup animated email"></button>
       </div>
       <div class="gallery-note"><p>From welcome emails to product launches.</p><a href="/work/email-marketing" class="pill">Browse all emails</a></div>
     </div>
@@ -209,8 +211,9 @@ const canonical = new URL('/', Astro.site);
 </footer>
 <dialog aria-labelledby="email-title">
   <div class="readbar"><strong id="email-title">Email</strong><button class="close" aria-label="Close email"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
-  <div class="viewer" tabindex="0"><img alt=""></div>
+  <div class="viewer" tabindex="0"></div>
 </dialog>
+<Fragment set:html={originals}/>
 <script>import '../scripts/home.js';</script>
 </body>
 </html>
