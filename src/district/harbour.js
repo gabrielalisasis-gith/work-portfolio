@@ -5350,8 +5350,7 @@ var select = (i) => document.querySelector(i),
   artwork = photos,
   motionPreference = matchMedia("(prefers-reduced-motion: reduce)"),
   reducedMotion = () => motionPreference.matches,
-  clamp = (i) => Math.max(0, Math.min(1, i)),
-  requestedPage = new URLSearchParams(location.search).get("page");
+  clamp = (i) => Math.max(0, Math.min(1, i));
 startDistrict();
 function startDistrict() {
   let i = select("#render"),
@@ -5539,7 +5538,7 @@ function startDistrict() {
         history.replaceState(
           null,
           "",
-          location.pathname + location.search + (L ? "#district" : "#pier"),
+          location.pathname + location.search + (L ? "" : "#pier"),
         ),
       (d = L),
       (C = G),
@@ -5551,15 +5550,10 @@ function startDistrict() {
         "sailing",
         !!e && !reducedMotion() && ((d && f < 1) || (!d && f > 0)),
       ),
-      L || _.reset(),
-      (select("#mapnav").textContent = d ? "Home" : "District"));
+      L || _.reset());
   }
   let w = mountGuide({ ...p, pier: S, enter: E });
   ((select("#explore").onclick = () => E(!0)),
-    (select("#mapnav").onclick = () => E(!d)),
-    (select("#brand").onclick = (L) => {
-      !L.ctrlKey && !L.metaKey && (L.preventDefault(), E(!1));
-    }),
     (select("#pier").onclick = () => E(!1)));
   function y() {
     ((t = innerWidth), (n = innerHeight));
@@ -5764,8 +5758,7 @@ function startDistrict() {
     }).format(new Date()));
   (B(),
     setInterval(B, 3e4),
-    (location.hash === "#district" ||
-      (requestedPage === "district" && location.hash !== "#pier")) &&
+    location.hash !== "#pier" &&
       ((f = 1), E(!0), _.recall()),
     y(),
     requestAnimationFrame(v));

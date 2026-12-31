@@ -2,9 +2,9 @@
 import '../district/theme.css';
 import originals from '../district/originals.html?raw';
 interface Props { title: string; description: string; view?: string }
-const {title,description,view='home'}=Astro.props;
+const {title,description,view='district'}=Astro.props;
 const active = view==='project' ? 'work' : view;
-const home = view==='home';
+const isDistrict = view === 'district';
 const canonical = new URL(Astro.url.pathname,Astro.site);
 ---
 <!DOCTYPE html>
@@ -55,8 +55,9 @@ const canonical = new URL(Astro.url.pathname,Astro.site);
 
 <link rel="preload" href="/district/skin/1.woff" as="font" type="font/woff" crossorigin="anonymous" />
 </head>
-<body class={home ? undefined : 'inside'} data-scene="2" data-map="no" data-view={home ? undefined : view}>
-<a class="skip-link" href={home ? "#explore" : "#content"}>Skip to content</a>
+<body class={isDistrict ? undefined : 'inside'} data-scene="2" data-map={isDistrict ? "yes" : "no"} data-view={isDistrict ? undefined : view}>
+{isDistrict && <script is:inline>if (location.hash === '#pier') document.body.dataset.map = 'no';</script>}
+<a class="skip-link" href="#content">Skip to content</a>
 <header><a href="/" id="brand" aria-label="Gab Alisasis home"><span class="logo-mark" aria-hidden="true">
         <svg viewBox="0 0 64 64">
           <defs>
@@ -78,7 +79,7 @@ const canonical = new URL(Astro.url.pathname,Astro.site);
       <span></span><span></span><span></span>
     </button>
     <nav id="site-nav" aria-label="Main">
-      {active === "home" ? <button id="mapnav">District</button> : <a id="mapnav" href="/#district">District</a>}
+      <a id="mapnav" href={isDistrict ? "/" : "/district"}>{isDistrict ? "Home" : "District"}</a>
       <a data-view="work" aria-current={active === "work" ? "page" : undefined} href="/work">Work</a>
       <a data-view="about" aria-current={active === "about" ? "page" : undefined} href="/about">About</a>
       <a data-view="emails" aria-current={active === "emails" ? "page" : undefined} href="/work/email-marketing">Emails</a>
@@ -121,5 +122,5 @@ const canonical = new URL(Astro.url.pathname,Astro.site);
   window.addEventListener('pagehide', () => setOpen(false));
 </script>
 <slot/>
-{(home || view==='emails') && <Fragment set:html={originals}/>}
+{(isDistrict || view==='emails') && <Fragment set:html={originals}/>}
 </body></html>

@@ -367,7 +367,7 @@ export const lab = [
 ];
 const period = "<span>.</span>";
 var footer =
-    '<footer class="low"><a href="/#district">Explore the district</a><a class="textlink" href="/contact">Get in touch</a></footer>',
+    '<footer class="low"><a href="/district">Explore the district</a><a class="textlink" href="/contact">Get in touch</a></footer>',
   emailAddress = "gabb.alisasis@gmail.com";
 function workflowSection(company, id) {
   const item = caseStudies[id];

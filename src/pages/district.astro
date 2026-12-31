@@ -1,0 +1,20 @@
+---
+import District from '../layouts/District.astro';
+---
+<District title="Gab Alisasis · The Batangas District" description="I build websites, automate workflows, and run daily operations for online businesses. Explore my portfolio from Batangas, Philippines.">
+
+<main id="content" tabindex="-1"><canvas id="bay" aria-hidden="true"></canvas><canvas id="render" aria-hidden="true"></canvas>
+<section id="district" aria-label="Gab’s interactive portfolio">
+<div class="intro"><h1>Hey, I’m Gab<span>.</span></h1><p>I build websites, automate workflows, and run daily operations for online businesses.</p><div class="actions"><button class="solid" id="explore">Explore the district</button><a data-view="work" href="/work">View work</a></div></div>
+<div id="where"><span class="pin" aria-hidden="true"></span>Batangas, Philippines <span class="clock"></span></div>
+<div class="townText"><h1>Gab’s district<span>.</span></h1><p><span class="touch-hint">Drag to move. Pinch to zoom.<span class="rotate-hint"> Twist to rotate.</span></span><span class="wheel-hint">Scroll to move.<span class="rotate-hint"> Drag to rotate.</span> Pinch or Ctrl/⌘ + scroll to zoom.</span></p></div>
+<div class="pins" role="group" aria-label="Places"></div>
+<aside id="chart" aria-label="District map" hidden></aside>
+<section id="activity" aria-label="District activity" hidden></section>
+<div id="trainline" hidden></div><div id="note" role="status" hidden></div><div class="townBar"><button id="atlas" aria-expanded="false" aria-controls="chart">District map</button><button id="pier">Pier</button><button id="pet">Pet Zed</button><button class="route" aria-pressed="false">Ride the train</button><button id="reset" hidden>District</button></div><section id="lodge" hidden aria-label="Inside the district"></section>
+<button id="meet" aria-label="Talk to Mini Gab"></button><button id="ask" aria-expanded="false" aria-controls="chat"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Ask Mini Gab</button>
+<aside id="chat" aria-label="Mini Gab’s portfolio guide" hidden><div class="chathead"><div><b>Mini Gab</b><span>Portfolio guide</span></div><button id="endchat">Close</button></div>
+<div id="conversation" aria-live="polite"></div><div id="suggest"></div><form id="askForm"><input id="prompt" type="text" autocomplete="off" aria-label="Ask about Gab’s work" maxlength="240" placeholder="Ask about my work…"><button>Ask</button></form></aside></section></main>
+
+<script>import '../district/harbour.js';</script>
+</District>

@@ -1,20 +1,216 @@
 ---
-import District from '../layouts/District.astro';
+import '../styles/home.css';
+import { CONTACT_EMAIL } from '../config';
+const title = 'Gab Alisasis — Websites, email & automation';
+const description = "I'm Gab Alisasis. I build Shopify stores, design emails and automate everyday work for teams. Based in Batangas, Philippines.";
+const canonical = new URL('/', Astro.site);
 ---
-<District title="Gab Alisasis · The Batangas District" description="I build websites, automate workflows, and run daily operations for online businesses. Explore my portfolio from Batangas, Philippines.">
-
-<main><canvas id="bay" aria-hidden="true"></canvas><canvas id="render" aria-hidden="true"></canvas>
-<section id="district" aria-label="Gab’s interactive portfolio">
-<div class="intro"><h1>Hey, I’m Gab<span>.</span></h1><p>I build websites, automate workflows, and run daily operations for online businesses.</p><div class="actions"><button class="solid" id="explore">Explore the district</button><a data-view="work" href="/work">View work</a></div></div>
-<div id="where"><span class="pin" aria-hidden="true"></span>Batangas, Philippines <span class="clock"></span></div>
-<div class="townText"><h1>Gab’s district<span>.</span></h1><p><span class="touch-hint">Drag to move. Pinch to zoom.<span class="rotate-hint"> Twist to rotate.</span></span><span class="wheel-hint">Scroll to move.<span class="rotate-hint"> Drag to rotate.</span> Pinch or Ctrl/⌘ + scroll to zoom.</span></p></div>
-<div class="pins" role="group" aria-label="Places"></div>
-<aside id="chart" aria-label="District map" hidden></aside>
-<section id="activity" aria-label="District activity" hidden></section>
-<div id="trainline" hidden></div><div id="note" role="status" hidden></div><div class="townBar"><button id="atlas" aria-expanded="false" aria-controls="chart">District map</button><button id="pier">Pier</button><button id="pet">Pet Zed</button><button class="route" aria-pressed="false">Ride the train</button><button id="reset" hidden>District</button></div><section id="lodge" hidden aria-label="Inside the district"></section>
-<button id="meet" aria-label="Talk to Mini Gab"></button><button id="ask" aria-expanded="false" aria-controls="chat"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Ask Mini Gab</button>
-<aside id="chat" aria-label="Mini Gab’s portfolio guide" hidden><div class="chathead"><div><b>Mini Gab</b><span>Portfolio guide</span></div><button id="endchat">Close</button></div>
-<div id="conversation" aria-live="polite"></div><div id="suggest"></div><form id="askForm"><input id="prompt" type="text" autocomplete="off" aria-label="Ask about Gab’s work" maxlength="240" placeholder="Ask about my work…"><button>Ask</button></form></aside></section></main>
-
-<script>import '../district/harbour.js';</script>
-</District>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script is:inline>
+    // Keep links shared before the District had a dedicated URL working.
+    function openLegacyDistrict() {
+      const url = new URL(window.location.href);
+      const previousPage = url.searchParams.get('page') === 'district';
+      if (!previousPage && url.hash !== '#district' && url.hash !== '#pier') return;
+      if (previousPage) url.searchParams.delete('page');
+      url.pathname = '/district';
+      if (url.hash !== '#pier') url.hash = '';
+      window.location.replace(url.href);
+    }
+    openLegacyDistrict();
+    window.addEventListener('hashchange', openLegacyDistrict);
+  </script>
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="author" content="Gabriel Alisasis">
+  <meta name="theme-color" content="#f8f9f5">
+  <link rel="canonical" href={canonical}>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/district/skin/1.woff" as="font" type="font/woff" crossorigin="anonymous">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Gabriel Alisasis",
+  "jobTitle": "Operations Support & Marketing Automation Specialist",
+  "email": "mailto:gabb.alisasis@gmail.com",
+  "telephone": "+63-966-198-9672",
+  "url": "https://gabrielalisasis.com/",
+  "address": { "@type": "PostalAddress", "addressCountry": "PH" },
+  "knowsAbout": ["GoHighLevel","Marketing Automation","CRM Operations","Klaviyo","Shopify","React","Supabase","Zapier"],
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Batangas State University" }
+}
+</script>
+</head>
+<body id="top">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.5 6.5q7.5 3.5 15 0M4.5 17.5q7.5-3.5 15 0"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="4.6" width="19" height="14.8" rx="3"/><path d="m3.6 6 7.2 5.8q1.2 1 2.4 0L20.4 6"/></symbol>
+  <symbol id="blocks" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5 M12 12v10"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</svg>
+<a href="#work" class="skip">Skip to selected work</a>
+<header class="masthead">
+  <a class="brand" href="#top" aria-label="Gab Alisasis, back to top"><img src="/favicon.svg" width="36" height="36" alt=""><span>Gab Alisasis</span></a>
+  <nav aria-label="Main" id="menu">
+    <a href="#work">Work</a><a href="#about">About</a><a href="#emails">Emails</a><a href="/district"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>District</a>
+    <a class="only-mobile" href="#contact">Let’s talk</a>
+  </nav>
+  <a class="topcta pill" href="#contact"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg>Let’s talk</a>
+  <button type="button" id="hamburger" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
+</header>
+<main>
+  <div id="start">
+    <section class="opening" aria-label="Introduction">
+      <div class="intro-text">
+        <div class="location"><svg class="icon" aria-hidden="true"><use href="#world"/></svg>Batangas, Philippines <span>·</span> <time>GMT+8</time></div>
+        <h1>I build websites<br>and automate<br><em>what happens next.</em></h1>
+        <p>I design Shopify stores and Klaviyo emails, then connect your inbox and CRM so your team can follow up without the manual work.</p>
+        <a class="pill main-link" href="#work">View my work<svg class="icon" aria-hidden="true"><use href="#blocks"/></svg></a>
+      </div>
+      <div class="showcase">
+        <a class="notebook" href="#work" aria-label="Explore the KITTED storefront project">
+          <div class="lid"><div class="monitor">
+            <span class="camera"></span>
+            <img src="/images/work/kitted-home.webp" alt="KITTED Shopify storefront" width="1200" height="750" fetchpriority="high">
+          </div></div>
+          <div class="base"></div>
+        </a>
+        <button class="handset" type="button" data-mail="beauty" aria-label="Read the Kemp Beauty campaign">
+          <span class="mobile-screen"><img src="/images/email/kemp/bf-2-d.webp" alt="Kemp Beauty campaign featuring the Pink Power kit" fetchpriority="high"></span>
+        </button>
+      </div>
+    </section>
+  </div>
+  <section id="work" class="work">
+    <div class="work-title">
+      <h2>Selected work<span>.</span></h2>
+      <a class="line-link" href="/work">All projects</a>
+    </div>
+    <div class="stack">
+      <article class="case shop"><div class="surface">
+        <div class="tab"><h3>KITTED</h3><span>Shopify &amp; email</span></div>
+        <div class="case-content">
+          <div class="case-copy">
+            <h4>A 48-hour<br>head start.</h4>
+            <p>I built the Kollective signup page and designed five launch emails. Members got first pick of the Kommand Cuff and could choose three colors in a single pack.</p>
+            <a class="pill" href="/work/kitted">View project</a>
+          </div>
+          <div class="visual retail">
+            <div class="device">
+              <div class="bar"><b></b><b></b><b></b><span>KITTED</span></div>
+              <div class="shop-screen">
+                <img loading="lazy" src="/images/work/kitted-kollective.webp" alt="Kollective signup page">
+                <img loading="lazy" src="/images/work/kitted-kommand-cuff.webp" class="drop" alt="Kommand Cuff product configurator">
+              </div>
+            </div>
+            <button class="phone" data-mail="doors" aria-label="Read the KITTED launch email"><img loading="lazy" src="/images/email/kitted/doors-d.webp" alt="KITTED early access email"></button>
+          </div>
+        </div>
+      </div></article>
+      <article class="case crm"><div class="surface">
+        <div class="tab"><h3>LiveHowYouWant</h3><span>CRM &amp; automation</span></div>
+        <div class="case-content">
+          <div class="case-copy">
+            <h4>From inbox<br>to CRM.</h4>
+            <p>I set up Zapier to recognize affiliate emails, pull out the details and update the right contact in GoHighLevel. Other messages stay in the inbox.</p>
+            <a class="pill" href="/work/livehowyouwant#inbox-routing">See the workflow</a>
+          </div>
+          <div class="visual routing">
+            <div class="device">
+              <div class="bar"><b></b><b></b><b></b><span>LiveHowYouWant</span></div>
+              <img loading="lazy" src="/images/work/xp-livehowyouwant.webp" alt="LiveHowYouWant festival booking website">
+            </div>
+            <div class="workflow">
+              <div class="task"><i><svg class="icon" aria-hidden="true"><use href="#mail"/></svg></i><div>Affiliate email<small>Gmail</small></div></div>
+              <div class="flow"></div>
+              <div class="task"><i><svg class="icon" aria-hidden="true"><use href="#check"/></svg></i><div>Contact updated<small>GoHighLevel</small></div></div>
+            </div>
+          </div>
+        </div>
+      </div></article>
+      <article class="case care"><div class="surface">
+        <div class="tab"><h3>Cordelia ARC</h3><span>Web &amp; operations</span></div>
+        <div class="case-content">
+          <div class="case-copy">
+            <h4>Four systems,<br>one platform.</h4>
+            <p>Families submit a referral on the website. Staff pick it up in their portal. I built both, along with tools for hiring, compliance and billing.</p>
+            <a class="pill" href="/work/cordelia-arc">View project</a>
+          </div>
+          <div class="visual platform">
+            <div class="device">
+              <div class="bar"><b></b><b></b><b></b><span>Cordelia ARC</span></div>
+              <img loading="lazy" src="/images/work/cordelia-arc-home.webp" alt="Cordelia ARC public website">
+            </div>
+            <div class="other"><img loading="lazy" src="/images/work/cordelia-arc-2.webp" alt="Programs and services for families"></div>
+          </div>
+        </div>
+      </div></article>
+    </div>
+  </section>
+  <section id="emails">
+    <div class="gallery">
+      <div class="back-wall" aria-hidden="true">EMAILS</div>
+      <h2 class="sr-only">Email designs</h2>
+      <div class="floaters">
+        <button class="sheet e1" data-mail="kemp" aria-label="Open Kemp Beauty welcome email"><img loading="lazy" src="/images/email/kemp/welcome-1-d.webp" alt="Kemp Beauty beach welcome email"></button>
+        <button class="sheet e2" data-mail="hh" aria-label="Open The Healthy Hand campaign"><img loading="lazy" src="/images/email/hh/bf-1-d.webp" alt="The Healthy Hand early access email"></button>
+        <button class="sheet e3" data-mail="cuff" aria-label="Open the Kommand Cuff teaser"><img loading="lazy" src="/images/email/kitted/launch-d.webp" alt="KITTED launch teaser"></button>
+        <button class="sheet e4" data-mail="kemp2" aria-label="Open Kemp Beauty product email"><img loading="lazy" src="/images/email/kemp/bf-5-d.webp" alt="Kemp Beauty Black Friday"></button>
+        <button class="sheet e5" data-mail="hh2" aria-label="Open The Healthy Hand launch email"><img loading="lazy" src="/images/email/hh/bf-public-launch-d.webp" alt="The Healthy Hand public launch"></button>
+      </div>
+      <div class="gallery-note"><p>From welcome emails to product launches.</p><a href="/work/email-marketing" class="pill">Browse all emails</a></div>
+    </div>
+  </section>
+  <section id="about">
+    <div class="bio-intro">
+      <h2>How I work<span>.</span></h2>
+      <a class="line-link" href="/about">More about me</a>
+    </div>
+    <div class="bio">
+      <p>I’m based in Batangas, Philippines. When I see someone copying the same details from an inbox to a spreadsheet every morning, I start thinking about how to give them that time back.</p>
+      <p>That’s what I enjoy about working on both sides of a website. I design what customers see and build the tools the team uses every day.</p>
+    </div>
+  </section>
+  <section id="district-preview">
+    <div class="panorama">
+      <div class="seascape">
+        <img loading="lazy" src="/district/lite/bay.webp" alt="Aerial view of Gab’s 3D island district in Batangas">
+        <div class="district-text">
+          <svg class="icon" aria-hidden="true"><use href="#cube"/></svg>
+          <h2>The District<span>.</span></h2>
+          <p>Explore my corner of Batangas in 3D with Mini Gab and Zed, my corgi.</p>
+          <a class="pill" href="/district">Enter the District</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="contact">
+  <p>What are you working on?</p>
+  <h2><a href="/contact">Let’s talk<span>.</span></a></h2>
+  <a class="address line-link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+  <div class="end"><a class="brand" href="#top" aria-label="Home"><img src="/favicon.svg" width="36" height="36" alt=""></a><a href="#top" class="line-link">Back to top</a></div>
+</footer>
+<dialog aria-labelledby="email-title">
+  <div class="readbar"><strong id="email-title">Email</strong><button class="close" aria-label="Close email"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+  <div class="viewer" tabindex="0"><img alt=""></div>
+</dialog>
+<script>import '../scripts/home.js';</script>
+</body>
+</html>
