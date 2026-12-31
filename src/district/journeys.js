@@ -101,10 +101,10 @@ export function journeys({
     const ctx = c.getContext("2d"),
       g = ctx.createLinearGradient(0, 0, 0, 512);
     const pair = [
-      ["#567799", "#ffd8b8"],
-      ["#385b82", "#c8dae2"],
-      ["#383c60", "#fa9d65"],
-      ["#091633", "#234667"],
+      ["#6db9e0", "#ffebc9"],
+      ["#439ddd", "#d7f5ff"],
+      ["#859cda", "#ffc58e"],
+      ["#4c79b4", "#eed5e1"],
     ][level];
     g.addColorStop(0, pair[0]);
     g.addColorStop(0.56, pair[1]);
@@ -669,7 +669,7 @@ export function journeys({
     camera.updateMatrixWorld();
     scene.background = sky(level);
     fog.near = 13;
-    fog.color.set([0xf5d6bc, 0xbacdd6, 0xf8a671, 0x19304a][level]);
+    fog.color.set([0xffebcb, 0xcceff8, 0xfec686, 0xb9c9ea][level]);
     fog.far = level === 3 ? 54 : 71;
     return camera;
   }

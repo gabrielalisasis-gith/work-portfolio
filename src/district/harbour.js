@@ -486,25 +486,26 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
  dist=min(dist,(length((sea-vec2(-8.,-16.8))/vec2(11.1,8.16))-1.)*9.);
  dist=min(dist,(length((sea-vec2(-11.52,11.37))/vec2(4.48,2.26))-1.)*3.);
  dist=min(dist,(length((sea-vec2(15.9,12.63))/vec2(2.57,1.87))-1.)*2.);
- float shallow=1.-smoothstep(.1,3.7,dist+.54*chop);
+ float shallow=1.-smoothstep(.08,4.9,dist+.54*chop);
  float foam=1.-smoothstep(.0,.12,abs(dist-.15-.12*sin(2.*t+sea.y*4.+m)-.22*chop));
  float foam2=1.-smoothstep(0.,.065,abs(dist-.65-.21*sin(1.7*t+sea.x*2.)-.35*chop));
  float tide=noise(q*.139+vec2(.008*t,.011*t));
  float cap=noise(q*vec2(5.6,15.3)+t*.46+1.6*m);
- vec3 c=mix(vec3(.054,.122,.164),vec3(.18,.324,.369),clamp(.23+.41*swell+.47*tide,0.,1.));
- c=mix(c,vec3(.093,.191,.226),smoothstep(.9,14.,dist)*.78);
- c=mix(c,vec3(.161,.428,.438),shallow*.52);
- c+=.036*(l-.5)+.043*(cap-.5);
+ // Shallow sand banks give way to deeper blue water beyond the islands.
+ vec3 c=mix(vec3(.095,.535,.672),vec3(.237,.798,.821),clamp(.18+.4*swell+.47*tide,0.,1.));
+ c=mix(c,vec3(.073,.511,.707),smoothstep(1.3,16.,dist)*.81);
+ c=mix(c,vec3(.538,.899,.812),shallow*.76);
+ c+=.047*(l-.5)+.048*(cap-.5);
  c=c*hue;
  float f=light*.23*cap+foam*(.16+.18*cap)+foam2*shallow*.21*l;
- c=mix(c,mix(vec3(.86,.94,.94),vec3(.21,.45,.56),evening),min(f,1.));
+ c=mix(c,mix(vec3(.86,.94,.94),vec3(.77,.9,.94),evening),min(f,1.));
  vec4 ref=texture2D(reflection,vec2(uv.x,1.-uv.y)+vec2((m-.5)*.012,(l-.5)*.031+(cap-.5)*.017));
- c+=vec3(.006,.109,.128)*evening*shallow*(.29+.21*swell);
- c=mix(c,pow(max(ref.rgb,vec3(0.)),vec3(.455)),min(ref.a*.61,.7)*reflectionOn*(.78+.4*m));
+ c+=vec3(.028,.064,.074)*evening*shallow*(.29+.21*swell);
+ c=mix(c,pow(max(ref.rgb,vec3(0.)),vec3(.455)),min(ref.a*.40,.54)*reflectionOn*(.78+.4*m));
  float shine=1.-smoothstep(.0,.31,abs(uv.x-.66+(chop-.5)*.19));
- c+=mix(vec3(1.,.732,.46),vec3(.44,.635,.83),evening)*shine*(pow(max(0.,.46*l+.54*cap),5.)*2.4+.06)*(.61+dusk*.7-.45*evening);
+ c+=mix(vec3(1.,.732,.46),vec3(1.,.736,.485),evening)*shine*(pow(max(0.,.46*l+.54*cap),5.)*2.4+.06)*(.54+dusk*.32-.18*evening);
  float haze=max(overview*smoothstep(.56,1.031,uv.y),smoothstep(25.,88.,clipPos.w));
- c=mix(c,mix(mix(vec3(.71,.778,.802),vec3(.87,.67,.513),dusk),vec3(.096,.155,.218),evening),haze*.97);
+ c=mix(c,mix(mix(vec3(.786,.931,.966),vec3(1.,.791,.614),dusk),vec3(.713,.751,.913),evening),haze*.97);
  gl_FragColor=vec4(pow(max(c, vec3(0.)),vec3(2.2)),.97);
  #include <colorspace_fragment>
 
@@ -892,27 +893,27 @@ function createCoast(i, e, t, n, s, r, o, hiddenInWater) {
           [-11, 6, -3],
           [9, 9, -5],
           [11, 5, -4],
-          [-4, 10, 7],
+          [-7, 7, 6],
         ][re],
       ),
         xe.position.multiplyScalar(4),
-        xe.color.setHex([0xffc58e,0xffe5bc,0xffa063,0xa1c5e6][re]),
-        (xe.intensity = [3.51,3.19,3.77,1.27][re]),
-        ne.color.setHex([0xc6dcf2,0xd7e8fa,0xb1caec,0x8eafdb][re]),
-        (ne.intensity = [1.24,1.34,1.1,.84][re]),
-        ne.groundColor.setHex(q ? 0x293f51 : 0x927f72),
-        (Pe.intensity = q ? .52 : .61),
-        Pe.color.setHex(q ? 0x81aacf : 0xabcfee),
+        xe.color.setHex([0xffdcad, 0xfff1d7, 0xffbd83, 0xffd1b4][re]),
+        (xe.intensity = [3.32, 2.96, 3.48, 1.97][re]),
+        ne.color.setHex([0xe2f7ff, 0xe5f6ff, 0xdce4ff, 0xbcd9ff][re]),
+        (ne.intensity = [2.14, 2.34, 2.12, 1.91][re]),
+        ne.groundColor.setHex(q ? 0xa4939b : 0xf6dfbd),
+        (Pe.intensity = q ? 0.86 : 0.94),
+        Pe.color.setHex(q ? 0xb0dcff : 0xc3eaff),
         (g.visible = q || oe),
         y.color.setHex(q ? 16768640 : 16766110),
         (C.uniforms.evening.value = +q),
         (C.uniforms.dusk.value = +oe),
         C.uniforms.hue.value.set(
           ...[
-            [1.22, 1.01, 0.95],
+            [1.21, 1.025, 0.98],
             [1, 1, 1],
-            [1.45, 0.828, 0.77],
-            [.273,.449,.582],
+            [1.66, 0.89, 0.9],
+            [0.93, 0.722, 0.909],
           ][re],
         ),
         (H = !0));
@@ -2529,7 +2530,7 @@ function createDistrict(i) {
     (se(I + 0.095, tt + 0.67, Z - 0.14, 0.029, 0.71, C),
       re(I + 0.095, tt + 1.03, Z - 0.14, 0.058, S));
   }
-  (Pe(-6.17, -2.42, 1.8, 1.67, 7, 0x144774, m),
+  (Pe(-6.17, -2.42, 1.8, 1.67, 7, 0x417e9f, m),
     Pe(-3.66, -2.31, 1.52, 1.78, 5, 0x77c0dc, w),
     N(-4.88, 0.65, -1.33, 3.57, 0.45, 0.57, C, 0.045),
     N(-4.88, 0.934, -1.33, 3.77, 0.133, 0.67, 0x63ede3, 0.042),
@@ -2616,12 +2617,12 @@ function createDistrict(i) {
     (N(I, Se + 0.71, Z, ie * 0.82, 0.55, 0.21, Je, 0.05),
       q(tt, I, Se + 0.717, Z + 0.112, ie * 0.74, 0.433, "#101d2c", "#b7eaf6"));
   }
-  (ue(-5.98, 1.97, 2.7, 1.72, 1.18, S, 0x40505d, "POST"),
-    ue(-3.14, 2.09, 1.37, 1.51, 1.9, E, 0x547273, "MAIL"),
+  (ue(-5.98, 1.97, 2.7, 1.72, 1.18, S, 0x86acb4, "POST"),
+    ue(-3.14, 2.09, 1.37, 1.51, 1.9, E, 0x9fc1b8, "MAIL"),
     N(-6.75, 0.527, 3.38, 1.27, 0.33, 0.28, S, 0.06));
   for (let I = 0; I < 3; I++)
     N(-7.16 + I * 0.37, 0.56, 3.526, 0.2, 0.055, 0.02, C);
-  ue(4.06, 2.16, 2.85, 2.02, 1.24, P, 0x485764, "STUDIO");
+  ue(4.06, 2.16, 2.85, 2.02, 1.24, P, 0x8eb3c4, "STUDIO");
   let me = new TextureLoader().load(o[4], i.invalidate);
   ((me.colorSpace = SRGBColorSpace),
     (me.anisotropy = 4),
@@ -2643,7 +2644,7 @@ function createDistrict(i) {
   for (const side of [-1, 1]) {
     for (const row of [-1, 1]) {
       const lawn = side * 1.55;
-      N(lawn, 0.364, row * 2.21, 1.06, 0.042, 2.58, 0x475c4f, 0.018);
+      N(lawn, 0.364, row * 2.21, 1.06, 0.042, 2.58, 0x76a97c, 0.018);
       for (const pz of [1.25, 1.56, 1.87, 2.18, 2.49, 2.8, 3.11])
         N(side * 1.02, 0.383, row * pz, 0.323, 0.026, 0.275, 0xd3dfed, 0.012);
       for (const pz of [1.38, 2.99]) {
@@ -2791,8 +2792,8 @@ function createDistrict(i) {
     t.add(he));
   const cityFinish = new MeshStandardMaterial({
     vertexColors: true,
-    metalness: 0.12,
-    roughness: 0.4,
+    metalness: 0.07,
+    roughness: 0.39,
   });
   function We(I) {
     batchPieces(I, true, cityFinish);

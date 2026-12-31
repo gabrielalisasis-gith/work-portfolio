@@ -23,10 +23,10 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const { sin, cos, PI } = Math,
   TAU = PI * 2;
-const ceramic = 0xb9c5c7,
-  steel = 0x667784,
+const ceramic = 0xe6edea,
+  steel = 0xa9bfcb,
   ink = 0x111c24,
-  carbon = 0x06112a,
+  carbon = 0x395469,
   cyan = 0x73cbdd,
   amber = 0xff984e,
   ice = 0xc4ecff;
@@ -89,7 +89,7 @@ function assembly(parent, enamel, light) {
 // Glass uses metres rather than UVs per building. Adjacent floors share the same
 // pitch across short shopfronts and tall towers, even on tapered faces.
 function curtainWall(night, time) {
-  const glass = new MeshStandardMaterial({ roughness: 0.22, metalness: 0.31, vertexColors: true });
+  const glass = new MeshStandardMaterial({ roughness: 0.22, metalness: 0.18, vertexColors: true });
   glass.onBeforeCompile = (shader) => {
     shader.uniforms.night = night;
     shader.uniforms.time = time;
@@ -119,13 +119,13 @@ function curtainWall(night, time) {
    float fresnel=pow(1.-abs(dot(normal,incident)),3.);
    float horizon=smoothstep(-.4,.26,reflected.y+.06*sin(site.x*3.1+site.z*.51));
    float reflection=.18+.42*horizon+.21*fresnel+.15*sin(site.y*.42+reflected.x*5.);
-   vec3 blue=mix(vec3(.033,.083,.125),vec3(.32,.5,.59),horizon);
-   vec3 shine=blue*reflection*(.24+.43*shade)*(1.-.73*night);
+   vec3 blue=mix(vec3(.093,.225,.317),vec3(.57,.795,.892),horizon);
+   vec3 shine=blue*reflection*(.34+.49*shade)*(1.-.44*night);
    float office=step(.76,batch*.72+sort*.28+.038*sin(time*.31+cell.y));
-   vec3 warm=mix(vec3(1.,.584,.274),vec3(.51,.799,1.),step(.591,sort));
+   vec3 warm=mix(vec3(1.,.615,.29),vec3(.66,.9,1.),step(.74,sort));
    float floorLight=smoothstep(.28,.395,fract(unit.y))*(1.-smoothstep(.71,.81,fract(unit.y)));
    totalEmissiveRadiance+=pane*(shine + office*warm*(.14+1.34*night)*(.26+.65*floorLight));
-   diffuseColor.rgb*=.15+.85*pane;
+   diffuseColor.rgb*=.43+.57*pane;
    `,
       );
   };
@@ -136,9 +136,9 @@ function curtainWall(night, time) {
 // setbacks, cantilevers and full-height external structural fins.
 function skyline(parent, surface, light, night, time) {
   const { block, link, hoop, finish } = assembly(parent, surface, light);
-  const bronze = 0x92755d,
-    pearl = 0xb9c1c4,
-    basalt = 0x26333b;
+  const bronze = 0xe4b885,
+    pearl = 0xf2f2e9,
+    basalt = 0x537383;
   const positions = [],
     normals = [],
     uv = [],
@@ -166,7 +166,7 @@ function skyline(parent, surface, light, night, time) {
   function tower(x, z, y, w, d, h, style = 0, lean = 0, ratio = 1, roof = true) {
     const rib = [steel, pearl, bronze, steel][style],
       trim = [ice, cyan, amber, ice][style];
-    const glass = [0x203644, 0x223c47, 0x393734, 0x23303c][style];
+    const glass = [0x5894b3, 0x70afb7, 0xb7a48b, 0x6791af][style];
     const polygon = [
       [-0.36, 0.5],
       [0.36, 0.5],
@@ -467,7 +467,7 @@ function glowMap() {
 }
 
 export function createFuture(root, road, low) {
-  const surface = new MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.24 });
+  const surface = new MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.13 });
   const light = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   const night = { value: 0 },
     time = { value: 0 };

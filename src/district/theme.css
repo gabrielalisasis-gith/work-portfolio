@@ -3597,7 +3597,7 @@ body.interior #bay {
   filter: blur(5px) saturate(0.76);
 }
 body.interior[data-light="3"] #bay {
-  filter: blur(5px) brightness(0.74);
+  filter: blur(5px) brightness(1.12) saturate(0.86);
 }
 body.interior #render {
   animation: none;
@@ -3685,8 +3685,11 @@ body.interior:has([href^="mailto:"]) header {
   padding: 0 var(--edge);
 }
 [data-map="yes"][data-light="3"]:has(#trainline:not([hidden])) header,
-body.interior[data-light="3"]:has([href^="mailto:"]) header {
-  background: linear-gradient(#0e243ae8, transparent);
+body.interior[data-light="3"] header {
+  background: linear-gradient(#fff1eaf5, #f0edffbf 64%, transparent);
+  left: 0;
+  right: 0;
+  padding: 0 var(--edge);
 }
 @media (max-height: 700px) and (max-aspect-ratio: 10/11) {
   [data-map="yes"] #district:not(.riding) .pins {
@@ -3915,17 +3918,22 @@ html:has(.workflow-viewer[open]) {overflow:hidden}
 body.basic[data-map="yes"] #render{background-image:url("/district/lite/bay.webp")}
 body.basic[data-map="yes"]:not(.interior) #bay {visibility:hidden}
 body.basic[data-map="yes"]:not(.interior) main {
-  background:linear-gradient(#aec3ce 4%,#7e9eaf 31%,#36596b 48%,#213f57 61%,#152f41);
+  background:linear-gradient(#d9f5ff 4%,#8bdae5 32%,#44bacd 51%,#2ba2c6 72%,#298ebc);
 }
 body.basic[data-map="yes"]:not(.interior) #render {
   mask-image:linear-gradient(to right,transparent,black 7%,black 93%,transparent),
              linear-gradient(transparent,black 12%,black 87%,transparent);
 }
-body[data-map=yes]:not(.inside)::before {background:linear-gradient(165deg,#dde5e8f0,#dce9ef69 14%,transparent 31%)}
-body[data-map=yes][data-light="3"]:not(.inside)::before {background:linear-gradient(165deg,#051e34ca,transparent 28%)}
+body[data-map=yes]:not(.inside)::before {background:linear-gradient(165deg,#e5f8fff0,#e7f8ff69 14%,transparent 31%)}
+body[data-map=yes][data-light="3"]:not(.inside)::before {
+  background:linear-gradient(165deg,#fff1dfe6,#f9eefa57 22%,transparent 35%);
+}
+body[data-map=yes][data-light="3"]:not(.inside) :is(header,.townText) { color: #102f43; }
+body[data-map=yes][data-light="3"]:not(.inside) :is(.townText h1 span, #mapnav, nav a:hover) { color:#006859; }
+body[data-map=yes][data-light="3"]:not(.inside) nav .contact { border-color:#153f5773; }
 body[data-map=yes]:has(.on-tour):before {display:none}
 body[data-map=yes]:has(.on-tour) header{background:linear-gradient(#e2edf3ed,#e7edf497 55%,transparent);left:0;right:0;padding:0 var(--edge)}
-body[data-map=yes][data-light="3"]:has(.on-tour) header{background:linear-gradient(#071a34ee,transparent)}
+body[data-map=yes][data-light="3"]:has(.on-tour) header{background:linear-gradient(#fff1eaf5,#f0edffbf 64%,transparent)}
 @media(max-width:850px),(max-aspect-ratio:10/11) {
   #district:not(.riding) .townBar :is(#pet,.route){display:none}
   #district #atlas{padding:.84em 1em;font-size:14px;min-height:44px}
@@ -3961,46 +3969,46 @@ body[data-map=yes][data-light="3"]:has(.on-tour) header{background:linear-gradie
 #bay-burst {position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #bay-burst i {position:absolute;height:5px;width:5px;border-radius:100%}
 
-/* Smoked glass keeps labels legible over both open water and city lights. */
+/* Frosted glass keeps labels legible over both open water and city lights. */
 body[data-map="yes"] #district :is(#chart, #activity, #trainline) {
   background: var(--paper);
-  --paper: #0a1929f2;
-  color: #eef6fc;
+  --paper: #fffef8f5;
+  color: #103844;
   border-radius: 12px;
-  border-color: #9ac5d94d;
-  box-shadow: 0 10px 32px #00112957, inset 0 1px 0 #d1e7ff14;
+  border-color: #ffffffde;
+  box-shadow: 0 10px 32px #07455426, inset 0 1px 0 #ffffffbf;
 }
-body[data-map="yes"] #district :is(.chart-head b, .chart-grid b) { color: #87e5d6; }
-body[data-map="yes"] #district :is(#chart small, #activity p) { color: #c6d7e2; }
+body[data-map="yes"] #district :is(.chart-head b, .chart-grid b) { color: #006555; }
+body[data-map="yes"] #district :is(#chart small, #activity p) { color: #385861; }
 body[data-map="yes"] #district :is(.chart-tabs,.trip-actions,.chart-grid,.chart-head) button {
-  background: #1c3043;
-  color: #e4edf5;
+  background: #e5f2f2;
+  color: #113a46;
   border-radius: 6px;
 }
 body[data-map="yes"] #district .route-sketch {
-  background: #112437;
+  background: #b2e3ec;
   border-radius: 7px;
 }
-body[data-map="yes"] #district .route-sketch button:not(.visited) { background: #142635; }
+body[data-map="yes"] #district .route-sketch button:not(.visited) { background: #145663; }
 body[data-map="yes"] #district :is(#pet,#ask,.route,#reset) {
-  background: #0d1e2eeb;
-  color: #f2f9ff;
+  background: #fffef9f5;
+  color: #123843;
   border-radius: 8px;
-  box-shadow: inset 0 0 0 1px #bce2ff55, 0 5px 14px #00132229;
+  box-shadow: inset 0 0 0 1px #ffffffc9, 0 5px 14px #16516126;
 }
 body[data-map="yes"] #district :is(#chart,#activity) :is(.selected,.primary),
 body[data-map="yes"] #district #atlas, body[data-map="yes"] #district .trip-actions a {
-  background: #bcf2ef;
-  color: #092030;
+  background: #006c66;
+  color: #ffffff;
   border-radius: 7px;
-  box-shadow: inset 0 0 0 1px #e5ffff8a, 0 4px 16px #031b3533;
+  box-shadow: inset 0 0 0 1px #e5ffff33, 0 4px 16px #031b3533;
 }
 body[data-map="yes"] #district :is(#activity,#chart,.townBar) button:hover,
 body[data-map="yes"] #district :is(#ask,#atlas):hover {
-  background: #20546b;
+  background: #095564;
   color: white;
 }
-body[data-map="yes"] #activity progress { accent-color: #7ce4e6; }
-body[data-map="yes"] #trainline span { color: #a4eada; }
-body[data-map="yes"] #trainline button:not([aria-pressed="true"]) { color: #e1eef6; }
-body[data-map="yes"] #trainline button:hover { background: #24516b; color: white; }
+body[data-map="yes"] #activity progress { accent-color: #00867c; }
+body[data-map="yes"] #trainline span { color: #00675d; }
+body[data-map="yes"] #trainline button:not([aria-pressed="true"]) { color: #103844; }
+body[data-map="yes"] #trainline button:hover { background: #c1ebdf; color: #103844; }

@@ -67,18 +67,17 @@ export function districtLens(renderer) {
         occ+=smoothstep(.026,.16,dz)*(1.-smoothstep(.19,1.09,dz));
         if(i<4) halo+=bright(texture2D(plate,v+direction*px*1.35).rgb);
       }
-      color*=1.-.084*occ;
-      color+=halo*(.016+.03*night);
+      color*=1.-.057*occ;
+      color+=halo*(.012+.019*night);
       // Distance haze separates the overlapping silhouettes on the far shore.
       float aerial=perspective?smoothstep(9.,54.,z):smoothstep(-4.,31.,z-cityDepth);
-      vec3 atmosphere=mix(mix(vec3(.36,.462,.5),vec3(.63,.32,.183),sunset),vec3(.035,.08,.138),night);
-      color=mix(color,atmosphere,aerial*.247*(1.-step(farPlane*.99,z)));
-      float luma=dot(color,vec3(.2126,.7152,.0722));
-      color=mix(vec3(luma),color,.85);
-      color*=mix(vec3(.92,1.01,1.036),vec3(1.1,1.031,.96),smoothstep(.09,.64,luma));
+      vec3 atmosphere=mix(mix(vec3(.49,.756,.89),vec3(.87,.47,.242),sunset),vec3(.36,.456,.73),night);
+      color=mix(color,atmosphere,aerial*.193*(1.-step(farPlane*.99,z)));
+      // Lift the shadows without clipping sunlit glass or blowing out the surf.
+      color=pow(max(color,vec3(0.)),vec3(.921));
+      color+=color*(1.-min(color,vec3(1.)))*vec3(.132,.062,.015);
       vec2 dv=(v-.5)*2.;
-      color*=1.106-.121*dot(dv,dv);
-      color=pow(max(color,vec3(.0)),vec3(1.034));
+      color*=1.018-.023*dot(dv,dv);
       gl_FragColor=vec4(color,src.a);
       #include <colorspace_fragment>
     }`,

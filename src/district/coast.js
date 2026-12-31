@@ -36,8 +36,8 @@ const cream = 0xe3f5ff,
   ink = 0x0c2240,
   glass = 0x18486a,
   iron = 0x254161;
-const sand = 0x998771,
-  grass = 0x6c846d,
+const sand = 0xecd199,
+  grass = 0x92ba70,
   gold = 0xbd743a,
   red = 0x984828,
   blue = 0x317797;
@@ -283,7 +283,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low, plazaT
     staticGeometry,
     true,
   );
-  const fronds = [0x315f53, 0x496857, 0x78805b, 0x244f48, 0x527761];
+  const fronds = [0x388367, 0x55985c, 0x96b853, 0x2c7562, 0x65a65d];
   const grey = [0x6a6859, 0x535957, 0x927e66, 0xa69273, 0x706456];
   // Irregular rings give each island a beach, fluted stone cliff and ridgeline.
   function terrain(x, z, rx, rz, rings, rough = 0.05, exponent = 1, phase = 0) {
@@ -339,12 +339,12 @@ export function createCoastline(scene, { sign, person, animatedSets, low, plazaT
       [
         [1.07, -0.62, 0x625c4c],
         [1.01, -0.25, sand],
-        [0.975, -0.17, 0xbaa385],
+        [0.975, -0.17, 0xf0d6a8],
         [0.927, 0.02, sand],
-        [0.91, h - 0.1, 0x786e59],
-        [0.88, h, 0x798369],
+        [0.91, h - 0.1, 0xcab788],
+        [0.88, h, 0xa7b97b],
         [0.6, h, grass],
-        [0, h, 0x67685b],
+        [0, h, 0x819b74],
       ],
       0.066,
       0.55,
@@ -453,10 +453,10 @@ export function createCoastline(scene, { sign, person, animatedSets, low, plazaT
     3.5,
     [
       [1, 0.19, grass],
-      [0.91, 0.53, 0x757c69],
-      [0.75, 1.2, 0x656953],
-      [0.74, 1.37, 0x7a8268],
-      [0.5, 1.58, 0x708269],
+      [0.91, 0.53, 0x9eb472],
+      [0.75, 1.2, 0x739457],
+      [0.74, 1.37, 0xb0b574],
+      [0.5, 1.58, 0x8cb873],
       [0, 1.58, grass],
     ],
     0.03,
@@ -472,7 +472,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low, plazaT
   for (let i = 0; i < 11; i++) palm(-25.9 + rnd() * 6.8, 0.22, 4.99 + 0.52 * rnd(), 1.3 + rnd() * 0.75);
   const courtX = -16.5,
     courtZ = 4.07;
-  box(0x745140, courtX, 0.277, courtZ, 3.67, 0.082, 2.11);
+  box(0xb16e4d, courtX, 0.277, courtZ, 3.67, 0.082, 2.11);
   for (let side of [-1, 1]) {
     box(0x396e7a, courtX + side * 1.36, 0.322, courtZ, 0.86, 0.015, 0.77);
     box(white, courtX + side * 1.73, 0.336, courtZ, 0.033, 0.014, 1.99);
@@ -502,16 +502,16 @@ export function createCoastline(scene, { sign, person, animatedSets, low, plazaT
     [
       [1.08, -0.58, 0x7e755a],
       [1.01, -0.25, sand],
-      [0.98, 0.05, 0x968870],
+      [0.98, 0.05, 0xe6c698],
       [0.9, 0.45, grass, 0.26],
-      [0.78, 1.16, 0x385948, 0.71],
-      [0.7, 1.98, 0x4c594c, 0.6],
-      [0.65, 2.55, 0x636e56, 0.51],
-      [0.54, 3.08, 0x534f45, 0.67],
-      [0.435, 4.16, 0x385147, 1.04],
-      [0.37, 4.78, 0x71716b, 0.73],
-      [0.32, 4.21, 0x706857, 0.4],
-      [0.28, 3.46, 0x306c5b, 0.23],
+      [0.78, 1.16, 0x4c8b56, 0.71],
+      [0.7, 1.98, 0x69944f, 0.6],
+      [0.65, 2.55, 0x8eaa5d, 0.51],
+      [0.54, 3.08, 0x7a9860, 0.67],
+      [0.435, 4.16, 0x659159, 1.04],
+      [0.37, 4.78, 0xa0b577, 0.73],
+      [0.32, 4.21, 0x97a476, 0.4],
+      [0.28, 3.46, 0x5f9e74, 0.23],
       [0.267, 3.51, 0x1e484c],
       [0, 3.5, 0x204352],
     ],
@@ -540,7 +540,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low, plazaT
     blob(0xcff6e6, -6.6 + rnd() * 1.18, -0.23, -8.27 + rnd() * 0.55, 0.21, 0.12, 0.23);
 
   const lake = object((k) => {
-    k.blob(0x2a515f, -8, 3.566, -16.8, 3.21, 0.071, 2.32);
+    k.blob(0x2c9fb8, -8, 3.566, -16.8, 3.21, 0.071, 2.32);
     for (let j = 0; j < 45; j++) {
       const a = 2.4 * j,
         rr = 2.44 * rnd();
@@ -557,7 +557,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low, plazaT
   });
   // The north business district and cross-bay air terminal.
   island(7.72, -13.42, 8.45, 5.05);
-  box(0x6e7b7f, 7.64, 0.25, -13.65, 13.5, 0.107, 7.24);
+  box(0xa0b7bd, 7.64, 0.25, -13.65, 13.5, 0.107, 7.24);
   for (let i = 0; i < 5; i++) {
     const x = 2.43 + i * 2.64;
     shadeAt(x, 0.31, -15.28, 4.35, 4.26);
@@ -577,7 +577,7 @@ export function createCoastline(scene, { sign, person, animatedSets, low, plazaT
   // Cargo quay, ribbed containers, customs sheds and a working gantry.
   island(21, -0.4, 7.4, 6.9);
   box(0x526785, 21, -0.094, 0.24, 12.16, 0.73, 10.77);
-  box(0x7394aa, 21, 0.262, 0.24, 12.32, 0.083, 10.91);
+  box(0x9bbac9, 21, 0.262, 0.24, 12.32, 0.083, 10.91);
   function container(k, x, y, z, c, ribs = 7) {
     k.box(c, x, y + 0.31, z, 1.51, 0.62, 0.72);
     for (let j = 0; j < ribs; j++)
