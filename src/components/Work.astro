@@ -40,10 +40,7 @@ const topics = [[0], [1, 2, 3], [3], [1, 2]];
       <section id="client-work" aria-label="Client work">
         <div class="case-filters" role="group" aria-label="Filter by service">
           {filters.map(key => (
-            <a
-              href={key === 'klaviyo' ? categoryURL('email') : categoryURL(key) + '#client-work'}
-              aria-current={key === category && key !== 'klaviyo' ? 'page' : undefined}
-            >
+            <a href={categoryURL(key) + '#client-work'} aria-current={key === category ? 'page' : undefined}>
               {categories[key][0]} <span>{categories[key][2].length}</span>
             </a>
           ))}
