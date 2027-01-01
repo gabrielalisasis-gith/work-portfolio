@@ -29,7 +29,7 @@ const kemp = (...args) => ad("kemp-beauty", ...args);
 const healthy = (...args) => ad("the-healthy-hand", ...args);
 const live = (...args) => ad("livehowyouwant", ...args);
 
-// The opening four designs also appear on Work. Keep the feed and Story pair together.
+// The opening four designs also appear on Work.
 export const ads = [
   kitted("spingrip-duo.webp", "SpinGrip duo", "Two hands wearing SpinGrip gloves hold a baseball and a softball over the clay. Buy one, get one 50% off."),
   kemp("glam-in-minutes.webp", "Glam in minutes", "A pink timer next to pre-glued lash clusters illustrates the three steps to apply them.", 896, 1120),
@@ -45,7 +45,6 @@ export const ads = [
   kemp("appointment.webp", "Skip the lash appointment", "An open lash box sits on an empty pink salon chair to promote at-home application.", 896, 1120),
   kitted("home-plate.webp", "SpinGrip on the base", "A black training grip on a white base with the Black Friday offer and course covers."),
   kemp("its-open-feed.webp", "Pink Power launch · Feed", "Lashes and accessories float above a pink bag in the $89 Pink Power Lash Kit feed ad."),
-  kemp("its-open-story.webp", "Pink Power launch · Story", "Vertical Story layout for the $89 Pink Power Lash Kit launch.", 1080, 1920),
   kitted("football.webp", "Football training", "A player holds a football on the field alongside the free throwing course offer."),
   kemp("inside-the-kit.webp", "Inside the kit", "A flat lay shows the four lash boxes, accessories and bag in the members-only offer."),
   kitted("stadium.webp", "Muscle memory", "A pitching coach’s quote above a gloved hand holding a baseball under stadium lights."),
