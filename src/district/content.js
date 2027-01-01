@@ -8,6 +8,7 @@ import {
 } from "./projects.js";
 import { photos } from "./assets.json";
 import { emailPage } from "./inbox.js";
+import { brandGallery } from "../data/static-ads.js";
 const caseStudies = [
   {
     role: "Product design and development",
@@ -437,6 +438,7 @@ function casePage(i, e) {
     d = u[(u.indexOf(i) + 1) % u.length],
     f = projectURL(d),
     workflow = workflowFor(i),
+    adLink = brandGallery(slugs[i]),
     hasWorkflow = workflow !== undefined,
     M =
       '<figure class="full"><img src="' +
@@ -504,6 +506,7 @@ function casePage(i, e) {
       "</h1><p>" +
       l.hook +
       (hasWorkflow ? '<a class="workflow-jump textlink" href="#' + slugs[workflow] + '">See ' + (i === 1 ? "the three workflows" : "the booking workflow") + '</a>' : "") +
+      (adLink ? '<a class="workflow-jump textlink" href="' + adLink + '">' + (i === 1 ? "View EDC Las Vegas designs" : "View static ads") + '</a>' : "") +
       '</p></section><div class="evidence">' +
       m +
       "</div></div>" +
@@ -589,6 +592,6 @@ export function describe(section) {
     return "Explore Klaviyo automations and campaign designs for Kemp Beauty, Kitted Gear and The Healthy Hand, plus an animated TRIUNE concept.";
   return (
     caseStudies[slugs.indexOf(section)]?.hook ??
-    "Selected work by Gab Alisasis in web development, Shopify, operations, email marketing and CRM automation."
+    "Selected work by Gab Alisasis in web development, Shopify, static ad design, operations, email marketing and CRM automation."
   );
 }

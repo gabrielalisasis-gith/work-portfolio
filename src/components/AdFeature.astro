@@ -1,0 +1,59 @@
+---
+import { ads, galleryPath } from '../data/static-ads.js';
+---
+<a class="ad-feature" href={galleryPath}>
+  <div class="ad-intro">
+    <h2>Static ad design<span>.</span></h2>
+    <p>From a pitching coach’s review to a lash kit launch and a festival shuttle takeover.</p>
+    <strong>Browse {ads.length} designs</strong>
+  </div>
+  <div class="ad-prints" aria-hidden="true">
+    {ads.slice(0, 4).map(({src, width, height}) => (
+      <img src={src} width={width} height={height} loading="lazy" decoding="async" alt="" />
+    ))}
+  </div>
+</a>
+<style>
+  .ad-feature {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    align-items: center;
+    gap: 5%;
+    padding: clamp(25px, 3.5vw, 64px) 4%;
+    background: #f2ebdd;
+    color: #18231d;
+    border-radius: clamp(18px, 1.8vw, 36px);
+    overflow: hidden;
+    margin-top: 32px;
+  }
+  .ad-feature h2 {
+    font-size: clamp(30px, 3.3vw, 66px);
+    line-height: 1.02;
+    letter-spacing: -.06em;
+    text-wrap: balance;
+  }
+  .ad-feature h2 span {color: #008761}
+  .ad-feature p {font-size: clamp(15px, 1.15vw, 22px); line-height: 1.42; margin: 16px 0 24px; max-width: 38ch;}
+  .ad-feature strong {border-bottom: 1.5px solid; padding-bottom: .17em; font-size: clamp(15px, 1.15vw, 21px)}
+  .ad-feature:hover strong {color: #00664f}
+  .ad-prints {display: flex; justify-content: center; align-items: center; padding: 2% 0}
+  .ad-prints img {
+    width: 27%; height: auto; border-radius: 4%;
+    box-shadow: 0 8px 18px #321d1429, 0 1px 3px #321d141a;
+    transform: translateY(var(--offset)) rotate(var(--tilt));
+  }
+  .ad-prints img + img {margin-left: -4%}
+  .ad-prints img:nth-child(1) {--tilt: -9deg; --offset: 2%}
+  .ad-prints img:nth-child(2) {--tilt: 4deg; --offset: -5%}
+  .ad-prints img:nth-child(3) {--tilt: -4deg; --offset: 4%}
+  .ad-prints img:nth-child(4) {--tilt: 9deg; --offset: -1%}
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .ad-prints img {transition: transform .46s var(--ease)}
+    .ad-feature:is(:hover,:focus-visible) img {transform: translateY(calc(-1 * var(--offset))) rotate(calc(var(--tilt) * .46))}
+  }
+  @media (max-width:760px) {
+    .ad-feature {display:flex;flex-direction:column-reverse;align-items:stretch;gap:26px;padding:32px 6% 28px}
+    .ad-prints {width:100%;max-width:464px;align-self:center}
+    .ad-feature p {margin:10px 0 18px}
+  }
+</style>

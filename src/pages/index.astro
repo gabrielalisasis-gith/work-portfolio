@@ -1,5 +1,6 @@
 ---
 import '../styles/home.css';
+import AdFeature from '../components/AdFeature.astro';
 import { CONTACT_EMAIL } from '../config';
 import { mailFiles, pieces } from '../district/assets.json';
 import originals from '../district/originals.html?raw';
@@ -164,6 +165,7 @@ const canonical = new URL('/', Astro.site);
         </div>
       </div></article>
     </div>
+    <AdFeature />
   </section>
   <section id="emails">
     <div class="gallery">
