@@ -1,20 +1,87 @@
 ---
 import District from '../layouts/District.astro';
+import Waterfront from '../components/Waterfront.astro';
+import { destinations } from '../district/showcase.js';
+import { landmarks } from '../district/landmarks.js';
+import DistrictPanel from '../components/DistrictPanel.astro';
+import '../styles/waterfront.css';
+
+const icon = (key) => landmarks[key].icon;
+const description = 'Explore Gab Alisasis’s web, automation, Shopify, email and ad design projects along an imagined Batangas Bay waterfront.';
 ---
-<District title="Gab Alisasis · The Batangas District" description="I build websites, automate workflows, and run daily operations for online businesses. Explore my portfolio from Batangas, Philippines.">
-
-<main id="content" tabindex="-1"><canvas id="bay" aria-hidden="true"></canvas><canvas id="render" aria-hidden="true"></canvas>
-<section id="district" aria-label="Gab’s interactive portfolio">
-<div class="intro"><h1>Hey, I’m Gab<span>.</span></h1><p>I build websites, automate workflows, and run daily operations for online businesses.</p><div class="actions"><button class="solid" id="explore">Explore the district</button><a data-view="work" href="/work">View work</a></div></div>
-<div id="where"><span class="pin" aria-hidden="true"></span>Batangas, Philippines <span class="clock"></span></div>
-<div class="townText"><h1>Gab’s district<span>.</span></h1><p><span class="touch-hint">Drag to move. Pinch to zoom.<span class="rotate-hint"> Twist to rotate.</span></span><span class="wheel-hint">Scroll to move.<span class="rotate-hint"> Drag to rotate.</span> Pinch or Ctrl/⌘ + scroll to zoom.</span></p></div>
-<div class="pins" role="group" aria-label="Places"></div>
-<aside id="chart" aria-label="District map" hidden></aside>
-<section id="activity" aria-label="District activity" hidden></section>
-<div id="trainline" hidden></div><div id="note" role="status" hidden></div><div class="townBar"><button id="atlas" aria-expanded="false" aria-controls="chart">District map</button><button id="pier">Pier</button><button id="pet">Pet Zed</button><button class="route" aria-pressed="false">Ride the train</button><button id="reset" hidden>District</button></div><section id="lodge" hidden aria-label="Inside the district"></section>
-<button id="meet" aria-label="Talk to Mini Gab"></button><button id="ask" aria-expanded="false" aria-controls="chat"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Ask Mini Gab</button>
-<aside id="chat" aria-label="Mini Gab’s portfolio guide" hidden><div class="chathead"><div><b>Mini Gab</b><span>Portfolio guide</span></div><button id="endchat">Close</button></div>
-<div id="conversation" aria-live="polite"></div><div id="suggest"></div><form id="askForm"><input id="prompt" type="text" autocomplete="off" aria-label="Ask about Gab’s work" maxlength="240" placeholder="Ask about my work…"><button>Ask</button></form></aside></section></main>
-
-<script>import '../district/harbour.js';</script>
+<District title="Gab’s District · Gab Alisasis" description={description}>
+  <main id="content" class="coast" tabindex="-1">
+    <div class="view" aria-label="Interactive map of Gab’s work">
+      <div class="city">
+        <Waterfront />
+        <canvas id="harbor-life" aria-hidden="true"></canvas>
+        <svg class="facades" viewBox="0 0 1672 941" aria-hidden="true">
+          {destinations.map(d => <polygon points={landmarks[d.id].outline} data-place={d.id} />)}
+        </svg>
+      </div>
+      <div class="callouts" role="group" aria-label="Explore by building">
+        {destinations.map(d => (
+          <a class:list={['marker', {below: landmarks[d.id].below}]} href={d.url} data-place={d.id} aria-label={d.name}>
+            <span class="pointer"></span>
+            <span class="flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon(d.id)}/></svg>
+              <span>{d.short || d.name}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="mast">
+      <p class="locality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg> Batangas Bay, Philippines</p>
+      <h1>Gab’s District<span>.</span></h1>
+      <p class="instruction">Select a building to explore my work.</p>
+      <a href="/work">View all work</a>
+    </div>
+    <div class="map-tools" aria-label="District controls">
+      <button class="directory" data-place="index" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2m4 0h12M3 12h2m4 0h12M3 18h2m4 0h12"/></svg>Project index
+      </button>
+      <p class="move-hint"><span class="mouse-hint">Scroll or drag to move <i></i> Pinch or Ctrl/⌘ + scroll to zoom</span><span class="touch-tip">Drag to move · Pinch to zoom</span></p>
+      <div class="settings">
+        <button class="center-map" title="Reset view" aria-label="Reset view" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z"/></svg>
+        </button>
+        <button class="motion" title="Pause motion" aria-label="Pause motion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke-width="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <noscript><p class="offline"><a href="/work">Explore all projects</a></p></noscript>
+  </main>
+  <dialog class="folio" aria-labelledby="project-heading">
+    <div class="reader">
+      <div class="reader-nav">
+        <button type="button" data-place="index">Project index</button>
+        <button type="button" class="close-reader" aria-label="Back to district"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+      </div>
+      <div class="reader-scroll" tabindex="0"></div>
+    </div>
+  </dialog>
+  <template id="panel-index">
+    <h2 id="project-heading">Explore my work<span>.</span></h2>
+    <div class="index-list">
+      {destinations.map(d => (
+        <button type="button" data-place={d.id}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon(d.id)}/></svg>
+          {d.name}
+        </button>
+      ))}
+    </div>
+    <form class="guide">
+      <label for="district-question">Ask Mini Gab</label>
+      <p>Find a project by client, tool or service.</p>
+      <div class="guide-input"><input id="district-question" type="search" placeholder="Try Zapier or KITTED" maxlength="140" required /><button type="submit">Ask</button></div>
+      <div class="guide-reply" aria-live="polite"></div>
+    </form>
+  </template>
+  {destinations.map(d => (
+    <template id={'panel-' + d.id}>
+      <DistrictPanel place={d} />
+    </template>
+  ))}
+  <script>import '../district/waterfront.js';</script>
 </District>

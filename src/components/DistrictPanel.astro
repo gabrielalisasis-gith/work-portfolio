@@ -1,0 +1,42 @@
+---
+import { CONTACT_EMAIL } from '../config';
+import { siGmail, siZapier } from 'simple-icons';
+const logos = { Gmail: siGmail, Zapier: siZapier };
+const {place: d} = Astro.props;
+---
+<h2 id="project-heading">{d.name}<span>.</span></h2>
+<p class="reader-intro">{d.intro}</p>
+{d.items ? (
+  <>
+    <a class="all-projects" href={d.url}>{d.action}</a>
+    <div class:list={['works', { posters: ['email','ads'].includes(d.id) }]}>
+      {d.items.map(item => (
+        <div class="project-sample">
+          <a href={item.url} class="proof">
+            <div class="frame">
+              {['shopify','web'].includes(d.id) && <div class="window-edge" aria-hidden="true"><i></i><i></i><i></i></div>}
+              <img src={item.image} decoding="async" alt={item.name + ' · ' + item.title} />
+            </div>
+            <h3>{item.name}</h3>
+            <p class="caption">{item.title}</p>
+          </a>
+          {item.steps?.length > 0 && (
+            <ol class="pathway">
+              {item.steps.map(step => (
+                <li>{logos[step] && <svg viewBox="0 0 24 24" aria-hidden="true"><path fill={'#' + logos[step].hex} d={logos[step].path}/></svg>}{step}</li>
+              ))}
+            </ol>
+          )}
+          {item.copy && <><p class="summary">{item.copy}</p><a class="study" href={item.url}>View {item.name} case study</a></>}
+        </div>
+      ))}
+    </div>
+  </>
+) : (
+  <>
+    {d.id === 'about' && <div class="portrait-line"><img src="/images/about/gab-id-240.webp" width="66" height="66" alt="Gab Alisasis" /><strong>Gab Alisasis</strong></div>}
+    <p class="detail">{d.detail}</p>
+    {d.id === 'contact' && <a class="mail-me" href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>}
+    <a class="all-projects" href={d.url}>{d.action}</a>
+  </>
+)}

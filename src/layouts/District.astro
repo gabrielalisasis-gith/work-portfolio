@@ -53,10 +53,10 @@ const canonical = new URL(Astro.url.pathname,Astro.site);
 }
 </script>
 
+{isDistrict && <link rel="preload" href="/district/batangas-bay.webp" as="image" fetchpriority="high" />}
 <link rel="preload" href="/district/skin/1.woff" as="font" type="font/woff" crossorigin="anonymous" />
 </head>
 <body class={isDistrict ? undefined : 'inside'} data-scene="2" data-map={isDistrict ? "yes" : "no"} data-view={isDistrict ? undefined : view}>
-{isDistrict && <script is:inline>if (location.hash === '#pier') document.body.dataset.map = 'no';</script>}
 <a class="skip-link" href="#content">Skip to content</a>
 <header><a href="/" id="brand" aria-label="Gab Alisasis home"><span class="logo-mark" aria-hidden="true">
         <svg viewBox="0 0 64 64">
@@ -122,5 +122,5 @@ const canonical = new URL(Astro.url.pathname,Astro.site);
   window.addEventListener('pagehide', () => setOpen(false));
 </script>
 <slot/>
-{(isDistrict || view==='emails') && <Fragment set:html={originals}/>}
+{(view==='emails') && <Fragment set:html={originals}/>}
 </body></html>

@@ -1,0 +1,21 @@
+---
+const {preview=false} = Astro.props;
+---
+<svg class="waterfront" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A future waterfront overlooking Batangas Bay, with Gab’s projects on the buildings">
+  <image href="/district/batangas-bay.webp" width="1672" height="941" />
+  <!-- Each screen follows the edges of its facade in the architectural view. -->
+  <g opacity=".94" transform="matrix(1 -.067 0 1 918 501)">
+    <image href="/images/work/kitted-home.webp" width="108" height="61" preserveAspectRatio="xMidYMid slice"/>
+    {!preview && <image class="rotate-screen" href="/images/work/kitted-kommand-cuff.webp" width="108" height="61" preserveAspectRatio="xMidYMid slice"/>}
+  </g>
+  <g transform="matrix(1 -.015 -.063 1 1429 370)">
+    <image href="/images/ads/kemp-beauty/its-open-feed.webp" width="59" height="91" preserveAspectRatio="xMidYMid slice"/>
+    {!preview && <image class="rotate-screen second" href="/images/ads/kitted/spingrip-duo.webp" width="59" height="91" preserveAspectRatio="xMidYMid slice"/>}
+    <rect width="59" height="91" fill="#bddbff" opacity=".09"/>
+  </g>
+  <g transform="matrix(1 -.047 -.076 1 1501 349)">
+    <image href="/images/ads/livehowyouwant/edc-week.jpeg" width="49" height="105" preserveAspectRatio="xMidYMid slice"/>
+    {!preview && <image class="rotate-screen third" href="/images/ads/the-healthy-hand/black-friday-tiers.webp" width="49" height="105" preserveAspectRatio="xMidYMid slice"/>}
+    <rect width="49" height="105" fill="#bddbff" opacity=".15"/>
+  </g>
+</svg>

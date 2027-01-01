@@ -1,4 +1,5 @@
 ---
+import Waterfront from '../components/Waterfront.astro';
 import '../styles/home.css';
 import AdFeature from '../components/AdFeature.astro';
 import { CONTACT_EMAIL } from '../config';
@@ -194,11 +195,11 @@ const canonical = new URL('/', Astro.site);
   <section id="district-preview">
     <div class="panorama">
       <div class="seascape">
-        <img loading="lazy" src="/district/lite/bay.webp" alt="Aerial view of Gab’s 3D island district in Batangas">
+        <Waterfront preview />
         <div class="district-text">
           <svg class="icon" aria-hidden="true"><use href="#cube"/></svg>
           <h2>The District<span>.</span></h2>
-          <p>Explore my corner of Batangas in 3D with Mini Gab and Zed, my corgi.</p>
+          <p>Explore my work along a future Batangas waterfront.</p>
           <a class="pill" href="/district">Enter the District</a>
         </div>
       </div>
