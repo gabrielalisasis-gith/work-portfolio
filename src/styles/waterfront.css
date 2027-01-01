@@ -144,6 +144,8 @@ body.still .rotate-screen,body:has(.folio[open]) .rotate-screen {animation-play-
   background:#00684f;color:white;font-weight:700;font-size:clamp(14px,1vw,18px);border-radius:30px;margin-top:20px
 }
 .all-projects:hover,.guide-input button:hover {color:white;background:#06443a}
+.studio-entry {display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;margin-top:20px}
+.studio-entry .all-projects,.studio-entry .study {margin-top:0;gap:8px}
 .works {margin-top:26px;display:grid;gap:30px}
 .works:not(.posters) .project-sample+.project-sample {padding-top:28px;border-top:1px solid #cedad4}
 .proof {display:block}

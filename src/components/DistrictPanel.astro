@@ -8,7 +8,15 @@ const {place: d} = Astro.props;
 <p class="reader-intro">{d.intro}</p>
 {d.items ? (
   <>
-    <a class="all-projects" href={d.url}>{d.action}</a>
+    {d.id === 'shopify' ? (
+      <div class="studio-entry">
+        <a class="all-projects" href="/district/shopify">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M6 21V4h12v17M6 4l9-2v20l-9-1m6-9v1" /></svg>
+          Step inside
+        </a>
+        <a class="study" href={d.url}>View projects</a>
+      </div>
+    ) : <a class="all-projects" href={d.url}>{d.action}</a>}
     <div class:list={['works', { posters: ['email','ads'].includes(d.id) }]}>
       {d.items.map(item => (
         <div class="project-sample">

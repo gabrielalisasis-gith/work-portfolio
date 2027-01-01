@@ -284,6 +284,10 @@ document.fonts.ready.then(layout);
 new ResizeObserver(layout).observe(view);
 changeMotion(paused);
 root.classList.add('ready');
+if (location.hash === '#shopify') {
+  openPanel('shopify', view.querySelector('.marker[data-place="shopify"]'));
+  history.replaceState(history.state, '', location.pathname + location.search);
+}
 import('./water-traffic.js').then(({animateHarbor})=>{
   const canvas=city.querySelector('canvas');
   life=animateHarbor(canvas);

@@ -1,0 +1,137 @@
+---
+import { destinations } from '../../district/showcase.js';
+import '../../styles/shopify-studio.css';
+
+const shop = destinations.find(d => d.id === 'shopify');
+const tour = {
+  KITTED: {
+    intro: 'Gab built a bundle picker for the Kommand Cuff. Athletes can choose three cuffs and get a free weight pack in the same order.',
+    detail: 'Choose a color for each cuff. Once all three are selected, the cart adds the weight pack automatically. Shoppers can see the gift before checkout.',
+    screen: 'Kommand Cuff',
+    extra: [['Homepage', '/images/work/kitted-home.webp'], ['Kollective', '/images/work/kitted-kollective.webp']],
+  },
+  'Kemp Beauty': {
+    title: 'Lash styles and custom kits',
+    intro: 'This page shows the lash style up close before shoppers choose a set. For the Pink Power kit, Gab built a picker that lets them mix four boxes in one order.',
+    detail: 'Start with the first box. “Pick now” reveals the remaining choices as you go. The four selections stay together as one kit in the cart.',
+    screen: 'Product page',
+    extra: [['Homepage', '/images/work/kemp-beauty-home.webp']],
+  },
+  'The Healthy Hand': {
+    title: 'From email to a prefilled cart',
+    action: 'View emails',
+    intro: 'These emails gave subscribers early access, then opened the sale to everyone. Gab connected the offers to prefilled Shopify carts and redesigned nine store pages.',
+    detail: 'The launch email offered three product combinations. Each link opened a cart worth at least $120, so Shopify applied 30% off automatically at checkout.',
+    screen: 'Overview',
+    extra: [['Early access', '/images/email/hh/bf-1-d.webp'], ['Launch', '/images/email/hh/bf-2-d.webp']],
+  },
+};
+const projects = shop.items.map(item => {
+  const guide = tour[item.name];
+  return { ...item, ...guide, screens: [[guide.screen, item.image], ...guide.extra] };
+});
+const bays = [...projects, ...projects];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf9f2" />
+    <title>Shopify studio · Gab’s District</title>
+    <meta name="description" content="Explore Gab Alisasis’s Shopify storefronts, product builders and checkout work for KITTED, Kemp Beauty and The Healthy Hand." />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/district/skin/1.woff" as="font" type="font/woff" crossorigin="anonymous" />
+    <link rel="preload" href="/district/studio/gallery.webp" as="image" fetchpriority="high" />
+  </head>
+  <body>
+    <header>
+      <div class="identity">
+        <a class="back" href="/district#shopify" aria-label="Back to District">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>District
+        </a>
+        <h1>Shopify studio</h1>
+      </div>
+      <nav aria-label="Select a storefront">
+        {projects.map((p,i) => <button data-select={i} aria-pressed={i === 0}>{p.name}</button>)}
+      </nav>
+      <a class="index" href={shop.url}>All Shopify projects</a>
+    </header>
+    <main>
+      <section class="scene" aria-label="Storefront gallery">
+        <div class="lens">
+          <div class="hall">
+            {bays.map((p,i) =>
+              <div class="bay" style={'--angle:'+(-60*i)+'deg;visibility:'+(i < 2 || i === bays.length - 1 ? 'visible' : 'hidden')} aria-hidden={i !== 0}>
+                <button class="display" tabindex={i === 0 ? 0 : -1} aria-label={'Enlarge ' + p.name + ' ' + p.screen}>
+                  <img src={p.image} alt="" width="1200" height="750" draggable="false" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        <button class="host" aria-label="Ask the robot guide how it works" aria-controls="explanation" aria-expanded="false">
+          <img src="/district/studio/guide.webp" width="1106" height="1580" alt="" draggable="false" fetchpriority="high" />
+          <img class="presenting" src="/district/studio/present.webp" width="1106" height="1580" alt="" draggable="false" />
+          <img class="movement" src="/district/studio/turn.webp" width="1680" height="1800" alt="" draggable="false" />
+        </button>
+        <button class="prev" aria-label="Previous storefront"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button class="next" aria-label="Next storefront"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </section>
+      <section class="desk" aria-label="Project details">
+        <div class="feature" aria-live="polite" aria-atomic="true">
+          {projects.map((p,i) =>
+            <article hidden={i!==0}>
+              <p class="client">{p.name}</p>
+              <h2>{p.title}</h2>
+              <div class="actions">
+                <button class="inspect">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/></svg>
+                  {p.action || 'View storefront'}
+                </button>
+                <a href={p.url}>View case study</a>
+              </div>
+            </article>
+          )}
+        </div>
+        <div class="guide">
+          <h3><img src="/favicon.svg" width="22" height="22" alt="" />Studio guide</h3>
+          <div id="explanation" aria-live="polite" aria-atomic="true">
+            {projects.map((p,i) => <div hidden={i!==0}><p>{p.intro}</p><p hidden>{p.detail}</p></div>)}
+          </div>
+          <div class="ask">
+            <button id="explain" aria-controls="explanation" aria-expanded="false">How it works</button>
+            <button id="listen" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span>Listen</span>
+            </button>
+            <span role="status" id="status"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog aria-labelledby="screen-title">
+      <div class="lightbox">
+        <div class="top">
+          <h2 id="screen-title"></h2>
+          <button id="close" aria-label="Close storefront" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        {projects.map((p,i) =>
+          <div class="project" hidden={i!==0}>
+            <div class="canvas">
+              <img alt={p.name + ' ' + p.screen} src={p.image} width="1200" height="750" />
+            </div>
+            <div class="views">
+              {p.screens.length > 1 && p.screens.map(([title,src],j) =>
+                <button data-src={src} aria-pressed={j===0}>{title}</button>)}
+              <button class="zoom" aria-pressed="false">Zoom in</button>
+            </div>
+            <a href={p.url}>View {p.name} case study</a>
+          </div>
+        )}
+      </div>
+    </dialog>
+    <noscript><style is:inline>nav,.scene,.guide,.inspect{display:none} .feature article{display:block;margin-bottom:2rem}</style></noscript>
+    <script src="../../district/shopify-studio.js"></script>
+  </body>
+</html>
